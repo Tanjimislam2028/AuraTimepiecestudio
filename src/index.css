@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  * {
+    border-color: #242933;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0A0B0E;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #13161C;
+    border: 1px solid #242933;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #D4AF37;
+  }
+}
+
+/* Luxury Obsidian & Champagne Gold Glassmorphism utility */
+.glass-panel {
+  background: rgba(19, 22, 28, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #242933;
+}
+
+.glass-panel-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-panel-hover:hover {
+  background: #181C24;
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.95), 0 0 26px -8px rgba(212, 175, 55, 0.18);
+}
+
+.glow-gold-subtle {
+  box-shadow: 0 0 24px -6px rgba(212, 175, 55, 0.25);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-memo, #printable-memo * {
+    visibility: visible;
+  }
+  #printable-memo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+    color: black !important;
+  }
+}

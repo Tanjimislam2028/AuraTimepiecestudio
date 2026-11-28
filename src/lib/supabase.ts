@@ -107,6 +107,16 @@ export interface SiteSeoSettings {
   keywords: string;
 }
 
+export interface SiteStoreSettings extends SiteSeoSettings {
+  announcementText: string;
+  hotlinePhone: string;
+  contactEmail: string;
+  insideCityFee: number;
+  outsideCityFee: number;
+  activePromoCode: string;
+  promoDiscountPercent: number;
+}
+
 interface DbProductRow {
   id: string;
   title: string;
@@ -304,15 +314,27 @@ export const AuraSupabase = {
     const dbPatch: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
-    if (patch.title !== undefined) dbPatch.title = patch.title;
-    if (patch.category !== undefined) dbPatch.category = patch.category;
-    if (patch.price !== undefined) dbPatch.price = Number(patch.price) || 0;
+    if (patch.title !== undefined) dbPatch.title = String(patch.title).trim();
+    if (patch.category !== undefined) dbPatch.category = String(patch.category).trim();
+    if (patch.price !== undefined) dbPatch.price = Math.max(0, Number(patch.price) || 0);
     if (patch.originalPrice !== undefined)
-      dbPatch.original_price = Number(patch.originalPrice) || 0;
-    if (patch.image !== undefined) dbPatch.image = patch.image;
+      dbPatch.original_price = Math.max(0, Number(patch.originalPrice) || 0);
+    if (patch.image !== undefined) dbPatch.image = String(patch.image).trim();
+    if (patch.caseDiameter !== undefined)
+      dbPatch.case_diameter = String(patch.caseDiameter).trim();
+    if (patch.strapMaterial !== undefined)
+      dbPatch.strap_material = String(patch.strapMaterial).trim();
+    if (patch.glass !== undefined) dbPatch.glass = String(patch.glass).trim();
+    if (patch.movement !== undefined) dbPatch.movement = String(patch.movement).trim();
+    if (patch.waterResistance !== undefined)
+      dbPatch.water_resistance = String(patch.waterResistance).trim();
+    if (patch.warranty !== undefined) dbPatch.warranty = String(patch.warranty).trim();
     if (patch.stockStatus !== undefined) dbPatch.stock_status = patch.stockStatus;
     if (patch.stockCount !== undefined)
-      dbPatch.stock_count = Math.max(0, Number(patch.stockCount) || 0);
+      dbPatch.stock_count = Math.max(0, Math.round(Number(patch.stockCount) || 0));
+    if (patch.featured !== undefined) dbPatch.featured = Boolean(patch.featured);
+    if (patch.highlights !== undefined)
+      dbPatch.highlights = Array.isArray(patch.highlights) ? patch.highlights : [];
     if (patch.description !== undefined) dbPatch.description = patch.description;
     if (patch.descriptionBn !== undefined)
       dbPatch.description_bn = patch.descriptionBn;
@@ -323,13 +345,19 @@ export const AuraSupabase = {
       .eq('id', id)
       .select('*')
       .single();
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase updateProduct error:', error);
+      throw error;
+    }
     return mapProductFromDb(data as DbProductRow);
   },
 
   async deleteProduct(id: string): Promise<void> {
     const { error } = await supabase.from('products').delete().eq('id', id);
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase deleteProduct error:', error);
+      throw error;
+    }
     knownCloudProductIds.delete(id);
   },
 
@@ -380,41 +408,161 @@ export const AuraSupabase = {
     return mapReviewFromDb(data as DbReviewRow);
   },
 
-  async fetchSiteSettings(): Promise<SiteSeoSettings | null> {
+  async updateReview(
+    reviewId: string,
+    patch: Partial<{
+      name: string;
+      city: string;
+      watchModel: string;
+      rating: number;
+      comment: string;
+      date: string;
+      verified: boolean;
+    }>
+  ): Promise<CustomerReview> {
+    const dbPatch: Record<string, unknown> = {};
+    if (patch.name !== undefined) dbPatch.name = String(patch.name).trim();
+    if (patch.city !== undefined)
+      dbPatch.city = String(patch.city).trim() || 'ঢাকা, বাংলাদেশ';
+    if (patch.watchModel !== undefined)
+      dbPatch.watch_model = String(patch.watchModel).trim();
+    if (patch.rating !== undefined)
+      dbPatch.rating = Math.min(5, Math.max(1, Math.round(Number(patch.rating) || 5)));
+    if (patch.comment !== undefined) dbPatch.comment = String(patch.comment).trim();
+    if (patch.date !== undefined)
+      dbPatch.review_date = String(patch.date).trim() || 'এইমাত্র';
+    if (patch.verified !== undefined) dbPatch.verified = Boolean(patch.verified);
+
+    const { data, error } = await supabase
+      .from('reviews')
+      .update(dbPatch)
+      .eq('id', reviewId)
+      .select('*')
+      .single();
+    if (error) {
+      console.error('Supabase updateReview error:', error);
+      throw error;
+    }
+    return mapReviewFromDb(data as DbReviewRow);
+  },
+
+  async deleteReview(reviewId: string): Promise<void> {
+    const { error } = await supabase.from('reviews').delete().eq('id', reviewId);
+    if (error) {
+      console.error('Supabase deleteReview error:', error);
+      throw error;
+    }
+  },
+
+  async fetchSiteSettings(): Promise<Partial<SiteStoreSettings> | null> {
+    const extendedCols =
+      'seo_title, seo_description, seo_keywords, announcement_text, hotline_phone, contact_email, inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent';
     const { data, error } = await supabase
       .from('site_settings')
-      .select('seo_title, seo_description, seo_keywords')
+      .select(extendedCols)
       .eq('id', 'default')
       .maybeSingle();
-    if (error) throw error;
+
+    if (error) {
+      // Fallback if DB hasn't run extended column migration yet
+      if (error.code === '42703' || String(error.message || '').includes('column')) {
+        const basic = await supabase
+          .from('site_settings')
+          .select('seo_title, seo_description, seo_keywords')
+          .eq('id', 'default')
+          .maybeSingle();
+        if (basic.error) throw basic.error;
+        if (!basic.data) return null;
+        return {
+          title: basic.data.seo_title,
+          description: basic.data.seo_description,
+          keywords: basic.data.seo_keywords,
+        };
+      }
+      throw error;
+    }
     if (!data) return null;
     return {
       title: data.seo_title,
       description: data.seo_description,
       keywords: data.seo_keywords,
+      announcementText: data.announcement_text ?? undefined,
+      hotlinePhone: data.hotline_phone ?? undefined,
+      contactEmail: data.contact_email ?? undefined,
+      insideCityFee:
+        data.inside_city_fee !== undefined && data.inside_city_fee !== null
+          ? Number(data.inside_city_fee)
+          : undefined,
+      outsideCityFee:
+        data.outside_city_fee !== undefined && data.outside_city_fee !== null
+          ? Number(data.outside_city_fee)
+          : undefined,
+      activePromoCode: data.active_promo_code ?? undefined,
+      promoDiscountPercent:
+        data.promo_discount_percent !== undefined && data.promo_discount_percent !== null
+          ? Number(data.promo_discount_percent)
+          : undefined,
     };
   },
 
-  async saveSiteSettings(seo: SiteSeoSettings): Promise<SiteSeoSettings> {
+  async saveSiteSettings(
+    settings: Partial<SiteStoreSettings> & SiteSeoSettings
+  ): Promise<Partial<SiteStoreSettings> & SiteSeoSettings> {
+    const payload: Record<string, unknown> = {
+      id: 'default',
+      seo_title: settings.title,
+      seo_description: settings.description,
+      seo_keywords: settings.keywords,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (settings.announcementText !== undefined)
+      payload.announcement_text = String(settings.announcementText).trim();
+    if (settings.hotlinePhone !== undefined)
+      payload.hotline_phone = String(settings.hotlinePhone).trim();
+    if (settings.contactEmail !== undefined)
+      payload.contact_email = String(settings.contactEmail).trim();
+    if (settings.insideCityFee !== undefined)
+      payload.inside_city_fee = Math.max(0, Number(settings.insideCityFee) || 0);
+    if (settings.outsideCityFee !== undefined)
+      payload.outside_city_fee = Math.max(0, Number(settings.outsideCityFee) || 0);
+    if (settings.activePromoCode !== undefined)
+      payload.active_promo_code = String(settings.activePromoCode).trim().toUpperCase();
+    if (settings.promoDiscountPercent !== undefined)
+      payload.promo_discount_percent = Math.min(
+        90,
+        Math.max(0, Number(settings.promoDiscountPercent) || 0)
+      );
+
     const { data, error } = await supabase
       .from('site_settings')
-      .upsert(
-        {
-          id: 'default',
-          seo_title: seo.title,
-          seo_description: seo.description,
-          seo_keywords: seo.keywords,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      )
-      .select('seo_title, seo_description, seo_keywords')
+      .upsert(payload, { onConflict: 'id' })
+      .select('*')
       .single();
-    if (error) throw error;
+
+    if (error) {
+      console.error('Supabase saveSiteSettings error:', error);
+      throw error;
+    }
+
     return {
       title: data.seo_title,
       description: data.seo_description,
       keywords: data.seo_keywords,
+      announcementText: data.announcement_text ?? settings.announcementText,
+      hotlinePhone: data.hotline_phone ?? settings.hotlinePhone,
+      contactEmail: data.contact_email ?? settings.contactEmail,
+      insideCityFee:
+        data.inside_city_fee !== undefined ? Number(data.inside_city_fee) : settings.insideCityFee,
+      outsideCityFee:
+        data.outside_city_fee !== undefined
+          ? Number(data.outside_city_fee)
+          : settings.outsideCityFee,
+      activePromoCode: data.active_promo_code ?? settings.activePromoCode,
+      promoDiscountPercent:
+        data.promo_discount_percent !== undefined
+          ? Number(data.promo_discount_percent)
+          : settings.promoDiscountPercent,
     };
   },
 
@@ -606,6 +754,51 @@ export const AuraSupabase = {
       .update({ status })
       .eq('id', orderId);
     if (error) throw error;
+  },
+
+  async updateOrder(
+    orderId: string,
+    patch: Partial<{
+      customerName: string;
+      phone: string;
+      address: string;
+      courierName: string;
+      grandTotal: number;
+      notes: string;
+      status: string;
+    }>
+  ): Promise<StoreOrder> {
+    const dbPatch: Record<string, unknown> = {};
+    if (patch.customerName !== undefined)
+      dbPatch.customer_name = String(patch.customerName).trim();
+    if (patch.phone !== undefined) dbPatch.phone = normalizePhone(patch.phone);
+    if (patch.address !== undefined) dbPatch.address = String(patch.address).trim();
+    if (patch.courierName !== undefined)
+      dbPatch.courier_name = String(patch.courierName).trim();
+    if (patch.grandTotal !== undefined)
+      dbPatch.grand_total = Math.max(0, Number(patch.grandTotal) || 0);
+    if (patch.notes !== undefined) dbPatch.notes = String(patch.notes).trim();
+    if (patch.status !== undefined) dbPatch.status = patch.status;
+
+    const { data, error } = await supabase
+      .from('orders')
+      .update(dbPatch)
+      .eq('id', orderId)
+      .select('*')
+      .single();
+    if (error) {
+      console.error('Supabase updateOrder error:', error);
+      throw error;
+    }
+    return mapOrderFromDb(data as DbOrderRow);
+  },
+
+  async deleteOrder(orderId: string): Promise<void> {
+    const { error } = await supabase.from('orders').delete().eq('id', orderId);
+    if (error) {
+      console.error('Supabase deleteOrder error:', error);
+      throw error;
+    }
   },
 
   async getSession(): Promise<Session | null> {

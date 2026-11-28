@@ -76,8 +76,25 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   seo_title TEXT NOT NULL,
   seo_description TEXT NOT NULL,
   seo_keywords TEXT NOT NULL,
+  announcement_text TEXT NOT NULL DEFAULT 'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+  hotline_phone TEXT NOT NULL DEFAULT '+8801861321806',
+  contact_email TEXT NOT NULL DEFAULT 'tanjimislam20267@gmail.com',
+  inside_city_fee NUMERIC NOT NULL DEFAULT 60 CHECK (inside_city_fee >= 0),
+  outside_city_fee NUMERIC NOT NULL DEFAULT 120 CHECK (outside_city_fee >= 0),
+  active_promo_code TEXT NOT NULL DEFAULT 'AURA10',
+  promo_discount_percent NUMERIC NOT NULL DEFAULT 10 CHECK (promo_discount_percent >= 0 AND promo_discount_percent <= 90),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Ensure columns exist if site_settings table was already created previously
+ALTER TABLE public.site_settings
+  ADD COLUMN IF NOT EXISTS announcement_text TEXT NOT NULL DEFAULT 'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+  ADD COLUMN IF NOT EXISTS hotline_phone TEXT NOT NULL DEFAULT '+8801861321806',
+  ADD COLUMN IF NOT EXISTS contact_email TEXT NOT NULL DEFAULT 'tanjimislam20267@gmail.com',
+  ADD COLUMN IF NOT EXISTS inside_city_fee NUMERIC NOT NULL DEFAULT 60,
+  ADD COLUMN IF NOT EXISTS outside_city_fee NUMERIC NOT NULL DEFAULT 120,
+  ADD COLUMN IF NOT EXISTS active_promo_code TEXT NOT NULL DEFAULT 'AURA10',
+  ADD COLUMN IF NOT EXISTS promo_discount_percent NUMERIC NOT NULL DEFAULT 10;
 
 -- 2. GRANT PRIVILEGES & ENABLE ROW LEVEL SECURITY (RLS)
 -- ------------------------------------------------------------
@@ -477,12 +494,23 @@ INSERT INTO public.reviews (id, name, city, watch_model, rating, comment, review
 )
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.site_settings (id, seo_title, seo_description, seo_keywords) VALUES
+INSERT INTO public.site_settings (
+  id, seo_title, seo_description, seo_keywords,
+  announcement_text, hotline_phone, contact_email,
+  inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent
+) VALUES
 (
   'default',
   'Aura Timepiece Studio | প্রিমিয়াম লাক্সারি ঘড়ির কালেকশন',
   'বাংলাদেশে ১০০% অরিজিনাল অটোমেটিক, ক্রোনোগ্রাফ ও মিনিমালিস্ট লাক্সারি ঘড়ির বিশ্বস্ত স্টুডিও — ২ বছরের আন্তর্জাতিক ওয়ারেন্টি ও ক্যাশ অন ডেলিভারি।',
-  'Aura Timepiece Studio, luxury watch Bangladesh, automatic watch Dhaka, chronograph watch BD, sapphire crystal watch, প্রিমিয়াম ঘড়ি, লাক্সারি ঘড়ি'
+  'Aura Timepiece Studio, luxury watch Bangladesh, automatic watch Dhaka, chronograph watch BD, sapphire crystal watch, প্রিমিয়াম ঘড়ি, লাক্সারি ঘড়ি',
+  'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+  '+8801861321806',
+  'tanjimislam20267@gmail.com',
+  60,
+  120,
+  'AURA10',
+  10
 )
 ON CONFLICT (id) DO NOTHING;
 

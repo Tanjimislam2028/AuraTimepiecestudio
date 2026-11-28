@@ -407,9 +407,38 @@ import { AuraSupabase } from './lib/supabase';
     return items.reduce((acc, item) => acc + item.price * Math.max(1, item.quantity), 0);
   }
 
+  function getActivePromoConfig() {
+    const code = String(state?.siteSettings?.activePromoCode || 'AURA10').trim().toUpperCase();
+    const pct = Math.min(90, Math.max(0, Number(state?.siteSettings?.promoDiscountPercent ?? 10)));
+    return { code, pct };
+  }
+
+  function getHotlineDisplay() {
+    return String(state?.siteSettings?.hotlinePhone || '+8801861321806').trim() || '+8801861321806';
+  }
+
+  function getWhatsAppDigits() {
+    const digits = getHotlineDisplay().replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('01')) return '88' + digits;
+    if (digits.length >= 10) return digits;
+    return '8801861321806';
+  }
+
+  function getContactEmail() {
+    return String(state?.siteSettings?.contactEmail || 'tanjimislam20267@gmail.com').trim() || 'tanjimislam20267@gmail.com';
+  }
+
   function calculateDiscount(subtotal, couponCode) {
     if (!couponCode) return { discountAmount: 0, isValid: false, percentage: 0 };
     const cleanCode = couponCode.trim().toUpperCase();
+    const activePromo = getActivePromoConfig();
+    if (activePromo.code && cleanCode === activePromo.code && activePromo.pct > 0) {
+      return {
+        discountAmount: Math.round(subtotal * (activePromo.pct / 100)),
+        isValid: true,
+        percentage: Math.round(activePromo.pct),
+      };
+    }
     const rate = VALID_COUPONS[cleanCode];
     if (rate) {
       return {
@@ -422,7 +451,9 @@ import { AuraSupabase } from './lib/supabase';
   }
 
   function calculateShipping(location) {
-    return location === 'inside' ? 60 : 120;
+    const inside = Math.max(0, Number(state?.siteSettings?.insideCityFee ?? 60));
+    const outside = Math.max(0, Number(state?.siteSettings?.outsideCityFee ?? 120));
+    return location === 'inside' ? inside : outside;
   }
 
   function calculateGrandTotal(subtotal, discountAmount, shipping) {
@@ -503,7 +534,7 @@ import { AuraSupabase } from './lib/supabase';
       `• *ওয়ারেন্টি:* ২ বছরের আন্তর্জাতিক অফিসিয়াল ওয়ারেন্টি`,
     ].filter(Boolean);
 
-    return `https://wa.me/8801861321806?text=${encodeURIComponent(messageLines.join('\n'))}`;
+    return `https://wa.me/${getWhatsAppDigits()}?text=${encodeURIComponent(messageLines.join('\n'))}`;
   }
 
   function submitOrderToGoogleSheet(payload) {
@@ -548,6 +579,61 @@ import { AuraSupabase } from './lib/supabase';
     keywords:
       'Aura Timepiece Studio, luxury watch Bangladesh, automatic watch Dhaka, chronograph watch BD, sapphire crystal watch, প্রিমিয়াম ঘড়ি, লাক্সারি ঘড়ি',
   };
+
+  const DEFAULT_SITE_SETTINGS = {
+    ...DEFAULT_SEO_SETTINGS,
+    announcementText:
+      'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+    hotlinePhone: '+8801861321806',
+    contactEmail: 'tanjimislam20267@gmail.com',
+    insideCityFee: 60,
+    outsideCityFee: 120,
+    activePromoCode: 'AURA10',
+    promoDiscountPercent: 10,
+  };
+
+  function normalizeSiteSettings(input, fallback = DEFAULT_SITE_SETTINGS) {
+    const safeInput = input && typeof input === 'object' ? input : {};
+    const seo = normalizeSeoSettings(safeInput, fallback);
+    const announcementText =
+      typeof safeInput.announcementText === 'string' && safeInput.announcementText.trim()
+        ? safeInput.announcementText.trim()
+        : fallback.announcementText;
+    const hotlinePhone =
+      typeof safeInput.hotlinePhone === 'string' && safeInput.hotlinePhone.trim()
+        ? safeInput.hotlinePhone.trim()
+        : fallback.hotlinePhone;
+    const contactEmail =
+      typeof safeInput.contactEmail === 'string' && safeInput.contactEmail.trim()
+        ? safeInput.contactEmail.trim()
+        : fallback.contactEmail;
+    const insideCityFee =
+      safeInput.insideCityFee !== undefined && safeInput.insideCityFee !== null && !Number.isNaN(Number(safeInput.insideCityFee))
+        ? Math.max(0, Number(safeInput.insideCityFee))
+        : fallback.insideCityFee;
+    const outsideCityFee =
+      safeInput.outsideCityFee !== undefined && safeInput.outsideCityFee !== null && !Number.isNaN(Number(safeInput.outsideCityFee))
+        ? Math.max(0, Number(safeInput.outsideCityFee))
+        : fallback.outsideCityFee;
+    const activePromoCode =
+      typeof safeInput.activePromoCode === 'string' && safeInput.activePromoCode.trim()
+        ? safeInput.activePromoCode.trim().toUpperCase()
+        : fallback.activePromoCode;
+    const promoDiscountPercent =
+      safeInput.promoDiscountPercent !== undefined && safeInput.promoDiscountPercent !== null && !Number.isNaN(Number(safeInput.promoDiscountPercent))
+        ? Math.min(90, Math.max(0, Number(safeInput.promoDiscountPercent)))
+        : fallback.promoDiscountPercent;
+    return {
+      ...seo,
+      announcementText,
+      hotlinePhone,
+      contactEmail,
+      insideCityFee,
+      outsideCityFee,
+      activePromoCode,
+      promoDiscountPercent,
+    };
+  }
 
   function parseKeywordsList(keywordsRaw) {
     const seen = new Set();
@@ -754,18 +840,24 @@ import { AuraSupabase } from './lib/supabase';
     adminPasswordInput: '',
     adminAuthLoading: false,
     adminAuthError: '',
-    adminActiveTab: 'inventory',
-    adminEditingWatchId: null,
-    adminEditPrice: 0,
-    adminEditOriginalPrice: 0,
-    adminEditStock: 0,
-    adminEditStatus: 'In Stock',
-    adminEditDesc: '',
+    adminActiveTab: 'orders',
+    adminOrderSearch: '',
+    adminOrderStatusFilter: 'all',
+    adminProductSearch: '',
+    adminProductStatusFilter: 'all',
+    adminReviewSearch: '',
+    adminReviewFilter: 'all',
+    adminProductModal: null, // { mode: 'add' | 'edit', draft: {...} }
+    adminOrderModal: null, // { draft: {...} }
+    adminReviewModal: null, // { mode: 'add' | 'edit', draft: {...} }
+    adminConfirmModal: null, // { type: 'order' | 'product' | 'review', id: string, title: string, message: string }
     adminOrdersLoading: false,
     adminSavingAction: false,
 
-    // Site SEO state (loaded from Supabase site_settings)
+    // Site Settings & SEO state (loaded from Supabase site_settings)
     seoSettings: { ...DEFAULT_SEO_SETTINGS },
+    siteSettings: { ...DEFAULT_SITE_SETTINGS },
+    adminSettingsDraft: { ...DEFAULT_SITE_SETTINGS },
     adminSeoDraftTitle: DEFAULT_SEO_SETTINGS.title,
     adminSeoDraftDescription: DEFAULT_SEO_SETTINGS.description,
     adminSeoDraftKeywords: DEFAULT_SEO_SETTINGS.keywords,
@@ -801,7 +893,7 @@ import { AuraSupabase } from './lib/supabase';
         <div class="bg-[#13161C] border-b border-[#242933] py-1.5 px-4 text-center">
           <p class="text-xs text-[#9CA3AF] font-medium tracking-wide flex items-center justify-center gap-2">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#D4AF37] inline shrink-0"></i>
-            <span>সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806</span>
+            <span>${escapeHtml(state.siteSettings.announcementText || DEFAULT_SITE_SETTINGS.announcementText)}</span>
           </p>
         </div>
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -1002,9 +1094,10 @@ import { AuraSupabase } from './lib/supabase';
 
     document.getElementById('open-admin-btn')?.addEventListener('click', () => {
       state.isAdminOpen = true;
-      state.adminSeoDraftTitle = state.seoSettings.title;
-      state.adminSeoDraftDescription = state.seoSettings.description;
-      state.adminSeoDraftKeywords = state.seoSettings.keywords;
+      state.adminSettingsDraft = { ...state.siteSettings };
+      state.adminSeoDraftTitle = state.siteSettings.title;
+      state.adminSeoDraftDescription = state.siteSettings.description;
+      state.adminSeoDraftKeywords = state.siteSettings.keywords;
       state.adminSeoFeedback = '';
       renderAdminModal();
       if (!state.adminAuthenticated) {
@@ -1850,11 +1943,11 @@ import { AuraSupabase } from './lib/supabase';
                   <div class="grid grid-cols-2 gap-2 text-xs">
                     <button type="button" data-cart-loc="inside" class="py-2 px-3 rounded-xl border text-left flex flex-col transition-all ${state.cartLocation === 'inside' ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#D4AF37] shadow-sm' : 'bg-[#0A0B0E]/80 border-[#242933] text-[#9CA3AF] hover:text-[#F5F5F7]'}">
                       <span class="font-semibold">ঢাকা সিটির ভেতরে</span>
-                      <span class="text-[10px] opacity-80">৳৬০ · ২৪ঘণ্টা এক্সপ্রেস</span>
+                      <span class="text-[10px] opacity-80">৳${toBanglaDigits(calculateShipping('inside'))} · ২৪ঘণ্টা এক্সপ্রেস</span>
                     </button>
                     <button type="button" data-cart-loc="outside" class="py-2 px-3 rounded-xl border text-left flex flex-col transition-all ${state.cartLocation === 'outside' ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#D4AF37] shadow-sm' : 'bg-[#0A0B0E]/80 border-[#242933] text-[#9CA3AF] hover:text-[#F5F5F7]'}">
                       <span class="font-semibold">ঢাকার বাইরে</span>
-                      <span class="text-[10px] opacity-80">৳১২০ · সারা বাংলাদেশ</span>
+                      <span class="text-[10px] opacity-80">৳${toBanglaDigits(calculateShipping('outside'))} · সারা বাংলাদেশ</span>
                     </button>
                   </div>
                 </div>
@@ -1880,9 +1973,14 @@ import { AuraSupabase } from './lib/supabase';
 
                   <div class="flex items-center gap-1.5 pt-0.5">
                     <span class="text-[10px] text-[#9CA3AF]">কুপন:</span>
-                    <button type="button" data-cart-chip="AURA10" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === 'AURA10' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-[#0A0B0E] text-[#D4AF37] border-[#242933]'}">
-                      <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>AURA10 (-১০%)</span>
-                    </button>
+                    ${(() => {
+                      const ap = getActivePromoConfig();
+                      return ap.code
+                        ? `<button type="button" data-cart-chip="${escapeHtml(ap.code)}" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === ap.code ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-[#0A0B0E] text-[#D4AF37] border-[#242933]'}">
+                             <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>${escapeHtml(ap.code)} (-${toBanglaDigits(ap.pct)}%)</span>
+                           </button>`
+                        : '';
+                    })()}
                     <button type="button" data-cart-chip="VIP20" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === 'VIP20' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-[#0A0B0E] text-[#D4AF37] border-[#242933]'}">
                       <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>VIP20 (-২০%)</span>
                     </button>
@@ -2013,9 +2111,10 @@ import { AuraSupabase } from './lib/supabase';
           type: 'success',
         };
       } else {
+        const ap = getActivePromoConfig();
         state.cartAppliedCoupon = '';
         state.cartCouponFeedback = {
-          message: "প্রমো কোডটি সঠিক নয়। ১০% ছাড়ের জন্য 'AURA10' বা ২০% ছাড়ের জন্য 'VIP20' দিন।",
+          message: `প্রমো কোডটি সঠিক নয়। ${toBanglaDigits(ap.pct)}% ছাড়ের জন্য '${ap.code}' বা ২০% ছাড়ের জন্য 'VIP20' দিন।`,
           type: 'error',
         };
       }
@@ -2327,11 +2426,11 @@ import { AuraSupabase } from './lib/supabase';
         </div>
         <div class="flex items-center gap-2">
           <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
-          <span>অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: +8801861321806</span>
+          <span>অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: ${escapeHtml(getHotlineDisplay())}</span>
         </div>
         <div class="flex items-center gap-2">
           <i data-lucide="mail" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
-          <span>অফিসিয়াল ইমেইল: <a href="mailto:tanjimislam20267@gmail.com" class="text-[#D4AF37] hover:underline">tanjimislam20267@gmail.com</a></span>
+          <span>অফিসিয়াল ইমেইল: <a href="mailto:${escapeHtml(getContactEmail())}" class="text-[#D4AF37] hover:underline">${escapeHtml(getContactEmail())}</a></span>
         </div>
       </div>
     `;
@@ -2369,7 +2468,7 @@ import { AuraSupabase } from './lib/supabase';
             </h2>
             <p class="text-xs sm:text-sm text-[#9CA3AF] mt-2">
               কোনো অগ্রিম পেমেন্ট বা পেজ রিডাইরেক্ট ছাড়াই সরাসরি ওয়েবসাইটে অর্ডার নিশ্চিত করুন, অথবা অফিসিয়াল হোয়াটসঅ্যাপে (
-              <span class="text-[#D4AF37] font-mono">+8801861321806</span>
+              <span class="text-[#D4AF37] font-mono">${escapeHtml(getHotlineDisplay())}</span>
               ) অর্ডার পাঠান। প্যাকেট খুলে চেক করে মূল্য পরিশোধ করুন।
             </p>
           </div>
@@ -2455,11 +2554,11 @@ import { AuraSupabase } from './lib/supabase';
                     <span>২. ডেলিভারি এলাকা (Delivery Area)</span>
                   </label>
                   <select id="orderLocationSelect" class="w-full h-11 px-3.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs sm:text-sm text-[#F5F5F7] font-medium focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer">
-                    <option value="৳60 (Inside City)" data-loc="inside" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.orderLocation === 'inside' ? 'selected' : ''}>
-                      সিটির ভেতরে — ৳৬০ (Inside City)
+                    <option value="৳${calculateShipping('inside')} (Inside City)" data-loc="inside" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.orderLocation === 'inside' ? 'selected' : ''}>
+                      সিটির ভেতরে — ৳${toBanglaDigits(calculateShipping('inside'))} (Inside City)
                     </option>
-                    <option value="৳120 (Outside City)" data-loc="outside" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.orderLocation === 'outside' ? 'selected' : ''}>
-                      সিটির বাইরে — ৳১২০ (Outside City)
+                    <option value="৳${calculateShipping('outside')} (Outside City)" data-loc="outside" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.orderLocation === 'outside' ? 'selected' : ''}>
+                      সিটির বাইরে — ৳${toBanglaDigits(calculateShipping('outside'))} (Outside City)
                     </option>
                   </select>
                 </div>
@@ -2478,7 +2577,7 @@ import { AuraSupabase } from './lib/supabase';
                     <input
                       id="promo-code-input"
                       type="text"
-                      placeholder="প্রমো কোড লিখুন (যেমন: AURA10)"
+                      placeholder="প্রমো কোড লিখুন (যেমন: ${escapeHtml(getActivePromoConfig().code)})"
                       value="${escapeHtml(state.orderCouponInput)}"
                       class="w-full px-3.5 py-2.5 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 uppercase font-mono focus:outline-none focus:border-[#D4AF37]"
                     />
@@ -2666,9 +2765,10 @@ import { AuraSupabase } from './lib/supabase';
             'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors';
         }
       } else {
+        const ap = getActivePromoConfig();
         state.orderAppliedCoupon = '';
         state.orderCouponFeedback = {
-          message: "দুঃখিত, প্রমো কোডটি সঠিক নয়। ১০% ছাড়ের জন্য 'AURA10' বা ২০% ছাড়ের জন্য 'VIP20' কোডটি ব্যবহার করুন।",
+          message: `দুঃখিত, প্রমো কোডটি সঠিক নয়। ${toBanglaDigits(ap.pct)}% ছাড়ের জন্য '${ap.code}' বা ২০% ছাড়ের জন্য 'VIP20' কোডটি ব্যবহার করুন।`,
           type: 'error',
         };
       }
@@ -2956,8 +3056,8 @@ import { AuraSupabase } from './lib/supabase';
                   <span class="text-[#D4AF37]">Aura</span> Timepiece Studio
                 </div>
                 <p class="text-[11px] text-[#9CA3AF] mt-0.5">অরা টাইমপিস স্টুডিও · লাক্সারি হরোলজি অ্যাটেলিয়ার, ঢাকা, বাংলাদেশ</p>
-                <p class="text-[11px] text-[#9CA3AF]">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: <span class="text-[#D4AF37] font-mono">+880 1861-321806</span></p>
-                <p class="text-[11px] text-[#9CA3AF]">অফিসিয়াল ইমেইল: <span class="text-[#D4AF37] font-mono">tanjimislam20267@gmail.com</span></p>
+                <p class="text-[11px] text-[#9CA3AF]">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: <span class="text-[#D4AF37] font-mono">${escapeHtml(getHotlineDisplay())}</span></p>
+                <p class="text-[11px] text-[#9CA3AF]">অফিসিয়াল ইমেইল: <span class="text-[#D4AF37] font-mono">${escapeHtml(getContactEmail())}</span></p>
               </div>
               <div class="text-left sm:text-right">
                 <span class="px-2.5 py-1 rounded-md bg-[#D4AF37]/15 text-[#D4AF37] border border-[#242933] text-xs font-mono font-bold tracking-wider inline-block">
@@ -3056,7 +3156,7 @@ import { AuraSupabase } from './lib/supabase';
                   <p class="text-[11px] text-[#F5F5F7]/90 pt-1">
                     ক্রয়ের তারিখ থেকে ২৪ মাস পর্যন্ত কার্যকর। স্বয়ংক্রিয় মেকানিক্যাল/কোয়ার্টজ মুভমেন্ট সার্ভিসিং, ব্যালেন্স হুইল টিউনিং ও সার্টিফাইড যন্ত্রাংশ প্রতিস্থাপন সম্পূর্ণ বিনামূল্যে প্রদান করা হয়।
                   </p>
-                  <p class="text-[10px] text-[#9CA3AF]">ওয়ারেন্টি সাপোর্ট হটলাইন: +8801861321806 · tanjimislam20267@gmail.com</p>
+                  <p class="text-[10px] text-[#9CA3AF]">ওয়ারেন্টি সাপোর্ট হটলাইন: ${escapeHtml(getHotlineDisplay())} · ${escapeHtml(getContactEmail())}</p>
                 </div>
                 <div class="sm:col-span-3 flex flex-col items-center justify-center p-2 rounded-xl bg-[#0A0B0E]/80 border border-[#242933] text-center">
                   <i data-lucide="qr-code" class="w-10 h-10 text-[#D4AF37]"></i>
@@ -3775,18 +3875,18 @@ import { AuraSupabase } from './lib/supabase';
               </div>
               <div class="flex items-center gap-2.5">
                 <i data-lucide="phone" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
-                <span class="font-mono text-[#F5F5F7]">+880 1861-321806</span>
+                <a href="tel:${escapeHtml(getHotlineDisplay().replace(/\s+/g, ''))}" class="font-mono text-[#F5F5F7] hover:text-[#D4AF37] transition-colors">${escapeHtml(getHotlineDisplay())}</a>
               </div>
               <div class="flex items-center gap-2.5">
                 <i data-lucide="mail" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
-                <a href="mailto:tanjimislam20267@gmail.com" class="text-[#F5F5F7] hover:text-[#C5A059] transition-colors break-all">
-                  tanjimislam20267@gmail.com
+                <a href="mailto:${escapeHtml(getContactEmail())}" class="text-[#F5F5F7] hover:text-[#C5A059] transition-colors break-all">
+                  ${escapeHtml(getContactEmail())}
                 </a>
               </div>
               <div class="flex items-center gap-2.5">
                 <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                <a href="https://wa.me/8801861321806" target="_blank" rel="noreferrer" class="text-emerald-400 hover:underline font-semibold">
-                  সরাসরি হোয়াটসঅ্যাপ হটলাইন (+8801861321806)
+                <a href="https://wa.me/${escapeHtml(getWhatsAppDigits())}" target="_blank" rel="noreferrer" class="text-emerald-400 hover:underline font-semibold">
+                  সরাসরি হোয়াটসঅ্যাপ হটলাইন (${escapeHtml(getHotlineDisplay())})
                 </a>
               </div>
               <div class="flex items-center gap-2.5 text-[11px] text-[#9CA3AF] pt-1">
@@ -3818,7 +3918,7 @@ import { AuraSupabase } from './lib/supabase';
         return item.reply;
       }
     }
-    return 'ধন্যবাদ আপনার মেসেজের জন্য! Aura Timepiece Studio-তে প্রতিটি ঘড়ির সাথে ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি ও সারা বাংলাদেশে ১০০% ক্যাশ অন ডেলিভারি (প্যাকেট খুলে চেক করার সুবিধা) রয়েছে। যেকোনো জরুরি প্রশ্ন বা সরাসরি বুকিংয়ের জন্য আমাদের অফিসিয়াল হোয়াটসঅ্যাপে (+8801861321806) ক্লিক করুন।';
+    return `ধন্যবাদ আপনার মেসেজের জন্য! Aura Timepiece Studio-তে প্রতিটি ঘড়ির সাথে ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি ও সারা বাংলাদেশে ১০০% ক্যাশ অন ডেলিভারি (প্যাকেট খুলে চেক করার সুবিধা) রয়েছে। যেকোনো জরুরি প্রশ্ন বা সরাসরি বুকিংয়ের জন্য আমাদের অফিসিয়াল হোয়াটসঅ্যাপে (${getHotlineDisplay()}) ক্লিক করুন।`;
   }
 
   async function sendChatMessage(textToSend) {
@@ -4108,11 +4208,575 @@ import { AuraSupabase } from './lib/supabase';
       return;
     }
 
-    const totalStockValue = state.watches.reduce((acc, w) => acc + w.price * w.stockCount, 0);
+    const totalOrdersCount = state.orders.length;
+    const pendingOrdersCount = state.orders.filter(
+      (o) => String(o.status || '').trim().toLowerCase() === 'order placed'
+    ).length;
+    const deliveredOrdersCount = state.orders.filter(
+      (o) => String(o.status || '').trim().toLowerCase() === 'delivered'
+    ).length;
+    const totalRevenueBdt = state.orders.reduce(
+      (acc, o) => acc + (Number(o.grandTotal) || 0),
+      0
+    );
+    const totalProductsCount = state.watches.length;
+    const totalReviewsCount = state.reviews.length;
+
+    const catBnMap = {
+      automatic: 'অটোমেটিক',
+      chronograph: 'ক্রোনোগ্রাফ',
+      minimalist: 'মিনিমালিস্ট',
+      'luxury-leather': 'লাক্সারি লেদার',
+      quartz: 'কোয়ার্টজ',
+    };
+
+    const getOrderStatusBadgeCls = (status) => {
+      const s = String(status || '').trim().toLowerCase();
+      if (s === 'delivered') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+      if (s === 'out for delivery') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+      if (s === 'packed') return 'bg-[#D4AF37]/20 text-[#D4AF37] border-[#D4AF37]/40';
+      if (s === 'verified') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+      return 'bg-[#13161C] text-[#F5F5F7] border-[#242933]';
+    };
+
+    const toWaDigits = (phone) => {
+      const d = String(phone || '').replace(/\D/g, '');
+      if (d.length === 11 && d.startsWith('01')) return '88' + d;
+      return d;
+    };
+
+    const getFilteredOrders = () => {
+      const q = String(state.adminOrderSearch || '').trim().toLowerCase();
+      const stFilter = String(state.adminOrderStatusFilter || 'all').toLowerCase();
+      return state.orders.filter((ord) => {
+        const statusOk =
+          stFilter === 'all' || String(ord.status || '').trim().toLowerCase() === stFilter;
+        if (!statusOk) return false;
+        if (!q) return true;
+        const hay = [
+          ord.orderNumber,
+          ord.customerName,
+          ord.phone,
+          ord.address,
+          ord.watchTitle,
+          ord.warrantySerial,
+          ord.courierName,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+    };
+
+    const getFilteredProducts = () => {
+      const q = String(state.adminProductSearch || '').trim().toLowerCase();
+      const stFilter = String(state.adminProductStatusFilter || 'all').toLowerCase();
+      return state.watches.filter((w) => {
+        const statusOk =
+          stFilter === 'all' || String(w.stockStatus || '').trim().toLowerCase() === stFilter;
+        if (!statusOk) return false;
+        if (!q) return true;
+        const hay = [w.title, w.category, w.movement, w.strapMaterial, w.descriptionBn, w.description]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+    };
+
+    const getFilteredReviews = () => {
+      const q = String(state.adminReviewSearch || '').trim().toLowerCase();
+      const rf = state.adminReviewFilter || 'all';
+      return state.reviews.filter((rev) => {
+        if (rf === 'verified' && !rev.verified) return false;
+        if (rf === 'unverified' && rev.verified) return false;
+        if (!q) return true;
+        const hay = [rev.name, rev.city, rev.watchModel, rev.comment].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    };
+
+    const renderOrdersRowsHtml = () => {
+      if (state.adminOrdersLoading) {
+        return `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">গ্রাহকদের অর্ডার Supabase থেকে লোড হচ্ছে...</td></tr>`;
+      }
+      const list = getFilteredOrders();
+      if (list.length === 0) {
+        return `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">${
+          state.orders.length === 0
+            ? 'এখনও কোনো অর্ডার পাওয়া যায়নি। নতুন অর্ডার আসলে এখানে দেখা যাবে।'
+            : 'সার্চ বা ফিল্টার অনুযায়ী কোনো অর্ডার পাওয়া যায়নি।'
+        }</td></tr>`;
+      }
+      return list
+        .map((ord) => {
+          const waNum = toWaDigits(ord.phone);
+          return `
+            <tr class="hover:bg-[#171B23]/70 transition-colors align-top">
+              <td class="p-3.5 whitespace-nowrap">
+                <span class="font-bold text-[#F5F5F7] font-mono block">${escapeHtml(ord.orderNumber)}</span>
+                <span class="text-[10px] text-[#D4AF37] font-mono block mt-0.5">${escapeHtml(ord.warrantySerial)}</span>
+                <span class="text-[10px] text-[#9CA3AF] block mt-0.5">${escapeHtml(ord.orderDate || '—')}</span>
+              </td>
+              <td class="p-3.5 min-w-[210px]">
+                <span class="font-bold text-[#F5F5F7] block">${escapeHtml(ord.customerName)}</span>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[11px] text-[#D4AF37] font-mono">${escapeHtml(ord.phone)}</span>
+                  <button type="button" data-copy-phone="${escapeHtml(ord.phone)}" class="p-1 rounded bg-[#13161C] hover:bg-[#D4AF37] text-[#9CA3AF] hover:text-[#0A0B0E] border border-[#242933] transition-colors" title="নম্বর কপি করুন" aria-label="নম্বর কপি করুন">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                  </button>
+                  <a href="tel:${escapeHtml(ord.phone)}" class="p-1 rounded bg-[#13161C] hover:bg-sky-500/20 text-sky-400 border border-[#242933] transition-colors" title="সরাসরি কল করুন" aria-label="কল করুন">
+                    <i data-lucide="phone" class="w-3 h-3"></i>
+                  </a>
+                  <a href="https://wa.me/${escapeHtml(waNum)}" target="_blank" rel="noreferrer" class="p-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ করুন" aria-label="হোয়াটসঅ্যাপ">
+                    <i data-lucide="message-circle" class="w-3 h-3"></i>
+                  </a>
+                </div>
+                <p class="text-[10px] text-[#9CA3AF] mt-1 leading-relaxed max-w-[230px] break-words">${escapeHtml(ord.address)}</p>
+                ${ord.notes ? `<p class="text-[10px] text-[#D4AF37]/80 italic mt-0.5">নোট: ${escapeHtml(ord.notes)}</p>` : ''}
+              </td>
+              <td class="p-3.5 min-w-[160px]">
+                <span class="text-[#F5F5F7] font-medium block">${escapeHtml(ord.watchTitle)}</span>
+                <span class="text-[10px] text-[#9CA3AF] block mt-0.5">পরিমাণ: <strong class="text-[#F5F5F7]">${ord.quantity} টি</strong> · ${ord.location === 'inside' ? 'ঢাকা সিটি' : 'ঢাকার বাইরে'}</span>
+                <span class="text-[10px] text-[#9CA3AF]/80 block mt-0.5">${escapeHtml(ord.courierName || '')}</span>
+              </td>
+              <td class="p-3.5 whitespace-nowrap">
+                <span class="font-bold text-[#D4AF37] tabular-nums block">${formatBDT(ord.grandTotal)}</span>
+                ${ord.couponCode ? `<span class="text-[10px] text-emerald-400 font-mono">কুপন: ${escapeHtml(ord.couponCode)}</span>` : ''}
+              </td>
+              <td class="p-3.5 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-bold inline-block mb-1.5 ${getOrderStatusBadgeCls(ord.status)}">${escapeHtml(getStatusBn(ord.status))}</span>
+                <select data-admin-ord-status="${escapeHtml(ord.id)}" class="block w-full px-2 py-1 bg-[#13161C] border border-[#242933] rounded-lg text-[#D4AF37] text-[11px] font-semibold focus:outline-none focus:border-[#D4AF37] cursor-pointer">
+                  ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
+                    .map((s) => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
+                    .join('')}
+                </select>
+              </td>
+              <td class="p-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-admin-ord-edit="${escapeHtml(ord.id)}" class="p-1.5 rounded-lg bg-[#13161C] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E] transition-colors border border-[#242933]" title="অর্ডার এডিট করুন" aria-label="অর্ডার এডিট">
+                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-admin-ord-del="${escapeHtml(ord.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] transition-colors border border-rose-500/30" title="অর্ডার ডিলিট করুন" aria-label="অর্ডার ডিলিট">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    };
+
+    const renderProductsRowsHtml = () => {
+      const list = getFilteredProducts();
+      if (list.length === 0) {
+        return `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">সার্চ বা ফিল্টার অনুযায়ী কোনো ঘড়ি পাওয়া যায়নি।</td></tr>`;
+      }
+      return list
+        .map((w) => {
+          const rowDiscPct = calculateDiscountPercent(w.originalPrice, w.price);
+          const stCls =
+            w.stockStatus === 'Limited Edition'
+              ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]'
+              : w.stockStatus === 'Few Left'
+              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+              : w.stockStatus === 'Out of Stock'
+              ? 'bg-[#13161C] text-[#9CA3AF] border border-[#242933]'
+              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          return `
+            <tr class="hover:bg-[#171B23]/70 transition-colors">
+              <td class="p-3.5">
+                <div class="flex items-center gap-3">
+                  <img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="w-11 h-11 rounded-lg object-cover bg-[#0A0B0E] shrink-0 border border-[#242933]" referrerpolicy="no-referrer" />
+                  <div class="min-w-0 max-w-[250px]">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-[#F5F5F7] truncate">${escapeHtml(w.title)}</span>
+                      ${w.featured ? '<span class="px-1.5 py-0.5 rounded bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/30 text-[9px] font-bold uppercase shrink-0">Featured</span>' : ''}
+                    </div>
+                    <span class="text-[10px] text-[#9CA3AF] block truncate">${escapeHtml(w.caseDiameter)} · ${escapeHtml(w.movement)}</span>
+                    <span class="text-[10px] text-[#9CA3AF]/80 block truncate mt-0.5">${escapeHtml(w.descriptionBn || w.description || '')}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="p-3.5 text-[#F5F5F7] font-medium whitespace-nowrap">${escapeHtml(catBnMap[w.category] || w.category)}</td>
+              <td class="p-3.5 whitespace-nowrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-[#D4AF37] tabular-nums">${formatBDT(w.price)}</span>
+                  ${rowDiscPct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold">-${rowDiscPct}%</span>` : ''}
+                </div>
+                ${w.originalPrice ? `<span class="text-[10px] text-[#9CA3AF] line-through tabular-nums block">রেগুলার: ${formatBDT(w.originalPrice)}</span>` : ''}
+              </td>
+              <td class="p-3.5 whitespace-nowrap">
+                <span class="tabular-nums font-semibold text-[#F5F5F7]">${w.stockCount} টি</span>
+              </td>
+              <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${stCls}">${escapeHtml(getStockStatusBn(w.stockStatus))}</span></td>
+              <td class="p-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-admin-prod-edit="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-[#13161C] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E] transition-colors border border-[#242933]" aria-label="${escapeHtml(w.title)} সম্পাদনা করুন" title="সম্পূর্ণ তথ্য সম্পাদনা"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-admin-prod-del="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] transition-colors border border-rose-500/30" aria-label="${escapeHtml(w.title)} মুছে ফেলুন" title="স্টোর থেকে ডিলিট করুন"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    };
+
+    const renderReviewsCardsHtml = () => {
+      const list = getFilteredReviews();
+      if (list.length === 0) {
+        return `<div class="p-8 text-center text-[#9CA3AF] text-xs rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">কোনো রিভিউ পাওয়া যায়নি।</div>`;
+      }
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          ${list
+            .map(
+              (rev) => `
+            <div class="p-4 rounded-2xl bg-[#0A0B0E]/90 border ${rev.verified ? 'border-[rgba(212,175,55,0.3)]' : 'border-[#242933]'} flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-[#F5F5F7] text-xs">${escapeHtml(rev.name)}</span>
+                      <span class="text-[10px] text-[#9CA3AF]">· ${escapeHtml(rev.city)}</span>
+                      <span class="text-[10px] text-[#9CA3AF]">· ${escapeHtml(rev.date)}</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-[#D4AF37] block mt-0.5">${escapeHtml(rev.watchModel)}</span>
+                  </div>
+                  <div class="flex items-center gap-0.5 text-[#D4AF37] shrink-0">
+                    ${[1, 2, 3, 4, 5]
+                      .map((i) => `<i data-lucide="star" class="w-3 h-3 ${i <= rev.rating ? 'fill-current text-[#D4AF37]' : 'text-[#9CA3AF]/40'}"></i>`)
+                      .join('')}
+                  </div>
+                </div>
+                <p class="text-xs text-[#9CA3AF] leading-relaxed">"${escapeHtml(rev.comment)}"</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#242933]">
+                <button
+                  type="button"
+                  data-admin-rev-verify="${escapeHtml(rev.id)}"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-colors ${
+                    rev.verified
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
+                      : 'bg-[#13161C] text-[#9CA3AF] border-[#242933] hover:border-[#D4AF37] hover:text-[#D4AF37]'
+                  }"
+                >
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                  <span>${rev.verified ? 'ভেরিফাইড ব্যাজ সক্রিয়' : 'ভেরিফাইড ব্যাজ দিন'}</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-admin-rev-edit="${escapeHtml(rev.id)}" class="px-2.5 py-1 rounded-lg bg-[#13161C] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E] border border-[#242933] text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                    <i data-lucide="edit-2" class="w-3 h-3"></i><span>এডিট</span>
+                  </button>
+                  <button type="button" data-admin-rev-del="${escapeHtml(rev.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] border border-rose-500/30 text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i><span>ডিলিট</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    };
+
+    const renderSubModalsHtml = () => {
+      if (state.adminConfirmModal) {
+        const cm = state.adminConfirmModal;
+        return `
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-sm">
+            <div class="w-full max-w-md rounded-2xl bg-[#13161C] border border-rose-500/40 p-6 shadow-2xl space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 shrink-0">
+                  <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-[#F5F5F7]">${escapeHtml(cm.title)}</h4>
+                  <p class="text-xs text-[#9CA3AF] mt-0.5">${escapeHtml(cm.message)}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#242933]">
+                <button type="button" id="admin-confirm-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] hover:bg-[#1E232D] border border-[#242933] text-[#9CA3AF] text-xs font-semibold transition-colors">বাতিল</button>
+                <button type="button" id="admin-confirm-proceed" ${state.adminSavingAction ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors disabled:opacity-60">
+                  ${state.adminSavingAction ? 'মুছে ফেলা হচ্ছে...' : 'হ্যাঁ, স্থায়ীভাবে ডিলিট করুন'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.adminOrderModal) {
+        const d = state.adminOrderModal.draft;
+        return `
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-lg rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.25)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
+                <div>
+                  <h4 class="text-sm font-bold text-[#F5F5F7]">অর্ডার তথ্য সম্পাদনা (${escapeHtml(d.orderNumber)})</h4>
+                  <p class="text-[11px] text-[#9CA3AF]">ফোনে গ্রাহকের অনুরোধ অনুযায়ী তথ্য আপডেট করুন</p>
+                </div>
+                <button type="button" id="admin-order-modal-close" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <form id="admin-order-edit-form" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-ord-name" class="text-[#F5F5F7] font-semibold block mb-1">গ্রাহকের নাম</label>
+                    <input id="adm-ord-name" type="text" required value="${escapeHtml(d.customerName)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-ord-phone" class="text-[#F5F5F7] font-semibold block mb-1">মোবাইল নম্বর</label>
+                    <input id="adm-ord-phone" type="text" required value="${escapeHtml(d.phone)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] font-mono focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                </div>
+                <div>
+                  <label for="adm-ord-address" class="text-[#F5F5F7] font-semibold block mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা</label>
+                  <textarea id="adm-ord-address" rows="2" required class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(d.address)}</textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="adm-ord-courier" class="text-[#F5F5F7] font-semibold block mb-1">কুরিয়ার পার্টনার</label>
+                    <input id="adm-ord-courier" type="text" required value="${escapeHtml(d.courierName)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-ord-total" class="text-[#F5F5F7] font-semibold block mb-1">সর্বমোট (৳ BDT)</label>
+                    <input id="adm-ord-total" type="number" min="0" required value="${Number(d.grandTotal) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#D4AF37] font-bold focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-ord-status" class="text-[#F5F5F7] font-semibold block mb-1">ডেলিভারি স্ট্যাটাস</label>
+                    <select id="adm-ord-status" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
+                      ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
+                        .map((s) => `<option value="${s}" ${d.status === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
+                        .join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="adm-ord-notes" class="text-[#F5F5F7] font-semibold block mb-1">বিশেষ নোট (Notes)</label>
+                  <input id="adm-ord-notes" type="text" value="${escapeHtml(d.notes || '')}" placeholder="ডেলিভারি সংক্রান্ত নোট..." class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#242933]">
+                  <button type="button" id="admin-order-modal-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] border border-[#242933] text-[#9CA3AF] font-semibold hover:text-[#F5F5F7]">বাতিল</button>
+                  <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
+                    ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : 'অর্ডার আপডেট করুন'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.adminProductModal) {
+        const pm = state.adminProductModal;
+        const d = pm.draft;
+        const discPct = calculateDiscountPercent(d.originalPrice, d.price);
+        return `
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-start justify-center p-3 sm:p-6 bg-[#0A0B0E]/85 backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-3xl rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.25)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-[#F5F5F7]">
+                    ${pm.mode === 'edit' ? `ঘড়ি সম্পাদনা: ${escapeHtml(d.title)}` : 'লাইভ স্টোরে নতুন ঘড়ি যোগ করুন'}
+                  </h4>
+                  <p class="text-[11px] text-[#9CA3AF]">সংরক্ষণের সাথে সাথে Supabase এবং স্টোরফ্রন্টে আপডেট হবে</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="adm-modal-discount-badge" class="px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">
+                    ${discPct > 0 ? `🔥 ${toBanglaDigits(discPct)}% ছাড়` : 'রেগুলার মূল্য'}
+                  </span>
+                  <button type="button" id="admin-prod-modal-close" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <form id="admin-product-form" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label for="adm-prod-title" class="text-[#F5F5F7] font-semibold block mb-1">ঘড়ির নাম (Title)</label>
+                    <input id="adm-prod-title" type="text" required value="${escapeHtml(d.title)}" placeholder="Aura Sapphire Chronograph" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-category" class="text-[#F5F5F7] font-semibold block mb-1">ক্যাটাগরি (Category)</label>
+                    <select id="adm-prod-category" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
+                      <option value="chronograph" ${d.category === 'chronograph' ? 'selected' : ''}>ক্রোনোগ্রাফ (chronograph)</option>
+                      <option value="automatic" ${d.category === 'automatic' ? 'selected' : ''}>অটোমেটিক (automatic)</option>
+                      <option value="minimalist" ${d.category === 'minimalist' ? 'selected' : ''}>মিনিমালিস্ট (minimalist)</option>
+                      <option value="luxury-leather" ${d.category === 'luxury-leather' ? 'selected' : ''}>লাক্সারি লেদার (luxury-leather)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="adm-prod-status" class="text-[#F5F5F7] font-semibold block mb-1">স্টক অবস্থা (Stock Status)</label>
+                    <select id="adm-prod-status" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
+                      <option value="In Stock" ${d.stockStatus === 'In Stock' ? 'selected' : ''}>ইন স্টক (In Stock)</option>
+                      <option value="Few Left" ${d.stockStatus === 'Few Left' ? 'selected' : ''}>স্টক সীমিত (Few Left)</option>
+                      <option value="Limited Edition" ${d.stockStatus === 'Limited Edition' ? 'selected' : ''}>লিমিটেড এডিশন (Limited Edition)</option>
+                      <option value="Out of Stock" ${d.stockStatus === 'Out of Stock' ? 'selected' : ''}>স্টক শেষ (Out of Stock)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="adm-prod-original-price" class="text-[#F5F5F7] font-semibold block mb-1">রেগুলার মূল্য (Original Price ৳)</label>
+                    <input id="adm-prod-original-price" type="number" min="0" required value="${Number(d.originalPrice) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-price" class="text-[#F5F5F7] font-semibold block mb-1">বিক্রয় মূল্য (Sale Price ৳)</label>
+                    <input id="adm-prod-price" type="number" min="0" required value="${Number(d.price) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#D4AF37] rounded-xl text-[#D4AF37] font-bold focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-stock" class="text-[#F5F5F7] font-semibold block mb-1">স্টকের পরিমাণ (Stock Count)</label>
+                    <input id="adm-prod-stock" type="number" min="0" required value="${Number(d.stockCount) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+
+                  <div>
+                    <label for="adm-prod-case" class="text-[#F5F5F7] font-semibold block mb-1">কেস ডায়ামিটার (Case Diameter)</label>
+                    <input id="adm-prod-case" type="text" value="${escapeHtml(d.caseDiameter)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-strap" class="text-[#F5F5F7] font-semibold block mb-1">স্ট্র্যাপ উপাদান (Strap Material)</label>
+                    <input id="adm-prod-strap" type="text" value="${escapeHtml(d.strapMaterial)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-glass" class="text-[#F5F5F7] font-semibold block mb-1">গ্লাস (Glass)</label>
+                    <input id="adm-prod-glass" type="text" value="${escapeHtml(d.glass)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+
+                  <div>
+                    <label for="adm-prod-movement" class="text-[#F5F5F7] font-semibold block mb-1">মুভমেন্ট (Movement)</label>
+                    <input id="adm-prod-movement" type="text" value="${escapeHtml(d.movement)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-water" class="text-[#F5F5F7] font-semibold block mb-1">ওয়াটার রেজিস্ট্যান্স (Water Resistance)</label>
+                    <input id="adm-prod-water" type="text" value="${escapeHtml(d.waterResistance)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-warranty" class="text-[#F5F5F7] font-semibold block mb-1">ওয়ারেন্টি (Warranty)</label>
+                    <input id="adm-prod-warranty" type="text" value="${escapeHtml(d.warranty)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#0A0B0E]/90 border border-[#242933] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                  <div class="sm:col-span-2 flex justify-center">
+                    <img id="adm-prod-img-preview" src="${escapeHtml(d.image)}" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-[#242933] bg-[#13161C]" referrerpolicy="no-referrer" />
+                  </div>
+                  <div class="sm:col-span-7">
+                    <label for="adm-prod-img" class="text-[#F5F5F7] font-semibold block mb-1">ছবির URL অথবা আপলোড করুন</label>
+                    <input id="adm-prod-img" type="text" required value="${escapeHtml(d.image)}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] text-[11px] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="adm-prod-img-file" class="text-[#9CA3AF] font-semibold block mb-1">ফাইল আপলোড (Base64)</label>
+                    <label class="w-full px-3 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] font-bold text-center cursor-pointer block transition-colors">
+                      <span>ছবি নির্বাচন</span>
+                      <input id="adm-prod-img-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-prod-highlights" class="text-[#F5F5F7] font-semibold block mb-1">হাইলাইটস (প্রতি লাইনে একটি করে লিখুন)</label>
+                    <textarea id="adm-prod-highlights" rows="3" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml((d.highlights || []).join('\n'))}</textarea>
+                  </div>
+                  <div>
+                    <label for="adm-prod-desc" class="text-[#F5F5F7] font-semibold block mb-1">বাংলা বিবরণ (Bengali Description)</label>
+                    <textarea id="adm-prod-desc" rows="3" required class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(d.descriptionBn || d.description || '')}</textarea>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#242933]">
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[#F5F5F7] font-semibold">
+                    <input id="adm-prod-featured" type="checkbox" ${d.featured ? 'checked' : ''} class="w-4 h-4 accent-[#D4AF37] rounded" />
+                    <span>ফিচার্ড কালেকশনে রাখুন (Featured Watch)</span>
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="admin-prod-modal-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] border border-[#242933] text-[#9CA3AF] font-semibold hover:text-[#F5F5F7]">বাতিল</button>
+                    <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
+                      ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : pm.mode === 'edit' ? 'আপডেট সংরক্ষণ করুন' : 'লাইভ স্টোরে যোগ করুন'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.adminReviewModal) {
+        const rm = state.adminReviewModal;
+        const d = rm.draft;
+        return `
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-lg rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.25)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
+                <h4 class="text-sm font-bold text-[#F5F5F7]">
+                  ${rm.mode === 'edit' ? 'রিভিউ সম্পাদনা করুন' : 'নতুন অফিশিয়াল / ক্রেতা রিভিউ যোগ করুন'}
+                </h4>
+                <button type="button" id="admin-rev-modal-close" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <form id="admin-review-form" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-rev-name" class="text-[#F5F5F7] font-semibold block mb-1">ক্রেতার নাম</label>
+                    <input id="adm-rev-name" type="text" required value="${escapeHtml(d.name)}" placeholder="তানভীর আহমেদ" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <label for="adm-rev-city" class="text-[#F5F5F7] font-semibold block mb-1">শহর / এলাকা</label>
+                    <input id="adm-rev-city" type="text" value="${escapeHtml(d.city)}" placeholder="বনানী, ঢাকা" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-2">
+                    <label for="adm-rev-model" class="text-[#F5F5F7] font-semibold block mb-1">ঘড়ির মডেল</label>
+                    <input id="adm-rev-model" list="adm-watch-titles-list" type="text" required value="${escapeHtml(d.watchModel)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <datalist id="adm-watch-titles-list">
+                      ${state.watches.map((w) => `<option value="${escapeHtml(w.title)}"></option>`).join('')}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label for="adm-rev-rating" class="text-[#F5F5F7] font-semibold block mb-1">স্টার রেটিং (১–৫)</label>
+                    <select id="adm-rev-rating" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#D4AF37] font-bold focus:outline-none focus:border-[#D4AF37]">
+                      ${[5, 4, 3, 2, 1].map((n) => `<option value="${n}" ${Number(d.rating) === n ? 'selected' : ''}>${toBanglaDigits(n)} স্টার (${n}★)</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="adm-rev-date" class="text-[#F5F5F7] font-semibold block mb-1">তারিখ লেবেল (Review Date Label)</label>
+                  <input id="adm-rev-date" type="text" value="${escapeHtml(d.date)}" placeholder="এইমাত্র / ২ দিন আগে" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                </div>
+                <div>
+                  <label for="adm-rev-comment" class="text-[#F5F5F7] font-semibold block mb-1">মতামত / রিভিউ টেক্সট</label>
+                  <textarea id="adm-rev-comment" rows="3" required class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(d.comment)}</textarea>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#242933]">
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[#F5F5F7] font-semibold">
+                    <input id="adm-rev-verified" type="checkbox" ${d.verified ? 'checked' : ''} class="w-4 h-4 accent-[#D4AF37] rounded" />
+                    <span>ভেরিফাইড ক্রেতা ব্যাজ (Verified Buyer)</span>
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="admin-rev-modal-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] border border-[#242933] text-[#9CA3AF] font-semibold">বাতিল</button>
+                    <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
+                      ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : rm.mode === 'edit' ? 'আপডেট করুন' : 'রিভিউ প্রকাশ করুন'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    };
 
     root.innerHTML = `
-      <div id="admin-backdrop" class="fixed inset-0 z-[60] flex items-start justify-center p-3 sm:p-6 bg-[#0A0B0E]/85 backdrop-blur-md overflow-y-auto">
-        <div class="glass-panel relative w-full max-w-5xl rounded-3xl my-auto overflow-hidden flex flex-col max-h-[92vh]">
+      <div id="admin-backdrop" class="fixed inset-0 z-[60] flex items-start justify-center p-2.5 sm:p-5 bg-[#0A0B0E]/85 backdrop-blur-md overflow-y-auto">
+        <div class="glass-panel relative w-full max-w-6xl rounded-3xl my-auto overflow-hidden flex flex-col max-h-[94vh] border border-[rgba(212,175,55,0.2)]">
           <div class="p-3.5 sm:p-5 bg-[#13161C] border-b border-[#242933] flex items-start sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="p-2 rounded-xl bg-[#D4AF37]/10 border border-[#242933] text-[#D4AF37] shrink-0">
@@ -4120,16 +4784,20 @@ import { AuraSupabase } from './lib/supabase';
               </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <h3 class="text-xs sm:text-base font-bold text-[#F5F5F7] uppercase tracking-wider font-['Outfit',sans-serif] leading-tight">Aura Timepiece Studio · Admin</h3>
-                  ${state.adminAuthenticated ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">Authenticated</span>' : ''}
+                  <h3 class="text-xs sm:text-base font-bold text-[#F5F5F7] uppercase tracking-wider font-['Outfit',sans-serif] leading-tight">Aura Timepiece Studio · Admin Dashboard</h3>
+                  ${state.adminAuthenticated ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">Live Supabase Sync</span>' : ''}
                 </div>
-                <p class="text-[10px] sm:text-[11px] text-[#9CA3AF] mt-0.5">${state.adminAuthenticated && state.adminUserEmail ? `Signed in as ${escapeHtml(state.adminUserEmail)} · Supabase Cloud Auth` : 'Authorized Personnel Only · Supabase Auth'}</p>
+                <p class="text-[10px] sm:text-[11px] text-[#9CA3AF] mt-0.5">${state.adminAuthenticated && state.adminUserEmail ? `Signed in as ${escapeHtml(state.adminUserEmail)} · Full E-Commerce Control` : 'Authorized Personnel Only · Supabase Auth'}</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               ${
                 state.adminAuthenticated
-                  ? `<button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] text-xs font-semibold flex items-center gap-1.5 border border-[#242933] transition-colors" title="সাইন আউট করুন">
+                  ? `<button id="admin-refresh-cloud-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] text-[#D4AF37] text-xs font-semibold flex items-center gap-1.5 border border-[#242933] transition-colors" title="ডাটাবেস রিফ্রেশ করুন">
+                       <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                       <span class="hidden sm:inline">রিফ্রেশ</span>
+                     </button>
+                     <button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] text-xs font-semibold flex items-center gap-1.5 border border-[#242933] transition-colors" title="সাইন আউট করুন">
                        <i data-lucide="log-out" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
                        <span class="hidden sm:inline">সাইন আউট</span>
                      </button>`
@@ -4151,7 +4819,7 @@ import { AuraSupabase } from './lib/supabase';
               <div>
                 <h4 class="text-xl font-bold text-[#F5F5F7] font-['Outfit',sans-serif]">Admin Panel Login</h4>
                 <p class="text-xs text-[#9CA3AF] mt-1">
-                  ইনভেন্টরি, মূল্য ও স্টক আপডেট, নতুন ঘড়ি যোগ এবং গ্রাহকদের ক্যাশ অন ডেলিভারি অর্ডার পরিচালনা করতে আপনার Supabase অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।
+                  অর্ডার ম্যানেজমেন্ট, ঘড়ির ইনভেন্টরি, কাস্টমার রিভিউ মডারেশন এবং ওয়েবসাইট সেটিংস নিয়ন্ত্রণ করতে আপনার Supabase অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।
                 </p>
               </div>
               ${
@@ -4162,27 +4830,11 @@ import { AuraSupabase } from './lib/supabase';
               <form id="admin-login-form" class="space-y-3.5 text-left">
                 <div>
                   <label for="admin-email-input" class="text-[11px] font-semibold text-[#9CA3AF] block mb-1">অ্যাডমিন ইমেইল (Admin Email)</label>
-                  <input
-                    id="admin-email-input"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    placeholder="admin@bdwatchshop.com"
-                    value="${escapeHtml(state.adminEmailInput)}"
-                    class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]"
-                  />
+                  <input id="admin-email-input" type="email" required autocomplete="email" placeholder="admin@bdwatchshop.com" value="${escapeHtml(state.adminEmailInput)}" class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
                 </div>
                 <div>
                   <label for="admin-password-input" class="text-[11px] font-semibold text-[#9CA3AF] block mb-1">পাসওয়ার্ড (Password)</label>
-                  <input
-                    id="admin-password-input"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন..."
-                    value="${escapeHtml(state.adminPasswordInput)}"
-                    class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]"
-                  />
+                  <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন..." value="${escapeHtml(state.adminPasswordInput)}" class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
                 </div>
                 <button type="submit" ${state.adminAuthLoading ? 'disabled' : ''} class="btn-champagne-gold w-full py-3 font-bold rounded-xl text-xs tracking-wide transition-all disabled:opacity-70">
                   ${state.adminAuthLoading ? 'যাচাই করা হচ্ছে...' : 'ম্যানেজমেন্ট কনসোল খুলুন'}
@@ -4192,311 +4844,175 @@ import { AuraSupabase } from './lib/supabase';
           `
               : `
             <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
-              <div class="grid grid-cols-3 gap-2 sm:gap-3.5">
-                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#13161C] border border-[#242933] flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="text-[10px] sm:text-[11px] text-[#9CA3AF] font-semibold block truncate">মোট ঘড়ি</span>
-                    <span class="text-sm sm:text-xl font-extrabold text-[#F5F5F7] mt-0.5 block tabular-nums">${state.watches.length} টি</span>
-                    <span class="hidden sm:block text-[10px] text-[#D4AF37]">ক্লাউড ইনভেন্টরি (Supabase)</span>
+              <!-- Top Summary Analytics Cards -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
+                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                    <span class="text-[10px] font-semibold">মোট অর্ডার</span>
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
                   </div>
-                  <div class="hidden sm:flex p-2.5 rounded-xl bg-[#D4AF37]/10 text-[#D4AF37] border border-[#242933] shrink-0"><i data-lucide="shopping-bag" class="w-5 h-5"></i></div>
+                  <span class="text-lg font-extrabold text-[#F5F5F7] block tabular-nums">${totalOrdersCount} টি</span>
                 </div>
-                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#13161C] border border-[#242933] flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="text-[10px] sm:text-[11px] text-[#9CA3AF] font-semibold block truncate">গ্রাহক অর্ডার</span>
-                    <span class="text-sm sm:text-xl font-extrabold text-[#F5F5F7] mt-0.5 block tabular-nums">${state.orders.length} টি</span>
-                    <span class="hidden sm:block text-[10px] text-[#10B981]">সারা বাংলাদেশ COD ট্র্যাকিং</span>
+                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
+                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                    <span class="text-[10px] font-semibold">পেন্ডিং অর্ডার</span>
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
                   </div>
-                  <div class="hidden sm:flex p-2.5 rounded-xl bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/25 shrink-0"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                  <span class="text-lg font-extrabold text-amber-300 block tabular-nums">${pendingOrdersCount} টি</span>
                 </div>
-                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#13161C] border border-[#242933] flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="text-[10px] sm:text-[11px] text-[#9CA3AF] font-semibold block truncate">স্টক ভ্যালু</span>
-                    <span class="text-sm sm:text-xl font-extrabold text-[#D4AF37] mt-0.5 block tabular-nums font-['Outfit',sans-serif] truncate">${formatBDT(totalStockValue)}</span>
-                    <span class="hidden sm:block text-[10px] text-[#9CA3AF]">অ্যাটেলিয়ার স্টক ভ্যালু</span>
+                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
+                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                    <span class="text-[10px] font-semibold">ডেলিভার্ড</span>
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
                   </div>
-                  <div class="hidden sm:flex p-2.5 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/35 shrink-0"><i data-lucide="dollar-sign" class="w-5 h-5"></i></div>
+                  <span class="text-lg font-extrabold text-emerald-400 block tabular-nums">${deliveredOrdersCount} টি</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.2)] space-y-1">
+                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                    <span class="text-[10px] font-semibold">মোট রেভিনিউ</span>
+                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  </div>
+                  <span class="text-lg font-extrabold text-[#D4AF37] block tabular-nums font-['Outfit',sans-serif] truncate">${formatBDT(totalRevenueBdt)}</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
+                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                    <span class="text-[10px] font-semibold">মোট ঘড়ি</span>
+                    <i data-lucide="watch" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  </div>
+                  <span class="text-lg font-extrabold text-[#F5F5F7] block tabular-nums">${totalProductsCount} টি</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
+                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                    <span class="text-[10px] font-semibold">মোট রিভিউ</span>
+                    <i data-lucide="star" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  </div>
+                  <span class="text-lg font-extrabold text-[#F5F5F7] block tabular-nums">${totalReviewsCount} টি</span>
                 </div>
               </div>
 
+              <!-- Navigation Tabs -->
               <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-[#242933] pb-2.5 text-[11px] sm:text-xs">
-                <button type="button" data-admin-tab="inventory" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all whitespace-nowrap ${state.adminActiveTab === 'inventory' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
-                  ইনভেন্টরি তালিকা (${state.watches.length})
+                <button type="button" data-admin-tab="orders" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'orders' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                  <i data-lucide="truck" class="w-3.5 h-3.5"></i><span>অর্ডার (${totalOrdersCount})</span>
                 </button>
-                <button type="button" data-admin-tab="add" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'add' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>নতুন ঘড়ি যোগ</span>
+                <button type="button" data-admin-tab="inventory" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'inventory' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                  <i data-lucide="watch" class="w-3.5 h-3.5"></i><span>ঘড়ি ও ইনভেন্টরি (${totalProductsCount})</span>
                 </button>
-                <button type="button" data-admin-tab="orders" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'orders' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
-                  <i data-lucide="truck" class="w-3.5 h-3.5"></i><span>অর্ডার (${state.orders.length})</span>
+                <button type="button" data-admin-tab="reviews" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'reviews' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>রিভিউ মডারেশন (${totalReviewsCount})</span>
                 </button>
-                <button type="button" data-admin-tab="seo" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'seo' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
-                  <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>SEO মেটা ট্যাগ</span>
+                <button type="button" data-admin-tab="settings" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'settings' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>ওয়েবসাইট সেটিংস &amp; SEO</span>
                 </button>
               </div>
 
               ${
-                state.adminActiveTab === 'inventory'
+                state.adminActiveTab === 'orders'
                   ? `
-                <div class="overflow-x-auto rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">
-                  <table class="w-full text-left text-xs">
-                    <thead>
-                      <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px] bg-[#0A0B0E]/80">
-                        <th class="p-3.5">ঘড়ির মডেল ও বিবরণ</th>
-                        <th class="p-3.5">ক্যাটাগরি</th>
-                        <th class="p-3.5">ডিসকাউন্ট / রেগুলার মূল্য</th>
-                        <th class="p-3.5">স্টক</th>
-                        <th class="p-3.5">অবস্থা</th>
-                        <th class="p-3.5 text-right">অ্যাকশন</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#242933] text-[#F5F5F7]">
-                      ${state.watches
-                        .map((w) => {
-                          const isEditing = state.adminEditingWatchId === w.id;
-                          const rowDiscPct = calculateDiscountPercent(w.originalPrice, w.price);
-                          const stCls =
-                            w.stockStatus === 'Limited Edition'
-                              ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]'
-                              : w.stockStatus === 'Few Left'
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                              : w.stockStatus === 'Out of Stock'
-                              ? 'bg-[#13161C] text-[#9CA3AF] border border-[#242933]'
-                              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                          const catBnMap = {
-                            automatic: 'অটোমেটিক',
-                            chronograph: 'ক্রোনোগ্রাফ',
-                            minimalist: 'মিনিমালিস্ট',
-                            'luxury-leather': 'লাক্সারি লেদার',
-                            quartz: 'কোয়ার্টজ',
-                          };
-                          return `
-                            <tr class="hover:bg-[#171B23]/70 transition-colors">
-                              <td class="p-3.5">
-                                <div class="flex items-center gap-3">
-                                  <img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="w-10 h-10 rounded-lg object-cover bg-[#0A0B0E] shrink-0 border border-[#242933]" referrerpolicy="no-referrer" />
-                                  <div class="min-w-0 max-w-[240px]">
-                                    <span class="font-bold text-[#F5F5F7] block truncate">${escapeHtml(w.title)}</span>
-                                    <span class="text-[10px] text-[#9CA3AF] block truncate">${escapeHtml(w.caseDiameter)} · ${escapeHtml(w.glass)}</span>
-                                    <span class="text-[10px] text-[#9CA3AF] block truncate mt-0.5">${escapeHtml(w.descriptionBn || w.description || '')}</span>
-                                  </div>
-                                </div>
-                              </td>
-                              <td class="p-3.5 text-[#F5F5F7] font-medium whitespace-nowrap">${escapeHtml(catBnMap[w.category] || w.category)}</td>
-                              <td class="p-3.5 whitespace-nowrap">
-                                <div class="flex items-center gap-1.5">
-                                  <span class="font-bold text-[#D4AF37] tabular-nums">${formatBDT(w.price)}</span>
-                                  ${rowDiscPct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold">-${rowDiscPct}%</span>` : ''}
-                                </div>
-                                ${w.originalPrice ? `<span class="text-[10px] text-[#9CA3AF] line-through tabular-nums block">রেগুলার: ${formatBDT(w.originalPrice)}</span>` : ''}
-                              </td>
-                              <td class="p-3.5 whitespace-nowrap">
-                                <span class="tabular-nums font-semibold text-[#F5F5F7]">${w.stockCount} টি</span>
-                              </td>
-                              <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${stCls}">${escapeHtml(getStockStatusBn(w.stockStatus))}</span></td>
-                              <td class="p-3.5 text-right space-x-2 whitespace-nowrap">
-                                <button type="button" data-admin-edit="${escapeHtml(w.id)}" class="p-1.5 rounded-lg ${isEditing ? 'bg-[#D4AF37] text-[#0A0B0E]' : 'bg-[#0A0B0E] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E]'} transition-colors border border-[#242933]" aria-label="${escapeHtml(w.title)} সম্পাদনা করুন" title="মূল্য, স্টক ও বিবরণ সম্পাদনা"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
-                                <button type="button" data-admin-del="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] transition-colors border border-rose-500/30" aria-label="${escapeHtml(w.title)} মুছে ফেলুন" title="স্টোর থেকে সরান"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                              </td>
-                            </tr>
-                            ${
-                              isEditing
-                                ? `
-                              <tr class="bg-[#0A0B0E]/90 border-y border-[#D4AF37]/50">
-                                <td colspan="6" class="p-4">
-                                  <div class="space-y-3">
-                                    <div class="flex items-center justify-between">
-                                      <span class="text-xs font-bold text-[#D4AF37]">সম্পাদনা চলছে: ${escapeHtml(w.title)}</span>
-                                      <span class="text-[11px] text-[#9CA3AF]">পরিবর্তনগুলো সাথে সাথে স্টোর ও ব্রাউজারে সেভ হবে</span>
-                                    </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                                      <div>
-                                        <label for="admin-edit-original-price" class="text-[11px] text-[#F5F5F7] font-semibold block mb-1">রেগুলার মূল্য (৳)</label>
-                                        <input id="admin-edit-original-price" type="number" min="0" value="${state.adminEditOriginalPrice}" class="w-full px-3 py-1.5 bg-[#0A0B0E] border border-[#242933] rounded-lg text-[#F5F5F7] text-xs font-bold focus:outline-none focus:border-[#D4AF37]" />
-                                      </div>
-                                      <div>
-                                        <label for="admin-edit-price" class="text-[11px] text-[#F5F5F7] font-semibold block mb-1">ডিসকাউন্ট মূল্য (৳)</label>
-                                        <input id="admin-edit-price" type="number" min="0" value="${state.adminEditPrice}" class="w-full px-3 py-1.5 bg-[#0A0B0E] border border-[#D4AF37] rounded-lg text-[#D4AF37] text-xs font-bold focus:outline-none" />
-                                      </div>
-                                      <div>
-                                        <label for="admin-edit-stock" class="text-[11px] text-[#F5F5F7] font-semibold block mb-1">স্টকের পরিমাণ</label>
-                                        <input id="admin-edit-stock" type="number" min="0" value="${state.adminEditStock}" class="w-full px-3 py-1.5 bg-[#0A0B0E] border border-[#242933] rounded-lg text-[#F5F5F7] text-xs font-bold focus:outline-none focus:border-[#D4AF37]" />
-                                      </div>
-                                      <div>
-                                        <label for="admin-edit-status" class="text-[11px] text-[#F5F5F7] font-semibold block mb-1">স্টক অবস্থা</label>
-                                        <select id="admin-edit-status" class="w-full px-3 py-1.5 bg-[#0A0B0E] border border-[#242933] rounded-lg text-[#F5F5F7] text-xs font-semibold focus:outline-none focus:border-[#D4AF37]">
-                                          <option value="In Stock" ${state.adminEditStatus === 'In Stock' ? 'selected' : ''}>ইন স্টক (In Stock)</option>
-                                          <option value="Limited Edition" ${state.adminEditStatus === 'Limited Edition' ? 'selected' : ''}>লিমিটেড এডিশন (Limited Edition)</option>
-                                          <option value="Few Left" ${state.adminEditStatus === 'Few Left' ? 'selected' : ''}>স্টক সীমিত (Few Left)</option>
-                                          <option value="Out of Stock" ${state.adminEditStatus === 'Out of Stock' ? 'selected' : ''}>স্টক শেষ (Out of Stock)</option>
-                                        </select>
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <label for="admin-edit-desc" class="text-[11px] text-[#F5F5F7] font-semibold block mb-1">ঘড়ির বিবরণ (বাংলা/ইংরেজি)</label>
-                                      <textarea id="admin-edit-desc" rows="2" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-lg text-[#F5F5F7] text-xs focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(state.adminEditDesc)}</textarea>
-                                    </div>
-                                    <div class="flex items-center justify-end gap-2">
-                                      <button type="button" id="admin-edit-cancel" class="px-3.5 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] border border-[#242933] text-[#9CA3AF] text-xs font-semibold transition-colors">বাতিল</button>
-                                      <button type="button" data-admin-save="${escapeHtml(w.id)}" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0A0B0E] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                                        <span>আপডেট সংরক্ষণ করুন</span>
-                                      </button>
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
-                            `
-                                : ''
-                            }
-                          `;
-                        })
+                <div class="space-y-3">
+                  <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                    <div class="relative flex-1">
+                      <input id="admin-order-search" type="text" value="${escapeHtml(state.adminOrderSearch)}" placeholder="অর্ডার কোড, ক্রেতার নাম, ফোন, ঠিকানা বা ঘড়ির মডেল খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4AF37] absolute left-3 top-2.5 pointer-events-none"></i>
+                    </div>
+                    <select id="admin-order-status-filter" class="px-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] font-semibold focus:outline-none focus:border-[#D4AF37]">
+                      <option value="all" ${state.adminOrderStatusFilter === 'all' ? 'selected' : ''}>সকল স্ট্যাটাস</option>
+                      ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
+                        .map((s) => `<option value="${s}" ${state.adminOrderStatusFilter === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
                         .join('')}
-                    </tbody>
-                  </table>
+                    </select>
+                  </div>
+
+                  <div class="overflow-x-auto rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">
+                    <table class="w-full text-left text-xs">
+                      <thead>
+                        <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px] bg-[#13161C]">
+                          <th class="p-3.5">অর্ডার / সিরিয়াল / তারিখ</th>
+                          <th class="p-3.5">গ্রাহক, ফোন ও ঠিকানা</th>
+                          <th class="p-3.5">ঘড়ি ও পরিমাণ</th>
+                          <th class="p-3.5">সর্বমোট (COD)</th>
+                          <th class="p-3.5">স্ট্যাটাস আপডেট</th>
+                          <th class="p-3.5 text-right">এডিট / ডিলিট</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-orders-tbody" class="divide-y divide-[#242933] text-[#F5F5F7]">
+                        ${renderOrdersRowsHtml()}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               `
-                  : state.adminActiveTab === 'add'
+                  : state.adminActiveTab === 'inventory'
                   ? `
-                <form id="admin-add-watch-form" class="p-6 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-4 text-xs">
-                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#242933]">
-                    <h4 class="text-sm font-bold text-[#F5F5F7]">লাইভ স্টোরে নতুন ঘড়ি যোগ করুন</h4>
-                    <span id="adm-discount-preview" class="px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold">
-                      🔥 ১৬% ছাড় · -16% OFF
-                    </span>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                      <label for="adm-title" class="text-[#F5F5F7] font-semibold block mb-1">ঘড়ির নাম</label>
-                      <input id="adm-title" type="text" required placeholder="যেমন: Royal Tourbillon Chrono" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                <div class="space-y-3">
+                  <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                    <div class="relative flex-1">
+                      <input id="admin-product-search" type="text" value="${escapeHtml(state.adminProductSearch)}" placeholder="ঘড়ির নাম, ক্যাটাগরি বা মুভমেন্ট খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4AF37] absolute left-3 top-2.5 pointer-events-none"></i>
                     </div>
-                    <div>
-                      <label for="adm-category" class="text-[#F5F5F7] font-semibold block mb-1">ক্যাটাগরি</label>
-                      <select id="adm-category" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
-                        <option value="automatic">অটোমেটিক (Automatic)</option>
-                        <option value="chronograph">ক্রোনোগ্রাফ (Chronograph)</option>
-                        <option value="minimalist">মিনিমালিস্ট (Minimalist)</option>
-                        <option value="luxury-leather">লাক্সারি লেদার (Luxury Leather)</option>
-                        <option value="quartz">কোয়ার্টজ (Quartz)</option>
+                    <div class="flex items-center gap-2">
+                      <select id="admin-product-status-filter" class="px-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] font-semibold focus:outline-none focus:border-[#D4AF37]">
+                        <option value="all" ${state.adminProductStatusFilter === 'all' ? 'selected' : ''}>সকল স্টক অবস্থা</option>
+                        <option value="In Stock" ${state.adminProductStatusFilter === 'In Stock' ? 'selected' : ''}>ইন স্টক</option>
+                        <option value="Few Left" ${state.adminProductStatusFilter === 'Few Left' ? 'selected' : ''}>স্টক সীমিত</option>
+                        <option value="Limited Edition" ${state.adminProductStatusFilter === 'Limited Edition' ? 'selected' : ''}>লিমিটেড এডিশন</option>
+                        <option value="Out of Stock" ${state.adminProductStatusFilter === 'Out of Stock' ? 'selected' : ''}>স্টক শেষ</option>
                       </select>
-                    </div>
-                    <div>
-                      <label for="adm-original-price" class="text-[#F5F5F7] font-semibold block mb-1">রেগুলার মূল্য (Regular Price ৳)</label>
-                      <input id="adm-original-price" type="number" min="0" required value="22000" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-price" class="text-[#F5F5F7] font-semibold block mb-1">অফার / ডিসকাউন্ট মূল্য (Sale Price ৳)</label>
-                      <input id="adm-price" type="number" min="0" required value="18500" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#D4AF37] font-bold focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-stock" class="text-[#F5F5F7] font-semibold block mb-1">স্টকের পরিমাণ (Stock Count)</label>
-                      <input id="adm-stock" type="number" min="0" required value="10" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-status" class="text-[#F5F5F7] font-semibold block mb-1">স্টক অবস্থা</label>
-                      <select id="adm-status" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
-                        <option value="In Stock">ইন স্টক (In Stock)</option>
-                        <option value="Limited Edition">লিমিটেড এডিশন (Limited Edition)</option>
-                        <option value="Few Left">স্টক সীমিত (Few Left)</option>
-                        <option value="Out of Stock">স্টক শেষ (Out of Stock)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label for="adm-case" class="text-[#F5F5F7] font-semibold block mb-1">কেস ডায়ামিটার</label>
-                      <input id="adm-case" type="text" value="৪২মিমি" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-strap" class="text-[#F5F5F7] font-semibold block mb-1">স্ট্র্যাপ উপাদান</label>
-                      <input id="adm-strap" type="text" value="৩১৬এল সলিড স্টেইনলেস স্টিল" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-movement" class="text-[#F5F5F7] font-semibold block mb-1">মুভমেন্ট</label>
-                      <input id="adm-movement" type="text" value="হাই-প্রিসিশন জাপানিজ মেকা-কোয়ার্টজ মুভমেন্ট" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-glass" class="text-[#F5F5F7] font-semibold block mb-1">গ্লাস</label>
-                      <input id="adm-glass" type="text" value="স্ক্র্যাচ-প্রুফ সাফায়ার ক্রিস্টাল গ্লাস" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-water" class="text-[#F5F5F7] font-semibold block mb-1">ওয়াটার রেজিস্ট্যান্স</label>
-                      <input id="adm-water" type="text" value="১০০ মিটার (১০ ATM)" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <label for="adm-img" class="text-[#F5F5F7] font-semibold block mb-1">ছবির URL (Image URL)</label>
-                      <input id="adm-img" type="text" value="/src/assets/images/watch_sapphire_chrono_1794224903453.jpg" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] text-[11px]" />
+                      <button type="button" id="admin-open-add-product-btn" class="btn-champagne-gold px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>নতুন ঘড়ি যোগ করুন</span>
+                      </button>
                     </div>
                   </div>
-                  <div>
-                    <label for="adm-desc" class="text-[#F5F5F7] font-semibold block mb-1">ঘড়ির আকর্ষণীয় বিবরণ (Product Description)</label>
-                    <textarea id="adm-desc" rows="2" class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">হাই-প্রিসিশন জাপানিজ মুভমেন্ট, ৩১৬এল সলিড স্টেইনলেস স্টিল কেস ও স্ক্র্যাচ-প্রুফ সাফায়ার ক্রিস্টাল গ্লাসে তৈরি লাক্সারি টাইমপিস।</textarea>
-                  </div>
-                  <div class="pt-2">
-                    <button type="submit" class="btn-champagne-gold px-6 py-2.5 font-bold rounded-xl transition-all">লাইভ স্টোরে ঘড়ি যোগ করুন</button>
-                  </div>
-                </form>
-              `
-                  : state.adminActiveTab === 'orders'
-                  ? `
-                <div class="overflow-x-auto rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">
-                  <table class="w-full text-left text-xs">
-                    <thead>
-                      <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px] bg-[#0A0B0E]/80">
-                        <th class="p-3.5">অর্ডার / সিরিয়াল</th>
-                        <th class="p-3.5">গ্রাহক ও মোবাইল</th>
-                        <th class="p-3.5">ঘড়ির বিবরণ</th>
-                        <th class="p-3.5">সর্বমোট (COD)</th>
-                        <th class="p-3.5">স্ট্যাটাস</th>
-                        <th class="p-3.5 text-right">স্ট্যাটাস পরিবর্তন</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#242933] text-[#F5F5F7]">
-                      ${
-                        state.adminOrdersLoading
-                          ? `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">গ্রাহকদের অর্ডার Supabase থেকে লোড হচ্ছে...</td></tr>`
-                          : state.orders.length === 0
-                          ? `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">এখনও কোনো অর্ডার পাওয়া যায়নি। নতুন অর্ডার আসলে এখানে দেখা যাবে।</td></tr>`
-                          : state.orders
-                              .map(
-                                (ord) => `
-                        <tr class="hover:bg-[#171B23]/70 transition-colors">
-                          <td class="p-3.5">
-                            <span class="font-bold text-[#F5F5F7] font-mono block">${escapeHtml(ord.orderNumber)}</span>
-                            <span class="text-[10px] text-[#D4AF37] font-mono">${escapeHtml(ord.warrantySerial)}</span>
-                          </td>
-                          <td class="p-3.5">
-                            <span class="font-bold text-[#F5F5F7] block">${escapeHtml(ord.customerName)}</span>
-                            <span class="text-[11px] text-[#9CA3AF] font-mono">${escapeHtml(ord.phone)}</span>
-                            <span class="text-[10px] text-[#9CA3AF]/80 block truncate max-w-[180px]">${escapeHtml(ord.address)}</span>
-                          </td>
-                          <td class="p-3.5">
-                            <span class="text-[#F5F5F7] font-medium block">${escapeHtml(ord.watchTitle)}</span>
-                            <span class="text-[10px] text-[#9CA3AF]">পরিমাণ: ${ord.quantity} টি · ${ord.location === 'inside' ? 'ঢাকা সিটি' : 'ঢাকার বাইরে'}</span>
-                          </td>
-                          <td class="p-3.5 font-bold text-[#D4AF37] tabular-nums">${formatBDT(ord.grandTotal)}</td>
-                          <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#D4AF37]/15 text-[#D4AF37] border border-[#242933]">${escapeHtml(getStatusBn(ord.status))}</span></td>
-                          <td class="p-3.5 text-right">
-                            <select data-admin-ord-status="${escapeHtml(ord.id)}" class="px-2 py-1 bg-[#0A0B0E] border border-[#242933] rounded text-[#D4AF37] text-xs font-semibold focus:outline-none cursor-pointer">
-                              ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
-                                .map((s) => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
-                                .join('')}
-                            </select>
-                          </td>
+
+                  <div class="overflow-x-auto rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">
+                    <table class="w-full text-left text-xs">
+                      <thead>
+                        <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px] bg-[#13161C]">
+                          <th class="p-3.5">ঘড়ির মডেল ও বিবরণ</th>
+                          <th class="p-3.5">ক্যাটাগরি</th>
+                          <th class="p-3.5">মূল্য ও ডিসকাউন্ট</th>
+                          <th class="p-3.5">স্টক</th>
+                          <th class="p-3.5">অবস্থা</th>
+                          <th class="p-3.5 text-right">এডিট / ডিলিট</th>
                         </tr>
-                      `
-                              )
-                              .join('')
-                      }
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody id="admin-products-tbody" class="divide-y divide-[#242933] text-[#F5F5F7]">
+                        ${renderProductsRowsHtml()}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `
+                  : state.adminActiveTab === 'reviews'
+                  ? `
+                <div class="space-y-3">
+                  <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                    <div class="relative flex-1">
+                      <input id="admin-review-search" type="text" value="${escapeHtml(state.adminReviewSearch)}" placeholder="ক্রেতার নাম, শহর, ঘড়ির মডেল বা মতামত খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4AF37] absolute left-3 top-2.5 pointer-events-none"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <select id="admin-review-filter" class="px-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] font-semibold focus:outline-none focus:border-[#D4AF37]">
+                        <option value="all" ${state.adminReviewFilter === 'all' ? 'selected' : ''}>সকল রিভিউ</option>
+                        <option value="verified" ${state.adminReviewFilter === 'verified' ? 'selected' : ''}>ভেরিফাইড ব্যাজ</option>
+                        <option value="unverified" ${state.adminReviewFilter === 'unverified' ? 'selected' : ''}>অপেক্ষমাণ (Unverified)</option>
+                      </select>
+                      <button type="button" id="admin-open-add-review-btn" class="btn-champagne-gold px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>নতুন রিভিউ যোগ করুন</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="admin-reviews-container">
+                    ${renderReviewsCardsHtml()}
+                  </div>
                 </div>
               `
                   : (() => {
-                      const draftSeo = {
-                        title: state.adminSeoDraftTitle,
-                        description: state.adminSeoDraftDescription,
-                        keywords: state.adminSeoDraftKeywords,
-                      };
-                      const health = evaluateSeoHealth(draftSeo);
-                      const kwList = parseKeywordsList(draftSeo.keywords);
+                      const draft = state.adminSettingsDraft || { ...state.siteSettings };
+                      const health = evaluateSeoHealth(draft);
+                      const kwList = parseKeywordsList(draft.keywords);
                       const titleBadgeCls =
                         health.titleStatus === 'optimal'
                           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
@@ -4507,137 +5023,133 @@ import { AuraSupabase } from './lib/supabase';
                           : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
                       const previewUrl = (window.location.origin + window.location.pathname).replace(/^https?:\/\//, '');
                       return `
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
-                          <form id="admin-seo-form" class="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
-                            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-[#242933]">
-                              <div class="min-w-0">
-                                <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2">
-                                  <i data-lucide="search" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
-                                  <span>সাইট-ওয়াইড SEO মেটা ট্যাগ সেটিংস</span>
+                        <form id="admin-settings-form" class="space-y-4 text-xs">
+                          ${
+                            state.adminSeoFeedback
+                              ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.adminSeoFeedback)}</span></div>`
+                              : ''
+                          }
+
+                          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <div class="lg:col-span-7 space-y-4">
+                              <!-- Storefront Banner & Contact -->
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
+                                <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2 pb-2 border-b border-[#242933]">
+                                  <i data-lucide="megaphone" class="w-4 h-4 text-[#D4AF37]"></i>
+                                  <span>স্টোর অ্যানাউন্সমেন্ট, হটলাইন ও যোগাযোগ তথ্য</span>
                                 </h4>
-                                <p class="text-[11px] text-[#9CA3AF] mt-0.5">সার্চ ইঞ্জিন (Google) ও সোশ্যাল শেয়ারিং কার্ডের মেটা তথ্য নিয়ন্ত্রণ করুন</p>
-                              </div>
-                              <span class="px-2.5 py-1 rounded-md bg-[#D4AF37]/15 border border-[#242933] text-[#D4AF37] text-[10px] font-bold shrink-0 whitespace-nowrap">Live &lt;head&gt; Sync</span>
-                            </div>
-
-                            ${
-                              state.adminSeoFeedback
-                                ? `<div id="admin-seo-status-msg" class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.adminSeoFeedback)}</span></div>`
-                                : ''
-                            }
-
-                            <div>
-                              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                                <label for="admin-seo-title" class="text-[#F5F5F7] font-semibold">পেইজ টাইটেল (Page Title / og:title)</label>
-                                <span id="seo-title-counter" class="px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${titleBadgeCls}">
-                                  ${health.titleLength} অক্ষর (আদর্শ: ৩০–৬০)
-                                </span>
-                              </div>
-                              <input
-                                id="admin-seo-title"
-                                type="text"
-                                required
-                                value="${escapeHtml(state.adminSeoDraftTitle)}"
-                                placeholder="যেমন: Aura Timepiece Studio | প্রিমিয়াম লাক্সারি ঘড়ির কালেকশন"
-                                class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]"
-                              />
-                            </div>
-
-                            <div>
-                              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                                <label for="admin-seo-description" class="text-[#F5F5F7] font-semibold">মেটা বিবরণ (Meta Description)</label>
-                                <span id="seo-desc-counter" class="px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${descBadgeCls}">
-                                  ${health.descriptionLength} অক্ষর (আদর্শ: ১২০–১৬০)
-                                </span>
-                              </div>
-                              <textarea
-                                id="admin-seo-description"
-                                rows="2"
-                                required
-                                placeholder="সার্চ রেজাল্টে প্রদর্শিত সংক্ষিপ্ত বিবরণ লিখুন..."
-                                class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] resize-none"
-                              >${escapeHtml(state.adminSeoDraftDescription)}</textarea>
-                            </div>
-
-                            <div>
-                              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                                <label for="admin-seo-keywords" class="text-[#F5F5F7] font-semibold">সার্চ কিওয়ার্ডসমূহ (Meta Keywords — কমা দিয়ে আলাদা)</label>
-                                <span id="seo-keywords-counter" class="px-2 py-0.5 rounded border border-[#242933] bg-[#D4AF37]/10 text-[#D4AF37] text-[10px] font-semibold tabular-nums">
-                                  ${health.keywordCount} টি কিওয়ার্ড
-                                </span>
-                              </div>
-                              <textarea
-                                id="admin-seo-keywords"
-                                rows="2"
-                                required
-                                placeholder="luxury watch Bangladesh, automatic watch Dhaka, Aura Timepiece Studio..."
-                                class="w-full px-3.5 py-2 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] resize-none"
-                              >${escapeHtml(state.adminSeoDraftKeywords)}</textarea>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#242933]">
-                              <button
-                                id="admin-seo-reset-btn"
-                                type="button"
-                                class="px-3.5 py-2 rounded-xl bg-[#0A0B0E] hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] font-semibold border border-[#242933] flex items-center gap-1.5 transition-colors"
-                              >
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                <span>ডিফল্ট রিসেট করুন</span>
-                              </button>
-                              <button
-                                id="admin-seo-save-btn"
-                                type="submit"
-                                class="btn-champagne-gold px-4 sm:px-5 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all"
-                              >
-                                <i data-lucide="check" class="w-4 h-4"></i>
-                                <span>SEO সেটিংস সংরক্ষণ ও প্রয়োগ করুন</span>
-                              </button>
-                            </div>
-                          </form>
-
-                          <div class="lg:col-span-5 space-y-3.5">
-                            <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-2.5">
-                              <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37]">Google Search Snippet Preview</span>
-                                <span class="text-[10px] text-[#9CA3AF]">লাইভ প্রিভিউ</span>
-                              </div>
-                              <div class="p-3.5 rounded-xl bg-[#0A0B0E]/80 border border-[#242933] space-y-1.5">
-                                <div class="flex items-center gap-2 text-[11px] text-[#9CA3AF]">
-                                  <span class="w-5 h-5 rounded-full bg-[#D4AF37]/20 border border-[#242933] flex items-center justify-center text-[#D4AF37] font-bold text-[10px] shrink-0">A</span>
-                                  <div class="min-w-0">
-                                    <span class="text-[#F5F5F7] font-medium block leading-tight">Aura Timepiece Studio</span>
-                                    <span class="text-[10px] text-[#9CA3AF] truncate block">${escapeHtml(previewUrl)}</span>
+                                <div>
+                                  <label for="adm-set-announcement" class="text-[#F5F5F7] font-semibold block mb-1">টপ অ্যানাউন্সমেন্ট ব্যানার টেক্সট</label>
+                                  <input id="adm-set-announcement" type="text" required value="${escapeHtml(draft.announcementText)}" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  <div>
+                                    <label for="adm-set-hotline" class="text-[#F5F5F7] font-semibold block mb-1">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ</label>
+                                    <input id="adm-set-hotline" type="text" required value="${escapeHtml(draft.hotlinePhone)}" placeholder="+8801861321806" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#D4AF37] font-mono focus:outline-none focus:border-[#D4AF37]" />
+                                  </div>
+                                  <div>
+                                    <label for="adm-set-email" class="text-[#F5F5F7] font-semibold block mb-1">অফিসিয়াল কন্টাক্ট ইমেইল</label>
+                                    <input id="adm-set-email" type="email" required value="${escapeHtml(draft.contactEmail)}" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
                                   </div>
                                 </div>
-                                <h5 id="seo-preview-title" class="text-sm font-semibold text-[#D4AF37] leading-snug break-words">
-                                  ${escapeHtml(draftSeo.title || DEFAULT_SEO_SETTINGS.title)}
-                                </h5>
-                                <p id="seo-preview-description" class="text-xs text-[#9CA3AF] leading-relaxed break-words">
-                                  ${escapeHtml(draftSeo.description || DEFAULT_SEO_SETTINGS.description)}
-                                </p>
+                              </div>
+
+                              <!-- Delivery & Promo Settings -->
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
+                                <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2 pb-2 border-b border-[#242933]">
+                                  <i data-lucide="truck" class="w-4 h-4 text-[#D4AF37]"></i>
+                                  <span>ডেলিভারি চার্জ ও প্রমো কোড সেটিংস</span>
+                                </h4>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                  <div>
+                                    <label for="adm-set-inside-fee" class="text-[#F5F5F7] font-semibold block mb-1">সিটির ভেতরে (৳)</label>
+                                    <input id="adm-set-inside-fee" type="number" min="0" required value="${Number(draft.insideCityFee) ?? 60}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                  </div>
+                                  <div>
+                                    <label for="adm-set-outside-fee" class="text-[#F5F5F7] font-semibold block mb-1">সিটির বাইরে (৳)</label>
+                                    <input id="adm-set-outside-fee" type="number" min="0" required value="${Number(draft.outsideCityFee) ?? 120}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                  </div>
+                                  <div>
+                                    <label for="adm-set-promo-code" class="text-[#F5F5F7] font-semibold block mb-1">সক্রিয় প্রমো কোড</label>
+                                    <input id="adm-set-promo-code" type="text" required value="${escapeHtml(draft.activePromoCode)}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#D4AF37] uppercase font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                  </div>
+                                  <div>
+                                    <label for="adm-set-promo-pct" class="text-[#F5F5F7] font-semibold block mb-1">ডিসকাউন্ট (%)</label>
+                                    <input id="adm-set-promo-pct" type="number" min="0" max="90" required value="${Number(draft.promoDiscountPercent) ?? 10}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-emerald-400 font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <!-- SEO Meta Tags -->
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
+                                <div class="flex items-center justify-between pb-2 border-b border-[#242933]">
+                                  <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2">
+                                    <i data-lucide="globe" class="w-4 h-4 text-[#D4AF37]"></i>
+                                    <span>সাইট-ওয়াইড SEO মেটা ট্যাগ</span>
+                                  </h4>
+                                  <span class="px-2 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37] text-[10px] font-bold">Live &lt;head&gt; Sync</span>
+                                </div>
+                                <div>
+                                  <div class="flex items-center justify-between gap-2 mb-1">
+                                    <label for="admin-seo-title" class="text-[#F5F5F7] font-semibold">পেইজ টাইটেল (SEO Title)</label>
+                                    <span id="seo-title-counter" class="px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${titleBadgeCls}">${health.titleLength} অক্ষর</span>
+                                  </div>
+                                  <input id="admin-seo-title" type="text" required value="${escapeHtml(draft.title)}" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                                </div>
+                                <div>
+                                  <div class="flex items-center justify-between gap-2 mb-1">
+                                    <label for="admin-seo-description" class="text-[#F5F5F7] font-semibold">মেটা বিবরণ (Meta Description)</label>
+                                    <span id="seo-desc-counter" class="px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${descBadgeCls}">${health.descriptionLength} অক্ষর</span>
+                                  </div>
+                                  <textarea id="admin-seo-description" rows="2" required class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(draft.description)}</textarea>
+                                </div>
+                                <div>
+                                  <div class="flex items-center justify-between gap-2 mb-1">
+                                    <label for="admin-seo-keywords" class="text-[#F5F5F7] font-semibold">সার্চ কিওয়ার্ডসমূহ (কমা দিয়ে আলাদা)</label>
+                                    <span id="seo-keywords-counter" class="px-2 py-0.5 rounded border border-[#242933] bg-[#D4AF37]/10 text-[#D4AF37] text-[10px] font-semibold tabular-nums">${health.keywordCount} টি কিওয়ার্ড</span>
+                                  </div>
+                                  <textarea id="admin-seo-keywords" rows="2" required class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(draft.keywords)}</textarea>
+                                </div>
                               </div>
                             </div>
 
-                            <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-2.5">
-                              <span class="text-[11px] font-bold uppercase tracking-wider text-[#F5F5F7] block">সক্রিয় মেটা কিওয়ার্ড ট্যাগ</span>
-                              <div id="seo-preview-keywords" class="flex flex-wrap gap-1.5">
-                                ${
-                                  kwList.length > 0
-                                    ? kwList
-                                        .map(
-                                          (kw) =>
-                                            `<span class="px-2 py-0.5 rounded-lg bg-[#0A0B0E]/80 border border-[#242933] text-[#D4AF37] text-[11px] font-medium">${escapeHtml(kw)}</span>`
-                                        )
-                                        .join('')
-                                    : '<span class="text-[#9CA3AF] text-xs">কোনো কিওয়ার্ড যুক্ত করা হয়নি</span>'
-                                }
+                            <div class="lg:col-span-5 space-y-4">
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-2.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37] block">Google Search Snippet Preview</span>
+                                <div class="p-3.5 rounded-xl bg-[#13161C] border border-[#242933] space-y-1.5">
+                                  <div class="flex items-center gap-2 text-[11px] text-[#9CA3AF]">
+                                    <span class="w-5 h-5 rounded-full bg-[#D4AF37]/20 border border-[#242933] flex items-center justify-center text-[#D4AF37] font-bold text-[10px] shrink-0">A</span>
+                                    <div class="min-w-0">
+                                      <span class="text-[#F5F5F7] font-medium block leading-tight">Aura Timepiece Studio</span>
+                                      <span class="text-[10px] text-[#9CA3AF] truncate block">${escapeHtml(previewUrl)}</span>
+                                    </div>
+                                  </div>
+                                  <h5 id="seo-preview-title" class="text-sm font-semibold text-[#D4AF37] leading-snug break-words">${escapeHtml(draft.title)}</h5>
+                                  <p id="seo-preview-description" class="text-xs text-[#9CA3AF] leading-relaxed break-words">${escapeHtml(draft.description)}</p>
+                                </div>
+                                <div id="seo-preview-keywords" class="flex flex-wrap gap-1.5 pt-2">
+                                  ${kwList.map((kw) => `<span class="px-2 py-0.5 rounded-lg bg-[#13161C] border border-[#242933] text-[#D4AF37] text-[10px] font-medium">${escapeHtml(kw)}</span>`).join('')}
+                                </div>
                               </div>
-                              <p class="text-[11px] text-[#9CA3AF] leading-relaxed pt-1 border-t border-[#242933]">
-                                সংরক্ষণ করার সাথে সাথে ব্রাউজারের <code class="text-[#D4AF37]">&lt;title&gt;</code>, <code class="text-[#D4AF37]">meta description</code>, <code class="text-[#D4AF37]">meta keywords</code>, OpenGraph, Twitter Card ও Schema.org JSON-LD আপডেট হবে।
-                              </p>
+
+                              <div class="p-4 rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.2)] space-y-3">
+                                <p class="text-[11px] text-[#9CA3AF] leading-relaxed">
+                                  সেটিংস সংরক্ষণ করার সাথে সাথে স্টোরফ্রন্টের হেডার ব্যানার, হটলাইন, কন্টাক্ট ইমেইল, ডেলিভারি চার্জ (৳${toBanglaDigits(draft.insideCityFee)} / ৳${toBanglaDigits(draft.outsideCityFee)}), প্রমো কোড (${escapeHtml(draft.activePromoCode)}) এবং SEO মেটা ট্যাগ লাইভ আপডেট হবে।
+                                </p>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                  <button id="admin-seo-reset-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#0A0B0E] hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] font-semibold border border-[#242933] flex items-center justify-center gap-1.5 transition-colors">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                    <span>ডিফল্ট রিসেট</span>
+                                  </button>
+                                  <button id="admin-settings-save-btn" type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold flex-1 px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-60">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                    <span>${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : 'সকল সেটিংস সংরক্ষণ করুন'}</span>
+                                  </button>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        </form>
                       `;
                     })()
               }
@@ -4645,16 +5157,22 @@ import { AuraSupabase } from './lib/supabase';
           `
           }
 
-          <div class="p-4 bg-[#13161C] border-t border-[#242933] flex items-center justify-between text-xs text-[#9CA3AF]">
-            <span>অরা টাইমপিস স্টুডিও ইনভেন্টরি সিস্টেম · Supabase Cloud Sync</span>
+          <div class="p-3.5 sm:p-4 bg-[#13161C] border-t border-[#242933] flex items-center justify-between text-xs text-[#9CA3AF]">
+            <span>Aura Timepiece Studio E-Commerce Console · Supabase Cloud Sync</span>
             <button id="admin-exit-btn" type="button" class="px-4 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] border border-[#242933] text-[#F5F5F7] text-xs font-semibold transition-colors">বন্ধ করুন</button>
           </div>
         </div>
+        ${renderSubModalsHtml()}
       </div>
     `;
 
+    // ----- Modal Close & Auth -----
     const closeAdmin = () => {
       state.isAdminOpen = false;
+      state.adminProductModal = null;
+      state.adminOrderModal = null;
+      state.adminReviewModal = null;
+      state.adminConfirmModal = null;
       renderAdminModal();
     };
     document.getElementById('admin-backdrop')?.addEventListener('click', (e) => {
@@ -4662,17 +5180,28 @@ import { AuraSupabase } from './lib/supabase';
     });
     document.getElementById('admin-close-top')?.addEventListener('click', closeAdmin);
     document.getElementById('admin-exit-btn')?.addEventListener('click', closeAdmin);
+
+    document.getElementById('admin-refresh-cloud-btn')?.addEventListener('click', async () => {
+      showToast('Supabase থেকে সর্বশেষ তথ্য লোড হচ্ছে...');
+      await Promise.all([loadCloudStoreData(), refreshAdminProtectedData()]);
+      renderAdminModal();
+      showToast('ড্যাশবোর্ডের সকল তথ্য রিফ্রেশ হয়েছে।');
+    });
+
     document.getElementById('admin-logout-btn')?.addEventListener('click', async () => {
       try {
         await AuraSupabase.signOutAdmin();
       } catch {
-        // Ensure local session cleared even on offline error
+        // Ignore offline signout error
       }
       state.adminAuthenticated = false;
       state.adminUserEmail = '';
       state.adminPasswordInput = '';
-      state.adminEditingWatchId = null;
       state.orders = [];
+      state.adminProductModal = null;
+      state.adminOrderModal = null;
+      state.adminReviewModal = null;
+      state.adminConfirmModal = null;
       renderHeader();
       renderAdminModal();
       showToast('অ্যাডমিন সেশন থেকে সফলভাবে লগআউট হয়েছেন।');
@@ -4724,348 +5253,684 @@ import { AuraSupabase } from './lib/supabase';
       btn.addEventListener('click', () => {
         const nextTab = btn.getAttribute('data-admin-tab');
         state.adminActiveTab = nextTab;
-        state.adminEditingWatchId = null;
-        if (nextTab === 'seo') {
-          state.adminSeoDraftTitle = state.seoSettings.title;
-          state.adminSeoDraftDescription = state.seoSettings.description;
-          state.adminSeoDraftKeywords = state.seoSettings.keywords;
+        if (nextTab === 'settings') {
+          state.adminSettingsDraft = { ...state.siteSettings };
           state.adminSeoFeedback = '';
         }
         renderAdminModal();
       });
     });
 
-    root.querySelectorAll('[data-admin-edit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-admin-edit');
-        const w = state.watches.find((x) => x.id === id);
-        if (w) {
-          if (state.adminEditingWatchId === w.id) {
-            state.adminEditingWatchId = null;
-          } else {
-            state.adminEditingWatchId = w.id;
-            state.adminEditOriginalPrice = Number(w.originalPrice || w.price);
-            state.adminEditPrice = Number(w.price);
-            state.adminEditStock = Number(w.stockCount || 0);
-            state.adminEditStatus = w.stockStatus || 'In Stock';
-            state.adminEditDesc = w.descriptionBn || w.description || '';
-          }
-          renderAdminModal();
-        }
-      });
-    });
+    // ----- Orders Tab Listeners (Delegated for Live Search Stability) -----
+    const bindOrderRowListeners = () => {
+      const tbody = document.getElementById('admin-orders-tbody');
+      if (!tbody) return;
 
-    document.getElementById('admin-edit-original-price')?.addEventListener('input', (e) => {
-      state.adminEditOriginalPrice = Number(e.target.value);
-    });
-    document.getElementById('admin-edit-price')?.addEventListener('input', (e) => {
-      state.adminEditPrice = Number(e.target.value);
-    });
-    document.getElementById('admin-edit-stock')?.addEventListener('input', (e) => {
-      state.adminEditStock = Number(e.target.value);
-    });
-    document.getElementById('admin-edit-status')?.addEventListener('change', (e) => {
-      state.adminEditStatus = e.target.value;
-    });
-    document.getElementById('admin-edit-desc')?.addEventListener('input', (e) => {
-      state.adminEditDesc = e.target.value;
-    });
-    document.getElementById('admin-edit-cancel')?.addEventListener('click', () => {
-      state.adminEditingWatchId = null;
-      renderAdminModal();
-    });
-
-    root.querySelectorAll('[data-admin-save]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (state.adminSavingAction) return;
-        const id = btn.getAttribute('data-admin-save');
-        const w = state.watches.find((x) => x.id === id);
-        if (w) {
-          const newOrig = Math.max(0, Number(state.adminEditOriginalPrice) || 0);
-          const newPrice = Math.max(0, Number(state.adminEditPrice) || 0);
-          const newStock = Math.max(0, Number(state.adminEditStock) || 0);
-          const newStatus = state.adminEditStatus || (newStock === 0 ? 'Out of Stock' : newStock <= 5 ? 'Few Left' : 'In Stock');
-          const newDesc = String(state.adminEditDesc || '').trim();
-
-          state.adminSavingAction = true;
+      tbody.querySelectorAll('[data-copy-phone]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const phoneVal = btn.getAttribute('data-copy-phone') || '';
           try {
-            const updated = await AuraSupabase.updateProduct(id, {
-              originalPrice: newOrig,
-              price: newPrice,
-              stockCount: newStock,
-              stockStatus: newStatus,
-              description: newDesc || w.description,
-              descriptionBn: newDesc || w.descriptionBn,
-            });
-            const idx = state.watches.findIndex((x) => x.id === id);
-            if (idx >= 0) state.watches[idx] = updated;
-
-            state.cartItems.forEach((ci) => {
-              if (ci.watch.id === updated.id) {
-                ci.watch = { ...updated };
-              }
-            });
-
-            state.adminEditingWatchId = null;
-            saveState();
-            renderCatalog();
-            renderDirectOrderForm();
-            if (state.quickViewWatchId === updated.id) renderQuickViewModal();
-            if (state.isCartOpen) renderCartDrawer();
-            renderAdminModal();
-            showToast(`"${updated.title}" ক্লাউডে আপডেট করা হয়েছে`);
+            await navigator.clipboard.writeText(phoneVal);
+            showToast(`মোবাইল নম্বর কপি করা হয়েছে: ${phoneVal}`);
           } catch {
-            showToast('আপডেট সংরক্ষণে ব্যর্থ হয়েছে। অনুগ্রহ করে অ্যাডমিন লগইন ও ডাটাবেজ চেক করুন।');
-          } finally {
-            state.adminSavingAction = false;
+            showToast(`নম্বর: ${phoneVal}`);
           }
-        }
+        });
       });
-    });
 
-    root.querySelectorAll('[data-admin-del]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (state.adminSavingAction) return;
-        const id = btn.getAttribute('data-admin-del');
-        const deleted = state.watches.find((x) => x.id === id);
-        state.adminSavingAction = true;
-        try {
-          await AuraSupabase.deleteProduct(id);
-          state.watches = state.watches.filter((x) => x.id !== id);
-          state.cartItems = state.cartItems.filter((ci) => ci.watch.id !== id);
-          state.wishlistIds.delete(id);
-          if (state.orderWatchId === id) {
-            state.orderWatchId = state.watches[0]?.id || '';
-          }
-          if (state.quickViewWatchId === id) {
-            state.quickViewWatchId = null;
-            renderQuickViewModal();
-          }
-          saveState();
-          updateHeaderCounts();
-          renderCatalog();
-          renderDirectOrderForm();
-          renderAdminModal();
-          showToast(deleted ? `"${deleted.title}" স্টোর ও ডাটাবেজ থেকে সরানো হয়েছে।` : 'স্টোর থেকে ঘড়িটি সরানো হয়েছে।');
-        } catch {
-          showToast('ঘড়িটি ডিলিট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
-        } finally {
-          state.adminSavingAction = false;
-        }
-      });
-    });
-
-    const updateAdmDiscountPreview = () => {
-      const origVal = Number(document.getElementById('adm-original-price')?.value || 0);
-      const saleVal = Number(document.getElementById('adm-price')?.value || 0);
-      const previewEl = document.getElementById('adm-discount-preview');
-      if (!previewEl) return;
-      const pct = calculateDiscountPercent(origVal, saleVal);
-      if (pct > 0) {
-        previewEl.textContent = `🔥 ${toBanglaDigits(pct)}% ছাড় · -${pct}% OFF`;
-        previewEl.classList.remove('hidden');
-      } else {
-        previewEl.textContent = 'কোনো ডিসকাউন্ট নেই';
-      }
-    };
-    document.getElementById('adm-original-price')?.addEventListener('input', updateAdmDiscountPreview);
-    document.getElementById('adm-price')?.addEventListener('input', updateAdmDiscountPreview);
-
-    document.getElementById('admin-add-watch-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (state.adminSavingAction) return;
-      const titleVal = document.getElementById('adm-title')?.value?.trim();
-      if (!titleVal) return;
-      const priceVal = Math.max(0, Number(document.getElementById('adm-price')?.value || 18500));
-      const origVal = Math.max(0, Number(document.getElementById('adm-original-price')?.value || priceVal));
-      const movementVal = document.getElementById('adm-movement')?.value?.trim() || 'হাই-প্রিসিশন জাপানিজ মেকা-কোয়ার্টজ মুভমেন্ট';
-      const strapVal = document.getElementById('adm-strap')?.value?.trim() || '৩১৬এল সলিড স্টেইনলেস স্টিল';
-      const glassVal = document.getElementById('adm-glass')?.value?.trim() || 'স্ক্র্যাচ-প্রুফ সাফায়ার ক্রিস্টাল গ্লাস';
-      const waterVal = document.getElementById('adm-water')?.value?.trim() || '১০০ মিটার (১০ ATM)';
-      const descVal = document.getElementById('adm-desc')?.value?.trim() || '';
-
-      const newWatch = {
-        id: `ats-watch-${Date.now()}`,
-        title: titleVal,
-        category: document.getElementById('adm-category')?.value || 'automatic',
-        price: priceVal,
-        originalPrice: origVal,
-        image: document.getElementById('adm-img')?.value?.trim() || '/src/assets/images/watch_sapphire_chrono_1794224903453.jpg',
-        caseDiameter: document.getElementById('adm-case')?.value?.trim() || '৪২মিমি',
-        strapMaterial: strapVal,
-        glass: glassVal,
-        movement: movementVal,
-        waterResistance: waterVal,
-        warranty: '২ বছরের আন্তর্জাতিক ওয়ারেন্টি',
-        stockStatus: document.getElementById('adm-status')?.value || 'In Stock',
-        stockCount: Math.max(0, Number(document.getElementById('adm-stock')?.value || 10)),
-        rating: 5.0,
-        reviewCount: 1,
-        highlights: [movementVal, strapVal, glassVal, `${waterVal} ওয়াটার রেজিস্ট্যান্স`],
-        description: descVal,
-        descriptionBn: descVal,
-        featured: false,
-      };
-
-      state.adminSavingAction = true;
-      try {
-        const savedWatch = await AuraSupabase.insertProduct(newWatch);
-        state.watches.unshift(savedWatch);
-        state.adminActiveTab = 'inventory';
-        renderCatalog();
-        renderDirectOrderForm();
-        renderAdminModal();
-        showToast(`নতুন ঘড়ি "${savedWatch.title}" Supabase ক্লাউডে যোগ করা হয়েছে`);
-      } catch {
-        showToast('নতুন ঘড়ি সংরক্ষণ করা যায়নি। অনুগ্রহ করে অ্যাডমিন সেশন চেক করুন।');
-      } finally {
-        state.adminSavingAction = false;
-      }
-    });
-
-    root.querySelectorAll('[data-admin-ord-status]').forEach((sel) => {
-      sel.addEventListener('change', async (e) => {
-        const id = sel.getAttribute('data-admin-ord-status');
-        const ord = state.orders.find((o) => o.id === id);
-        const nextStatus = e.target.value;
-        if (ord) {
+      tbody.querySelectorAll('[data-admin-ord-status]').forEach((sel) => {
+        sel.addEventListener('change', async (e) => {
+          const id = sel.getAttribute('data-admin-ord-status');
+          const ord = state.orders.find((o) => o.id === id);
+          const nextStatus = e.target.value;
+          if (!ord) return;
           const prevStatus = ord.status;
           try {
             await AuraSupabase.updateOrderStatus(id, nextStatus);
             ord.status = nextStatus;
             if (state.trackerFoundOrder && state.trackerFoundOrder.orderNumber === ord.orderNumber) {
               state.trackerFoundOrder.status = nextStatus;
+              renderParcelTracker();
             }
-            renderParcelTracker();
             renderAdminModal();
-            showToast(`অর্ডার স্ট্যাটাস "${getStatusBn(ord.status)}" হিসেবে আপডেট করা হয়েছে`);
+            showToast(`অর্ডার #${ord.orderNumber} স্ট্যাটাস "${getStatusBn(ord.status)}" করা হয়েছে`);
           } catch {
             ord.status = prevStatus;
             renderAdminModal();
             showToast('অর্ডার স্ট্যাটাস আপডেট করা যায়নি।');
           }
-        }
+        });
       });
+
+      tbody.querySelectorAll('[data-admin-ord-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-ord-edit');
+          const ord = state.orders.find((o) => o.id === id);
+          if (ord) {
+            state.adminOrderModal = { draft: { ...ord } };
+            renderAdminModal();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('[data-admin-ord-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-ord-del');
+          const ord = state.orders.find((o) => o.id === id);
+          if (ord) {
+            state.adminConfirmModal = {
+              type: 'order',
+              id: ord.id,
+              title: `অর্ডার #${ord.orderNumber} ডিলিট`,
+              message: 'আপনি কি নিশ্চিতভাবে এই অর্ডারটি ডিলিট করতে চান?',
+            };
+            renderAdminModal();
+          }
+        });
+      });
+    };
+
+    document.getElementById('admin-order-search')?.addEventListener('input', (e) => {
+      state.adminOrderSearch = e.target.value;
+      const tbody = document.getElementById('admin-orders-tbody');
+      if (tbody) {
+        tbody.innerHTML = renderOrdersRowsHtml();
+        bindOrderRowListeners();
+        refreshIcons();
+      }
+    });
+    document.getElementById('admin-order-status-filter')?.addEventListener('change', (e) => {
+      state.adminOrderStatusFilter = e.target.value;
+      const tbody = document.getElementById('admin-orders-tbody');
+      if (tbody) {
+        tbody.innerHTML = renderOrdersRowsHtml();
+        bindOrderRowListeners();
+        refreshIcons();
+      }
+    });
+    bindOrderRowListeners();
+
+    // ----- Products Tab Listeners -----
+    const bindProductRowListeners = () => {
+      const tbody = document.getElementById('admin-products-tbody');
+      if (!tbody) return;
+
+      tbody.querySelectorAll('[data-admin-prod-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-prod-edit');
+          const w = state.watches.find((x) => x.id === id);
+          if (w) {
+            state.adminProductModal = {
+              mode: 'edit',
+              draft: {
+                ...w,
+                highlights: Array.isArray(w.highlights) ? [...w.highlights] : [],
+              },
+            };
+            renderAdminModal();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('[data-admin-prod-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-prod-del');
+          const w = state.watches.find((x) => x.id === id);
+          if (w) {
+            state.adminConfirmModal = {
+              type: 'product',
+              id: w.id,
+              title: `"${w.title}" ডিলিট`,
+              message: `আপনি কি নিশ্চিতভাবে "${w.title}" ঘড়িটি স্টোর ও ডাটাবেস থেকে স্থায়ীভাবে ডিলিট করতে চান?`,
+            };
+            renderAdminModal();
+          }
+        });
+      });
+    };
+
+    document.getElementById('admin-product-search')?.addEventListener('input', (e) => {
+      state.adminProductSearch = e.target.value;
+      const tbody = document.getElementById('admin-products-tbody');
+      if (tbody) {
+        tbody.innerHTML = renderProductsRowsHtml();
+        bindProductRowListeners();
+        refreshIcons();
+      }
+    });
+    document.getElementById('admin-product-status-filter')?.addEventListener('change', (e) => {
+      state.adminProductStatusFilter = e.target.value;
+      const tbody = document.getElementById('admin-products-tbody');
+      if (tbody) {
+        tbody.innerHTML = renderProductsRowsHtml();
+        bindProductRowListeners();
+        refreshIcons();
+      }
+    });
+    document.getElementById('admin-open-add-product-btn')?.addEventListener('click', () => {
+      state.adminProductModal = {
+        mode: 'add',
+        draft: {
+          id: `ats-watch-${Date.now()}`,
+          title: '',
+          category: 'chronograph',
+          price: 18500,
+          originalPrice: 22000,
+          image: '/src/assets/images/watch_sapphire_chrono_1794224903453.jpg',
+          caseDiameter: '৪২মিমি',
+          strapMaterial: '৩১৬এল সলিড স্টেইনলেস স্টিল',
+          glass: 'স্ক্র্যাচ-প্রুফ স্যাফায়ার ক্রিস্টাল',
+          movement: 'হাই-প্রিসিশন জাপানিজ মেকা-কোয়ার্টজ মুভমেন্ট',
+          waterResistance: '১০ ATM (১০০ মিটার)',
+          warranty: '২ বছরের আন্তর্জাতিক ওয়ারেন্টি',
+          stockStatus: 'In Stock',
+          stockCount: 10,
+          featured: false,
+          highlights: [
+            'হাই-প্রিসিশন জাপানিজ মুভমেন্ট',
+            '৩১৬এল সলিড স্টেইনলেস স্টিল কেস',
+            'স্ক্র্যাচ-প্রুফ স্যাফায়ার ক্রিস্টাল গ্লাস',
+            '১০০ মিটার ওয়াটার রেজিস্ট্যান্স',
+          ],
+          description: '',
+          descriptionBn:
+            'হাই-প্রিসিশন জাপানিজ মুভমেন্ট, ৩১৬এল সলিড স্টেইনলেস স্টিল কেস ও স্ক্র্যাচ-প্রুফ সাফায়ার ক্রিস্টাল গ্লাসে তৈরি লাক্সারি টাইমপিস।',
+        },
+      };
+      renderAdminModal();
+    });
+    bindProductRowListeners();
+
+    // ----- Reviews Tab Listeners -----
+    const bindReviewCardListeners = () => {
+      const container = document.getElementById('admin-reviews-container');
+      if (!container) return;
+
+      container.querySelectorAll('[data-admin-rev-verify]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (state.adminSavingAction) return;
+          const id = btn.getAttribute('data-admin-rev-verify');
+          const rev = state.reviews.find((r) => r.id === id);
+          if (!rev) return;
+          const nextVerified = !rev.verified;
+          state.adminSavingAction = true;
+          try {
+            const updated = await AuraSupabase.updateReview(id, { verified: nextVerified });
+            const idx = state.reviews.findIndex((r) => r.id === id);
+            if (idx >= 0) state.reviews[idx] = updated;
+            renderReviews();
+            renderAdminModal();
+            showToast(
+              nextVerified
+                ? `"${rev.name}" এর রিভিউটি ভেরিফাইড হিসেবে চিহ্নিত হয়েছে।`
+                : `"${rev.name}" এর ভেরিফাইড ব্যাজ সরানো হয়েছে।`
+            );
+          } catch {
+            showToast('রিভিউ ভেরিফিকেশন আপডেট করা যায়নি।');
+          } finally {
+            state.adminSavingAction = false;
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-admin-rev-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-rev-edit');
+          const rev = state.reviews.find((r) => r.id === id);
+          if (rev) {
+            state.adminReviewModal = { mode: 'edit', draft: { ...rev } };
+            renderAdminModal();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-admin-rev-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-rev-del');
+          const rev = state.reviews.find((r) => r.id === id);
+          if (rev) {
+            state.adminConfirmModal = {
+              type: 'review',
+              id: rev.id,
+              title: `"${rev.name}" এর রিভিউ ডিলিট`,
+              message: 'আপনি কি নিশ্চিতভাবে এই রিভিউটি ডাটাবেস থেকে স্থায়ীভাবে ডিলিট করতে চান?',
+            };
+            renderAdminModal();
+          }
+        });
+      });
+    };
+
+    document.getElementById('admin-review-search')?.addEventListener('input', (e) => {
+      state.adminReviewSearch = e.target.value;
+      const container = document.getElementById('admin-reviews-container');
+      if (container) {
+        container.innerHTML = renderReviewsCardsHtml();
+        bindReviewCardListeners();
+        refreshIcons();
+      }
+    });
+    document.getElementById('admin-review-filter')?.addEventListener('change', (e) => {
+      state.adminReviewFilter = e.target.value;
+      const container = document.getElementById('admin-reviews-container');
+      if (container) {
+        container.innerHTML = renderReviewsCardsHtml();
+        bindReviewCardListeners();
+        refreshIcons();
+      }
+    });
+    document.getElementById('admin-open-add-review-btn')?.addEventListener('click', () => {
+      state.adminReviewModal = {
+        mode: 'add',
+        draft: {
+          id: `rev-${Date.now()}`,
+          name: '',
+          city: 'গুলশান-২, ঢাকা',
+          watchModel: state.watches[0]?.title || 'Aura Sapphire Chronograph',
+          rating: 5,
+          date: 'এইমাত্র',
+          comment: '',
+          verified: true,
+        },
+      };
+      renderAdminModal();
+    });
+    bindReviewCardListeners();
+
+    // ----- Sub-Modal Handlers (Confirm, Order Edit, Product Add/Edit, Review Add/Edit) -----
+    document.getElementById('admin-submodal-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'admin-submodal-backdrop') {
+        state.adminConfirmModal = null;
+        state.adminOrderModal = null;
+        state.adminProductModal = null;
+        state.adminReviewModal = null;
+        renderAdminModal();
+      }
     });
 
-    const syncSeoPreview = () => {
-      const draftSeo = {
-        title: state.adminSeoDraftTitle,
-        description: state.adminSeoDraftDescription,
-        keywords: state.adminSeoDraftKeywords,
+    document.getElementById('admin-confirm-cancel')?.addEventListener('click', () => {
+      state.adminConfirmModal = null;
+      renderAdminModal();
+    });
+    document.getElementById('admin-confirm-proceed')?.addEventListener('click', async () => {
+      const cm = state.adminConfirmModal;
+      if (!cm || state.adminSavingAction) return;
+      state.adminSavingAction = true;
+      renderAdminModal();
+      try {
+        if (cm.type === 'order') {
+          await AuraSupabase.deleteOrder(cm.id);
+          state.orders = state.orders.filter((o) => o.id !== cm.id);
+          state.sessionOrders = state.sessionOrders.filter((o) => o.id !== cm.id);
+          showToast('অর্ডারটি স্থায়ীভাবে ডিলিট করা হয়েছে।');
+        } else if (cm.type === 'product') {
+          await AuraSupabase.deleteProduct(cm.id);
+          state.watches = state.watches.filter((w) => w.id !== cm.id);
+          state.cartItems = state.cartItems.filter((ci) => ci.watch.id !== cm.id);
+          state.wishlistIds.delete(cm.id);
+          if (state.orderWatchId === cm.id) {
+            state.orderWatchId = state.watches[0]?.id || '';
+          }
+          if (state.quickViewWatchId === cm.id) {
+            state.quickViewWatchId = null;
+            renderQuickViewModal();
+          }
+          saveState();
+          updateHeaderCounts();
+          renderHero();
+          renderCatalog();
+          renderDirectOrderForm();
+          showToast('ঘড়িটি স্টোর ও ডাটাবেস থেকে ডিলিট করা হয়েছে।');
+        } else if (cm.type === 'review') {
+          await AuraSupabase.deleteReview(cm.id);
+          state.reviews = state.reviews.filter((r) => r.id !== cm.id);
+          renderReviews();
+          showToast('রিভিউটি স্থায়ীভাবে ডিলিট করা হয়েছে।');
+        }
+        state.adminConfirmModal = null;
+      } catch {
+        showToast('ডিলিট করা যায়নি। অনুগ্রহ করে অ্যাডমিন সেশন ও ডাটাবেস পারমিশন চেক করুন।');
+      } finally {
+        state.adminSavingAction = false;
+        renderAdminModal();
+      }
+    });
+
+    const closeOrderModal = () => {
+      state.adminOrderModal = null;
+      renderAdminModal();
+    };
+    document.getElementById('admin-order-modal-close')?.addEventListener('click', closeOrderModal);
+    document.getElementById('admin-order-modal-cancel')?.addEventListener('click', closeOrderModal);
+    document.getElementById('admin-order-edit-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.adminOrderModal || state.adminSavingAction) return;
+      const ordId = state.adminOrderModal.draft.id;
+      const patch = {
+        customerName: document.getElementById('adm-ord-name')?.value?.trim() || '',
+        phone: document.getElementById('adm-ord-phone')?.value?.trim() || '',
+        address: document.getElementById('adm-ord-address')?.value?.trim() || '',
+        courierName: document.getElementById('adm-ord-courier')?.value?.trim() || '',
+        grandTotal: Math.max(0, Number(document.getElementById('adm-ord-total')?.value || 0)),
+        status: document.getElementById('adm-ord-status')?.value || 'Order Placed',
+        notes: document.getElementById('adm-ord-notes')?.value?.trim() || '',
       };
-      const health = evaluateSeoHealth(draftSeo);
-      const kwList = parseKeywordsList(draftSeo.keywords);
+      if (!patch.customerName || !patch.phone || !patch.address) return;
+
+      state.adminSavingAction = true;
+      renderAdminModal();
+      try {
+        const updated = await AuraSupabase.updateOrder(ordId, patch);
+        const idx = state.orders.findIndex((o) => o.id === ordId);
+        if (idx >= 0) state.orders[idx] = updated;
+        if (state.trackerFoundOrder && state.trackerFoundOrder.orderNumber === updated.orderNumber) {
+          state.trackerFoundOrder.status = updated.status;
+          state.trackerFoundOrder.courierName = updated.courierName;
+          renderParcelTracker();
+        }
+        state.adminOrderModal = null;
+        showToast(`অর্ডার #${updated.orderNumber} সফলভাবে আপডেট করা হয়েছে।`);
+      } catch {
+        showToast('অর্ডার আপডেট সংরক্ষণ করা যায়নি।');
+      } finally {
+        state.adminSavingAction = false;
+        renderAdminModal();
+      }
+    });
+
+    const closeProdModal = () => {
+      state.adminProductModal = null;
+      renderAdminModal();
+    };
+    document.getElementById('admin-prod-modal-close')?.addEventListener('click', closeProdModal);
+    document.getElementById('admin-prod-modal-cancel')?.addEventListener('click', closeProdModal);
+
+    const updateModalDiscBadge = () => {
+      const orig = Number(document.getElementById('adm-prod-original-price')?.value || 0);
+      const sale = Number(document.getElementById('adm-prod-price')?.value || 0);
+      const badge = document.getElementById('adm-modal-discount-badge');
+      if (!badge) return;
+      const pct = calculateDiscountPercent(orig, sale);
+      badge.textContent = pct > 0 ? `🔥 ${toBanglaDigits(pct)}% ছাড়` : 'রেগুলার মূল্য';
+    };
+    document.getElementById('adm-prod-original-price')?.addEventListener('input', updateModalDiscBadge);
+    document.getElementById('adm-prod-price')?.addEventListener('input', updateModalDiscBadge);
+
+    document.getElementById('adm-prod-img')?.addEventListener('input', (e) => {
+      const prev = document.getElementById('adm-prod-img-preview');
+      if (prev && e.target.value.trim()) prev.src = e.target.value.trim();
+    });
+    document.getElementById('adm-prod-img-file')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const urlInput = document.getElementById('adm-prod-img');
+        const prev = document.getElementById('adm-prod-img-preview');
+        if (urlInput) urlInput.value = dataUrl;
+        if (prev) prev.src = dataUrl;
+        if (state.adminProductModal?.draft) {
+          state.adminProductModal.draft.image = dataUrl;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('admin-product-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.adminProductModal || state.adminSavingAction) return;
+      const pm = state.adminProductModal;
+      const titleVal = document.getElementById('adm-prod-title')?.value?.trim();
+      if (!titleVal) return;
+
+      const priceVal = Math.max(0, Number(document.getElementById('adm-prod-price')?.value || 0));
+      const origVal = Math.max(0, Number(document.getElementById('adm-prod-original-price')?.value || priceVal));
+      const highlightsRaw = document.getElementById('adm-prod-highlights')?.value || '';
+      const highlightsArr = highlightsRaw
+        .split(/\r?\n|,/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const descVal = document.getElementById('adm-prod-desc')?.value?.trim() || '';
+
+      const productData = {
+        id: pm.mode === 'edit' ? pm.draft.id : `ats-watch-${Date.now()}`,
+        title: titleVal,
+        category: document.getElementById('adm-prod-category')?.value || 'chronograph',
+        price: priceVal,
+        originalPrice: origVal,
+        image:
+          document.getElementById('adm-prod-img')?.value?.trim() ||
+          '/src/assets/images/watch_sapphire_chrono_1794224903453.jpg',
+        caseDiameter: document.getElementById('adm-prod-case')?.value?.trim() || '৪২মিমি',
+        strapMaterial: document.getElementById('adm-prod-strap')?.value?.trim() || '৩১৬এল স্টিল',
+        glass: document.getElementById('adm-prod-glass')?.value?.trim() || 'স্যাফায়ার ক্রিস্টাল',
+        movement: document.getElementById('adm-prod-movement')?.value?.trim() || 'অটোমেটিক / কোয়ার্টজ',
+        waterResistance: document.getElementById('adm-prod-water')?.value?.trim() || '১০ ATM',
+        warranty:
+          document.getElementById('adm-prod-warranty')?.value?.trim() ||
+          '২ বছরের আন্তর্জাতিক ওয়ারেন্টি',
+        stockStatus: document.getElementById('adm-prod-status')?.value || 'In Stock',
+        stockCount: Math.max(0, Number(document.getElementById('adm-prod-stock')?.value || 0)),
+        featured: Boolean(document.getElementById('adm-prod-featured')?.checked),
+        highlights: highlightsArr,
+        description: descVal,
+        descriptionBn: descVal,
+        rating: pm.draft.rating || 5.0,
+        reviewCount: pm.draft.reviewCount || 1,
+      };
+
+      state.adminSavingAction = true;
+      renderAdminModal();
+      try {
+        if (pm.mode === 'edit') {
+          const updated = await AuraSupabase.updateProduct(productData.id, productData);
+          const idx = state.watches.findIndex((x) => x.id === updated.id);
+          if (idx >= 0) state.watches[idx] = updated;
+          state.cartItems.forEach((ci) => {
+            if (ci.watch.id === updated.id) ci.watch = { ...updated };
+          });
+          saveState();
+          showToast(`"${updated.title}" সফলভাবে আপডেট করা হয়েছে।`);
+        } else {
+          const inserted = await AuraSupabase.insertProduct(productData);
+          state.watches.unshift(inserted);
+          showToast(`নতুন ঘড়ি "${inserted.title}" লাইভ স্টোরে যোগ হয়েছে।`);
+        }
+        state.adminProductModal = null;
+        renderHero();
+        renderCatalog();
+        renderDirectOrderForm();
+        if (state.quickViewWatchId) renderQuickViewModal();
+        if (state.isCartOpen) renderCartDrawer();
+      } catch {
+        showToast('ঘড়ির তথ্য Supabase-এ সংরক্ষণ করা যায়নি।');
+      } finally {
+        state.adminSavingAction = false;
+        renderAdminModal();
+      }
+    });
+
+    const closeReviewModal = () => {
+      state.adminReviewModal = null;
+      renderAdminModal();
+    };
+    document.getElementById('admin-rev-modal-close')?.addEventListener('click', closeReviewModal);
+    document.getElementById('admin-rev-modal-cancel')?.addEventListener('click', closeReviewModal);
+    document.getElementById('admin-review-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.adminReviewModal || state.adminSavingAction) return;
+      const rm = state.adminReviewModal;
+      const payload = {
+        name: document.getElementById('adm-rev-name')?.value?.trim() || '',
+        city: document.getElementById('adm-rev-city')?.value?.trim() || 'ঢাকা, বাংলাদেশ',
+        watchModel: document.getElementById('adm-rev-model')?.value?.trim() || '',
+        rating: Math.min(5, Math.max(1, Number(document.getElementById('adm-rev-rating')?.value || 5))),
+        date: document.getElementById('adm-rev-date')?.value?.trim() || 'এইমাত্র',
+        comment: document.getElementById('adm-rev-comment')?.value?.trim() || '',
+        verified: Boolean(document.getElementById('adm-rev-verified')?.checked),
+      };
+      if (!payload.name || !payload.watchModel || !payload.comment) return;
+
+      state.adminSavingAction = true;
+      renderAdminModal();
+      try {
+        if (rm.mode === 'edit') {
+          const updated = await AuraSupabase.updateReview(rm.draft.id, payload);
+          const idx = state.reviews.findIndex((r) => r.id === updated.id);
+          if (idx >= 0) state.reviews[idx] = updated;
+          showToast(`"${updated.name}" এর রিভিউ আপডেট হয়েছে।`);
+        } else {
+          const saved = await AuraSupabase.insertReview({
+            id: `rev-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+            ...payload,
+          });
+          state.reviews.unshift(saved);
+          showToast('নতুন রিভিউটি সফলভাবে প্রকাশিত হয়েছে।');
+        }
+        state.adminReviewModal = null;
+        renderReviews();
+      } catch {
+        showToast('রিভিউ সংরক্ষণ করা যায়নি।');
+      } finally {
+        state.adminSavingAction = false;
+        renderAdminModal();
+      }
+    });
+
+    // ----- Website & Store Settings Tab Handlers -----
+    const syncSeoPreview = () => {
+      const d = state.adminSettingsDraft || state.siteSettings;
+      const health = evaluateSeoHealth(d);
+      const kwList = parseKeywordsList(d.keywords);
 
       const titlePrev = document.getElementById('seo-preview-title');
-      if (titlePrev) titlePrev.textContent = draftSeo.title.trim() || DEFAULT_SEO_SETTINGS.title;
+      if (titlePrev) titlePrev.textContent = (d.title || '').trim() || DEFAULT_SEO_SETTINGS.title;
 
       const descPrev = document.getElementById('seo-preview-description');
-      if (descPrev) descPrev.textContent = draftSeo.description.trim() || DEFAULT_SEO_SETTINGS.description;
+      if (descPrev) descPrev.textContent = (d.description || '').trim() || DEFAULT_SEO_SETTINGS.description;
 
       const kwPrev = document.getElementById('seo-preview-keywords');
       if (kwPrev) {
-        kwPrev.innerHTML =
-          kwList.length > 0
-            ? kwList
-                .map(
-                  (kw) =>
-                    `<span class="px-2.5 py-1 rounded-lg bg-[#0A0B0E]/80 border border-[#242933] text-[#D4AF37] text-[11px] font-medium">${escapeHtml(kw)}</span>`
-                )
-                .join('')
-            : '<span class="text-[#9CA3AF] text-xs">কোনো কিওয়ার্ড যুক্ত করা হয়নি</span>';
+        kwPrev.innerHTML = kwList
+          .map((kw) => `<span class="px-2 py-0.5 rounded-lg bg-[#13161C] border border-[#242933] text-[#D4AF37] text-[10px] font-medium">${escapeHtml(kw)}</span>`)
+          .join('');
       }
 
-      const titleCounter = document.getElementById('seo-title-counter');
-      if (titleCounter) {
-        titleCounter.textContent = `${health.titleLength} অক্ষর (আদর্শ: ৩০–৬০)`;
-        titleCounter.className = `px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${
-          health.titleStatus === 'optimal'
-            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-            : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-        }`;
-      }
-
-      const descCounter = document.getElementById('seo-desc-counter');
-      if (descCounter) {
-        descCounter.textContent = `${health.descriptionLength} অক্ষর (আদর্শ: ১২০–১৬০)`;
-        descCounter.className = `px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${
-          health.descriptionStatus === 'optimal'
-            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-            : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-        }`;
-      }
-
-      const kwCounter = document.getElementById('seo-keywords-counter');
-      if (kwCounter) {
-        kwCounter.textContent = `${health.keywordCount} টি কিওয়ার্ড`;
-      }
+      const tc = document.getElementById('seo-title-counter');
+      if (tc) tc.textContent = `${health.titleLength} অক্ষর`;
+      const dc = document.getElementById('seo-desc-counter');
+      if (dc) dc.textContent = `${health.descriptionLength} অক্ষর`;
+      const kc = document.getElementById('seo-keywords-counter');
+      if (kc) kc.textContent = `${health.keywordCount} টি কিওয়ার্ড`;
     };
 
+    const ensureDraft = () => {
+      if (!state.adminSettingsDraft) state.adminSettingsDraft = { ...state.siteSettings };
+      return state.adminSettingsDraft;
+    };
+
+    document.getElementById('adm-set-announcement')?.addEventListener('input', (e) => {
+      ensureDraft().announcementText = e.target.value;
+    });
+    document.getElementById('adm-set-hotline')?.addEventListener('input', (e) => {
+      ensureDraft().hotlinePhone = e.target.value;
+    });
+    document.getElementById('adm-set-email')?.addEventListener('input', (e) => {
+      ensureDraft().contactEmail = e.target.value;
+    });
+    document.getElementById('adm-set-inside-fee')?.addEventListener('input', (e) => {
+      ensureDraft().insideCityFee = Number(e.target.value);
+    });
+    document.getElementById('adm-set-outside-fee')?.addEventListener('input', (e) => {
+      ensureDraft().outsideCityFee = Number(e.target.value);
+    });
+    document.getElementById('adm-set-promo-code')?.addEventListener('input', (e) => {
+      ensureDraft().activePromoCode = e.target.value.toUpperCase();
+    });
+    document.getElementById('adm-set-promo-pct')?.addEventListener('input', (e) => {
+      ensureDraft().promoDiscountPercent = Number(e.target.value);
+    });
     document.getElementById('admin-seo-title')?.addEventListener('input', (e) => {
-      state.adminSeoDraftTitle = e.target.value;
-      state.adminSeoFeedback = '';
+      ensureDraft().title = e.target.value;
       syncSeoPreview();
     });
-
     document.getElementById('admin-seo-description')?.addEventListener('input', (e) => {
-      state.adminSeoDraftDescription = e.target.value;
-      state.adminSeoFeedback = '';
+      ensureDraft().description = e.target.value;
+      syncSeoPreview();
+    });
+    document.getElementById('admin-seo-keywords')?.addEventListener('input', (e) => {
+      ensureDraft().keywords = e.target.value;
       syncSeoPreview();
     });
 
-    document.getElementById('admin-seo-keywords')?.addEventListener('input', (e) => {
-      state.adminSeoDraftKeywords = e.target.value;
-      state.adminSeoFeedback = '';
-      syncSeoPreview();
-    });
+    const applySavedSiteSettings = (savedObj, feedbackMsg) => {
+      const merged = normalizeSiteSettings(savedObj, DEFAULT_SITE_SETTINGS);
+      state.siteSettings = merged;
+      state.adminSettingsDraft = { ...merged };
+      state.seoSettings = {
+        title: merged.title,
+        description: merged.description,
+        keywords: merged.keywords,
+      };
+      state.adminSeoDraftTitle = merged.title;
+      state.adminSeoDraftDescription = merged.description;
+      state.adminSeoDraftKeywords = merged.keywords;
+      state.adminSeoFeedback = feedbackMsg;
+      if (state.cartAppliedCoupon) {
+        state.cartAppliedCoupon = merged.activePromoCode;
+        state.cartCouponInput = merged.activePromoCode;
+      }
+      applySeoMetaToDocument(state.seoSettings);
+      renderHeader();
+      renderDirectOrderForm();
+      renderFooter();
+      if (state.isCartOpen) renderCartDrawer();
+      renderAdminModal();
+    };
 
     document.getElementById('admin-seo-reset-btn')?.addEventListener('click', async () => {
       if (state.adminSavingAction) return;
       state.adminSavingAction = true;
+      renderAdminModal();
       try {
-        const saved = await AuraSupabase.saveSiteSettings({ ...DEFAULT_SEO_SETTINGS });
-        state.seoSettings = saved;
-        state.adminSeoDraftTitle = saved.title;
-        state.adminSeoDraftDescription = saved.description;
-        state.adminSeoDraftKeywords = saved.keywords;
-        state.adminSeoFeedback = 'ডিফল্ট SEO মেটা ট্যাগ ক্লাউডে সফলভাবে পুনরুদ্ধার করা হয়েছে।';
-        applySeoMetaToDocument(state.seoSettings);
-        renderAdminModal();
-        showToast('ডিফল্ট SEO মেটা ট্যাগ সেট করা হয়েছে');
-      } catch {
-        showToast('SEO রিসেট সংরক্ষণ করা যায়নি।');
+        const saved = await AuraSupabase.saveSiteSettings({ ...DEFAULT_SITE_SETTINGS });
+        applySavedSiteSettings(saved, 'ডিফল্ট ওয়েবসাইট সেটিংস ও SEO মেটা ট্যাগ পুনরুদ্ধার করা হয়েছে।');
+        showToast('ডিফল্ট সেটিংস পুনরুদ্ধার করা হয়েছে');
+      } catch (err) {
+        const msg =
+          err?.code === '42703' || String(err?.message || '').includes('column')
+            ? 'নতুন সেটিংস কলামের জন্য অনুগ্রহ করে আপডেট করা supabase_schema.sql রান করুন।'
+            : 'সেটিংস রিসেট সংরক্ষণ করা যায়নি।';
+        showToast(msg);
       } finally {
         state.adminSavingAction = false;
+        renderAdminModal();
       }
     });
 
-    document.getElementById('admin-seo-form')?.addEventListener('submit', async (e) => {
+    document.getElementById('admin-settings-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (state.adminSavingAction) return;
-      const normalized = normalizeSeoSettings(
-        {
-          title: state.adminSeoDraftTitle,
-          description: state.adminSeoDraftDescription,
-          keywords: state.adminSeoDraftKeywords,
-        },
-        DEFAULT_SEO_SETTINGS
-      );
+      const normalized = normalizeSiteSettings(ensureDraft(), DEFAULT_SITE_SETTINGS);
       state.adminSavingAction = true;
+      renderAdminModal();
       try {
         const saved = await AuraSupabase.saveSiteSettings(normalized);
-        state.seoSettings = saved;
-        state.adminSeoDraftTitle = saved.title;
-        state.adminSeoDraftDescription = saved.description;
-        state.adminSeoDraftKeywords = saved.keywords;
-        state.adminSeoFeedback = 'SEO মেটা ট্যাগ (Title, Description ও Keywords) Supabase ক্লাউডে সংরক্ষণ ও লাইভ প্রয়োগ করা হয়েছে।';
-        applySeoMetaToDocument(state.seoSettings);
-        renderAdminModal();
-        showToast('সাইটের SEO মেটা ট্যাগ ক্লাউডে আপডেট করা হয়েছে');
-      } catch {
-        showToast('SEO মেটা ট্যাগ সংরক্ষণ করা যায়নি।');
+        applySavedSiteSettings(
+          saved,
+          'ওয়েবসাইটের সকল সেটিংস, ডেলিভারি ফি, প্রমো কোড ও SEO মেটা ট্যাগ Supabase-এ সংরক্ষণ এবং লাইভ প্রয়োগ করা হয়েছে!'
+        );
+        showToast('ওয়েবসাইট সেটিংস সফলভাবে আপডেট হয়েছে!');
+      } catch (err) {
+        const msg =
+          err?.code === '42703' || String(err?.message || '').includes('column')
+            ? 'নতুন সেটিংস সংরক্ষণের জন্য অনুগ্রহ করে Supabase SQL Editor-এ আপডেট করা supabase_schema.sql রান করুন।'
+            : 'সেটিংস সংরক্ষণ করা যায়নি। অনুগ্রহ করে অ্যাডমিন সেশন চেক করুন।';
+        showToast(msg);
       } finally {
         state.adminSavingAction = false;
+        renderAdminModal();
       }
     });
 
@@ -5117,11 +5982,31 @@ import { AuraSupabase } from './lib/supabase';
     }
 
     if (seoRes.status === 'fulfilled' && seoRes.value) {
-      state.seoSettings = normalizeSeoSettings(seoRes.value, DEFAULT_SEO_SETTINGS);
-      state.adminSeoDraftTitle = state.seoSettings.title;
-      state.adminSeoDraftDescription = state.seoSettings.description;
-      state.adminSeoDraftKeywords = state.seoSettings.keywords;
+      const merged = normalizeSiteSettings(seoRes.value, DEFAULT_SITE_SETTINGS);
+      state.siteSettings = merged;
+      state.adminSettingsDraft = { ...merged };
+      state.seoSettings = {
+        title: merged.title,
+        description: merged.description,
+        keywords: merged.keywords,
+      };
+      state.adminSeoDraftTitle = merged.title;
+      state.adminSeoDraftDescription = merged.description;
+      state.adminSeoDraftKeywords = merged.keywords;
+      if (state.cartAppliedCoupon === 'AURA10' && merged.activePromoCode) {
+        state.cartAppliedCoupon = merged.activePromoCode;
+        state.cartCouponInput = merged.activePromoCode;
+        state.cartCouponFeedback = {
+          message: `'${merged.activePromoCode}' প্রমো কোড সফলভাবে যুক্ত হয়েছে! ${toBanglaDigits(merged.promoDiscountPercent)}% বিশেষ মূল্যছাড় প্রযোজ্য।`,
+          type: 'success',
+        };
+      }
       applySeoMetaToDocument(state.seoSettings);
+      renderHeader();
+      renderDirectOrderForm();
+      renderFooter();
+      if (state.isCartOpen) renderCartDrawer();
+      if (state.isAdminOpen) renderAdminModal();
     }
 
     if (sessionRes.status === 'fulfilled' && sessionRes.value) {

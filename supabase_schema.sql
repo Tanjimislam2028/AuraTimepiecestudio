@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   outside_city_fee NUMERIC NOT NULL DEFAULT 120 CHECK (outside_city_fee >= 0),
   active_promo_code TEXT NOT NULL DEFAULT 'AURA10',
   promo_discount_percent NUMERIC NOT NULL DEFAULT 10 CHECK (promo_discount_percent >= 0 AND promo_discount_percent <= 90),
+  active_theme TEXT NOT NULL DEFAULT '#1',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -94,7 +95,8 @@ ALTER TABLE public.site_settings
   ADD COLUMN IF NOT EXISTS inside_city_fee NUMERIC NOT NULL DEFAULT 60,
   ADD COLUMN IF NOT EXISTS outside_city_fee NUMERIC NOT NULL DEFAULT 120,
   ADD COLUMN IF NOT EXISTS active_promo_code TEXT NOT NULL DEFAULT 'AURA10',
-  ADD COLUMN IF NOT EXISTS promo_discount_percent NUMERIC NOT NULL DEFAULT 10;
+  ADD COLUMN IF NOT EXISTS promo_discount_percent NUMERIC NOT NULL DEFAULT 10,
+  ADD COLUMN IF NOT EXISTS active_theme TEXT NOT NULL DEFAULT '#1';
 
 -- 2. GRANT PRIVILEGES & ENABLE ROW LEVEL SECURITY (RLS)
 -- ------------------------------------------------------------
@@ -497,7 +499,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.site_settings (
   id, seo_title, seo_description, seo_keywords,
   announcement_text, hotline_phone, contact_email,
-  inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent
+  inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent, active_theme
 ) VALUES
 (
   'default',
@@ -510,7 +512,8 @@ INSERT INTO public.site_settings (
   60,
   120,
   'AURA10',
-  10
+  10,
+  '#1'
 )
 ON CONFLICT (id) DO NOTHING;
 

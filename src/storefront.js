@@ -303,7 +303,7 @@ import { AuraSupabase } from './lib/supabase';
       badge: 'Gemini 4 Flash',
       description: 'সাধারণ হরোলজি পরামর্শ, ঘড়ির বৈশিষ্ট্য ও কেনাকাটায় সহায়তা',
       icon: 'compass',
-      iconColor: 'text-[#D4AF37]',
+      iconColor: 'text-[var(--theme-accent)]',
     },
     {
       id: 'fast',
@@ -312,7 +312,7 @@ import { AuraSupabase } from './lib/supabase';
       badge: 'Gemini 3.1 Flash-Lite',
       description: 'দ্রুততম সময়ে ডেলিভারি, মূল্য, স্টক ও সাধারণ জিজ্ঞাসা',
       icon: 'zap',
-      iconColor: 'text-[#D4AF37]',
+      iconColor: 'text-[var(--theme-accent)]',
     },
     {
       id: 'complex',
@@ -321,7 +321,7 @@ import { AuraSupabase } from './lib/supabase';
       badge: 'Gemini 4 Argon',
       description: 'জটিল মেকানিক্যাল আর্কিটেকচার, ক্যালিবার বিশ্লেষণ ও তুলনা',
       icon: 'cpu',
-      iconColor: 'text-[#C5A059]',
+      iconColor: 'text-[var(--theme-accent-hover)]',
     },
   ];
 
@@ -560,8 +560,8 @@ import { AuraSupabase } from './lib/supabase';
     const container = document.getElementById('toast-container');
     if (!container) return;
     container.innerHTML = `
-      <div class="glass-panel fixed top-24 right-4 sm:right-6 z-[70] p-4 rounded-2xl border-[#D4AF37]/60 text-[#F5F5F7] text-xs font-semibold shadow-[0_10px_30px_rgba(212,175,55,0.3)] flex items-center gap-2.5 animate-fade-in">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <div class="glass-panel fixed top-24 right-4 sm:right-6 z-[70] p-4 rounded-2xl border-[var(--theme-accent-55)] text-[var(--theme-text)] text-xs font-semibold shadow-[var(--theme-card-shadow-hover)] flex items-center gap-2.5 animate-fade-in">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[var(--theme-success-text)] shrink-0"></i>
         <span>${escapeHtml(msg)}</span>
       </div>
     `;
@@ -580,6 +580,275 @@ import { AuraSupabase } from './lib/supabase';
       'Aura Timepiece Studio, luxury watch Bangladesh, automatic watch Dhaka, chronograph watch BD, sapphire crystal watch, প্রিমিয়াম ঘড়ি, লাক্সারি ঘড়ি',
   };
 
+  const WEBSITE_THEMES = [
+    {
+      id: '#1',
+      name: 'Royal Obsidian & Gold',
+      nameBn: 'রয়্যাল অবসিডিয়ান ও গোল্ড',
+      mode: 'dark',
+      bg: '#09090B',
+      surface: '#121216',
+      surfaceElevated: '#1A1A22',
+      text: '#F8FAFC',
+      textMuted: '#A1A1AA',
+      accent: '#D4AF37',
+      accentHover: '#C5A059',
+      accentContrast: '#09090B',
+      border: 'rgba(212, 175, 55, 0.24)',
+    },
+    {
+      id: '#2',
+      name: 'Midnight Sapphire & Ice',
+      nameBn: 'মিডনাইট স্যাফায়ার ও আইস',
+      mode: 'dark',
+      bg: '#060B19',
+      surface: '#0E172A',
+      surfaceElevated: '#16223B',
+      text: '#F1F5F9',
+      textMuted: '#94A3B8',
+      accent: '#38BDF8',
+      accentHover: '#0EA5E9',
+      accentContrast: '#060B19',
+      border: 'rgba(56, 189, 248, 0.24)',
+    },
+    {
+      id: '#3',
+      name: 'Emerald Vault & Champagne',
+      nameBn: 'এমেরাল্ড ভল্ট ও শ্যাম্পেইন',
+      mode: 'dark',
+      bg: '#041410',
+      surface: '#09221B',
+      surfaceElevated: '#0F3329',
+      text: '#ECFDF5',
+      textMuted: '#A7F3D0',
+      accent: '#EAB308',
+      accentHover: '#CA8A04',
+      accentContrast: '#041410',
+      border: 'rgba(234, 179, 8, 0.24)',
+    },
+    {
+      id: '#4',
+      name: 'Velvet Burgundy & Rose Gold',
+      nameBn: 'ভেলভেট বারগান্ডি ও রোজ গোল্ড',
+      mode: 'dark',
+      bg: '#16060B',
+      surface: '#240A12',
+      surfaceElevated: '#340F1A',
+      text: '#FFF1F2',
+      textMuted: '#FECDD3',
+      accent: '#FB7185',
+      accentHover: '#F43F5E',
+      accentContrast: '#16060B',
+      border: 'rgba(251, 113, 133, 0.25)',
+    },
+    {
+      id: '#5',
+      name: 'Carbon Stealth & Neon Cyan',
+      nameBn: 'কার্বন স্টেলথ ও নিওন সায়ান',
+      mode: 'dark',
+      bg: '#0A0D12',
+      surface: '#131822',
+      surfaceElevated: '#1B2230',
+      text: '#F8FAFC',
+      textMuted: '#9CA3AF',
+      accent: '#06B6D4',
+      accentHover: '#22D3EE',
+      accentContrast: '#0A0D12',
+      border: 'rgba(6, 182, 212, 0.24)',
+    },
+    {
+      id: '#6',
+      name: 'Espresso Lounge & Bronze',
+      nameBn: 'এসপ্রেসো লাউঞ্জ ও ব্রোঞ্জ',
+      mode: 'dark',
+      bg: '#130B06',
+      surface: '#21140C',
+      surfaceElevated: '#301D12',
+      text: '#FEF3C7',
+      textMuted: '#D6B89C',
+      accent: '#D97706',
+      accentHover: '#F59E0B',
+      accentContrast: '#130B06',
+      border: 'rgba(217, 119, 6, 0.25)',
+    },
+    {
+      id: '#7',
+      name: 'Royal Amethyst & Violet',
+      nameBn: 'রয়্যাল অ্যামেথিস্ট ও ভায়োলেট',
+      mode: 'dark',
+      bg: '#0E0718',
+      surface: '#1B0D2E',
+      surfaceElevated: '#271342',
+      text: '#FAF5FF',
+      textMuted: '#D8B4FE',
+      accent: '#A855F7',
+      accentHover: '#9333EA',
+      accentContrast: '#0E0718',
+      border: 'rgba(168, 85, 247, 0.25)',
+    },
+    {
+      id: '#8',
+      name: 'Ivory Atelier & Classic Gold',
+      nameBn: 'আইভরি অ্যাটেলিয়ার (লাইট)',
+      mode: 'light',
+      bg: '#FAF8F5',
+      surface: '#FFFFFF',
+      surfaceElevated: '#F3EFE8',
+      text: '#18181B',
+      textMuted: '#52525B',
+      accent: '#B45309',
+      accentHover: '#92400E',
+      accentContrast: '#FFFFFF',
+      border: 'rgba(180, 83, 9, 0.22)',
+    },
+    {
+      id: '#9',
+      name: 'Arctic Studio & Royal Blue',
+      nameBn: 'আর্কটিক স্টুডিও ও ব্লু (লাইট)',
+      mode: 'light',
+      bg: '#F8FAFC',
+      surface: '#FFFFFF',
+      surfaceElevated: '#EEF2F6',
+      text: '#0F172A',
+      textMuted: '#475569',
+      accent: '#1D4ED8',
+      accentHover: '#1E40AF',
+      accentContrast: '#FFFFFF',
+      border: 'rgba(29, 78, 216, 0.22)',
+    },
+    {
+      id: '#10',
+      name: 'Titanium Slate & Crimson',
+      nameBn: 'টাইটানিয়াম স্লেট ও ক্রিমসন',
+      mode: 'dark',
+      bg: '#0D131F',
+      surface: '#172033',
+      surfaceElevated: '#202C46',
+      text: '#F8FAFC',
+      textMuted: '#94A3B8',
+      accent: '#EF4444',
+      accentHover: '#DC2626',
+      accentContrast: '#FFFFFF',
+      border: 'rgba(239, 68, 68, 0.25)',
+    },
+  ];
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (clean.length !== 6) return `rgba(212, 175, 55, ${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function normalizeThemeId(rawThemeId) {
+    const cleaned = String(rawThemeId || '').trim();
+    const matched = WEBSITE_THEMES.find((t) => t.id === cleaned);
+    return matched ? matched.id : '#1';
+  }
+
+  function getThemeDefinition(themeId) {
+    const id = normalizeThemeId(themeId);
+    return WEBSITE_THEMES.find((t) => t.id === id) || WEBSITE_THEMES[0];
+  }
+
+  function applyThemeToDocument(themeId) {
+    const theme = getThemeDefinition(themeId);
+    const isLight = theme.mode === 'light';
+    const rootEl = document.documentElement;
+    const style = rootEl.style;
+
+    // 8 core full-website palette CSS variables
+    style.setProperty('--theme-bg', theme.bg);
+    style.setProperty('--theme-surface', theme.surface);
+    style.setProperty('--theme-surface-elevated', theme.surfaceElevated);
+    style.setProperty('--theme-text', theme.text);
+    style.setProperty('--theme-text-muted', theme.textMuted);
+    style.setProperty('--theme-accent', theme.accent);
+    style.setProperty('--theme-accent-contrast', theme.accentContrast);
+    style.setProperty('--theme-border', theme.border);
+
+    // Derived adaptive variables for opacity layers, shadows, and light/dark status contrast
+    style.setProperty('--theme-bg-95', hexToRgba(theme.bg, 0.95));
+    style.setProperty('--theme-bg-90', hexToRgba(theme.bg, 0.9));
+    style.setProperty('--theme-bg-80', hexToRgba(theme.bg, 0.8));
+    style.setProperty('--theme-bg-40', hexToRgba(theme.bg, 0.4));
+    style.setProperty('--theme-surface-95', hexToRgba(theme.surface, 0.95));
+    style.setProperty('--theme-surface-70', hexToRgba(theme.surface, 0.72));
+    style.setProperty('--theme-accent-hover', theme.accentHover);
+    style.setProperty('--theme-accent-10', hexToRgba(theme.accent, 0.1));
+    style.setProperty('--theme-accent-15', hexToRgba(theme.accent, 0.15));
+    style.setProperty('--theme-accent-20', hexToRgba(theme.accent, 0.2));
+    style.setProperty('--theme-accent-30', hexToRgba(theme.accent, 0.3));
+    style.setProperty('--theme-accent-40', hexToRgba(theme.accent, 0.4));
+    style.setProperty('--theme-accent-55', hexToRgba(theme.accent, 0.55));
+    style.setProperty('--theme-accent-80', hexToRgba(theme.accent, 0.8));
+
+    style.setProperty(
+      '--theme-border-subtle',
+      isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.10)'
+    );
+    style.setProperty(
+      '--theme-card-shadow',
+      isLight
+        ? `0 10px 30px -10px rgba(15, 23, 42, 0.10), 0 0 0 1px ${hexToRgba(theme.accent, 0.08)}`
+        : `0 14px 38px -12px rgba(0, 0, 0, 0.88), 0 0 24px -12px ${hexToRgba(theme.accent, 0.14)}`
+    );
+    style.setProperty(
+      '--theme-card-shadow-hover',
+      isLight
+        ? `0 16px 36px -10px rgba(15, 23, 42, 0.15), 0 0 20px -8px ${hexToRgba(theme.accent, 0.18)}`
+        : `0 18px 44px -12px rgba(0, 0, 0, 0.95), 0 0 28px -10px ${hexToRgba(theme.accent, 0.24)}`
+    );
+    style.setProperty(
+      '--theme-hero-shadow',
+      isLight
+        ? `0 20px 45px -15px rgba(15, 23, 42, 0.16), 0 0 32px -12px ${hexToRgba(theme.accent, 0.2)}`
+        : `0 20px 50px rgba(0, 0, 0, 0.88), 0 0 40px -10px ${hexToRgba(theme.accent, 0.2)}`
+    );
+    style.setProperty(
+      '--theme-backdrop',
+      isLight ? 'rgba(15, 23, 42, 0.55)' : 'rgba(0, 0, 0, 0.80)'
+    );
+
+    // Semantic state colors tuned for AA contrast on both light and dark canvases
+    style.setProperty('--theme-success-bg', isLight ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.15)');
+    style.setProperty('--theme-success-border', isLight ? 'rgba(5, 150, 105, 0.35)' : 'rgba(16, 185, 129, 0.38)');
+    style.setProperty('--theme-success-text', isLight ? '#047857' : '#6EE7B7');
+
+    style.setProperty('--theme-danger-bg', isLight ? 'rgba(225, 29, 72, 0.10)' : 'rgba(239, 68, 68, 0.15)');
+    style.setProperty('--theme-danger-border', isLight ? 'rgba(225, 29, 72, 0.35)' : 'rgba(239, 68, 68, 0.40)');
+    style.setProperty('--theme-danger-text', isLight ? '#BE123C' : '#FCA5A5');
+
+    style.setProperty('--theme-warning-bg', isLight ? 'rgba(217, 119, 6, 0.12)' : 'rgba(245, 158, 11, 0.15)');
+    style.setProperty('--theme-warning-border', isLight ? 'rgba(217, 119, 6, 0.35)' : 'rgba(245, 158, 11, 0.40)');
+    style.setProperty('--theme-warning-text', isLight ? '#B45309' : '#FCD34D');
+
+    style.setProperty('--theme-info-bg', isLight ? 'rgba(2, 132, 199, 0.10)' : 'rgba(56, 189, 248, 0.15)');
+    style.setProperty('--theme-info-border', isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(56, 189, 248, 0.40)');
+    style.setProperty('--theme-info-text', isLight ? '#0369A1' : '#7DD3FC');
+
+    rootEl.setAttribute('data-theme', theme.id);
+    rootEl.setAttribute('data-theme-mode', theme.mode);
+    rootEl.classList.toggle('dark', !isLight);
+
+    try {
+      localStorage.setItem('aura_active_theme', theme.id);
+    } catch {
+      // Ignore storage quota errors
+    }
+    return theme;
+  }
+
+  function getCachedThemeHint() {
+    try {
+      return normalizeThemeId(localStorage.getItem('aura_active_theme') || '#1');
+    } catch {
+      return '#1';
+    }
+  }
+
   const DEFAULT_SITE_SETTINGS = {
     ...DEFAULT_SEO_SETTINGS,
     announcementText:
@@ -590,6 +859,7 @@ import { AuraSupabase } from './lib/supabase';
     outsideCityFee: 120,
     activePromoCode: 'AURA10',
     promoDiscountPercent: 10,
+    activeTheme: '#1',
   };
 
   function normalizeSiteSettings(input, fallback = DEFAULT_SITE_SETTINGS) {
@@ -623,6 +893,7 @@ import { AuraSupabase } from './lib/supabase';
       safeInput.promoDiscountPercent !== undefined && safeInput.promoDiscountPercent !== null && !Number.isNaN(Number(safeInput.promoDiscountPercent))
         ? Math.min(90, Math.max(0, Number(safeInput.promoDiscountPercent)))
         : fallback.promoDiscountPercent;
+    const activeTheme = normalizeThemeId(safeInput.activeTheme || fallback.activeTheme || '#1');
     return {
       ...seo,
       announcementText,
@@ -632,6 +903,7 @@ import { AuraSupabase } from './lib/supabase';
       outsideCityFee,
       activePromoCode,
       promoDiscountPercent,
+      activeTheme,
     };
   }
 
@@ -889,40 +1161,40 @@ import { AuraSupabase } from './lib/supabase';
     const wishlistCount = state.wishlistIds.size;
 
     root.innerHTML = `
-      <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-[#0A0B0E]/95 border-b border-[rgba(212,175,55,0.2)] transition-all">
-        <div class="bg-[#13161C] border-b border-[#242933] py-1.5 px-4 text-center">
-          <p class="text-xs text-[#9CA3AF] font-medium tracking-wide flex items-center justify-center gap-2">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#D4AF37] inline shrink-0"></i>
+      <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-[var(--theme-bg-95)] border-b border-[var(--theme-border)] transition-all">
+        <div class="bg-[var(--theme-surface)] border-b border-[var(--theme-border-subtle)] py-1.5 px-4 text-center">
+          <p class="text-xs text-[var(--theme-text-muted)] font-medium tracking-wide flex items-center justify-center gap-2">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[var(--theme-accent)] inline shrink-0"></i>
             <span>${escapeHtml(state.siteSettings.announcementText || DEFAULT_SITE_SETTINGS.announcementText)}</span>
           </p>
         </div>
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20 min-w-0">
-            <a href="#" class="flex items-center gap-2 sm:gap-2.5 text-[#F5F5F7] hover:text-[#C5A059] transition-colors min-w-0 shrink sm:shrink-0 group">
-              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#D4AF37]/20 to-[#13161C] border border-[#242933] flex items-center justify-center shadow-[0_0_15px_-3px_rgba(212,175,55,0.3)] group-hover:border-[#D4AF37]/70 transition-all shrink-0">
-                <i data-lucide="crown" class="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37] group-hover:scale-110 transition-transform"></i>
+            <a href="#" class="flex items-center gap-2 sm:gap-2.5 text-[var(--theme-text)] hover:text-[var(--theme-accent-hover)] transition-colors min-w-0 shrink sm:shrink-0 group">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[var(--theme-accent-20)] to-[var(--theme-surface)] border border-[var(--theme-border-subtle)] flex items-center justify-center shadow-[0_0_15px_-3px_var(--theme-accent-30)] group-hover:border-[var(--theme-accent)] transition-all shrink-0">
+                <i data-lucide="crown" class="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-accent)] group-hover:scale-110 transition-transform"></i>
               </div>
               <div class="flex flex-col min-w-0">
-                <span class="text-[11px] sm:text-base xl:text-lg font-bold tracking-tight text-[#F5F5F7] font-['Outfit','Noto_Sans_Bengali',sans-serif] uppercase leading-tight">
-                  Aura <span class="text-[#D4AF37] font-light">Timepiece</span> <span class="block sm:inline">Studio</span>
+                <span class="text-[11px] sm:text-base xl:text-lg font-bold tracking-tight text-[var(--theme-text)] font-['Outfit','Noto_Sans_Bengali',sans-serif] uppercase leading-tight">
+                  Aura <span class="text-[var(--theme-accent)] font-light">Timepiece</span> <span class="block sm:inline">Studio</span>
                 </span>
               </div>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-3 xl:gap-5 text-sm font-medium text-[#9CA3AF] shrink-0" id="desktop-nav-cats">
+            <nav class="hidden lg:flex items-center gap-3 xl:gap-5 text-sm font-medium text-[var(--theme-text-muted)] shrink-0" id="desktop-nav-cats">
               ${HEADER_CATEGORIES.map(
                 (cat) => `
                 <button
                   type="button"
                   data-nav-cat="${cat.value}"
                   class="whitespace-nowrap py-1 transition-colors relative text-[11px] xl:text-xs tracking-wide uppercase font-semibold ${
-                    state.activeCategory === cat.value ? 'text-[#D4AF37]' : 'text-[#9CA3AF] hover:text-[#F5F5F7]'
+                    state.activeCategory === cat.value ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
                   }"
                 >
                   ${cat.label}
                   ${
                     state.activeCategory === cat.value
-                      ? '<span class="absolute bottom-0 left-0 w-full h-[2px] bg-[#D4AF37] shadow-[0_0_8px_rgba(212,175,55,0.8)]"></span>'
+                      ? '<span class="absolute bottom-0 left-0 w-full h-[2px] bg-[var(--theme-accent)] shadow-[0_0_8px_var(--theme-accent-80)]"></span>'
                       : ''
                   }
                 </button>
@@ -937,13 +1209,13 @@ import { AuraSupabase } from './lib/supabase';
                   type="text"
                   placeholder="ঘড়ি বা স্পেক্স খুঁজুন..."
                   value="${escapeHtml(state.searchQuery)}"
-                  class="w-full pl-8 pr-7 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-lg text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all"
+                  class="w-full pl-8 pr-7 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-lg text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all"
                 />
-                <i data-lucide="search" class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-2.5 top-2.5 pointer-events-none"></i>
+                <i data-lucide="search" class="w-3.5 h-3.5 text-[var(--theme-text-muted)] absolute left-2.5 top-2.5 pointer-events-none"></i>
                 <button
                   id="desktop-clear-search"
                   type="button"
-                  class="${state.searchQuery ? '' : 'hidden '}absolute right-2 top-2.5 text-[#9CA3AF] hover:text-[#F5F5F7]"
+                  class="${state.searchQuery ? '' : 'hidden '}absolute right-2 top-2.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]"
                   aria-label="Clear search"
                 >
                   <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -953,7 +1225,7 @@ import { AuraSupabase } from './lib/supabase';
               <button
                 id="mobile-search-toggle"
                 type="button"
-                class="md:hidden p-2 text-[#9CA3AF] hover:text-[#C5A059] hover:bg-[#171B23] rounded-lg transition-colors"
+                class="md:hidden p-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-hover)] hover:bg-[var(--theme-surface-elevated)] rounded-lg transition-colors"
                 aria-label="Toggle mobile search"
               >
                 <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -962,7 +1234,7 @@ import { AuraSupabase } from './lib/supabase';
               <button
                 id="open-wishlist-btn"
                 type="button"
-                class="relative p-2 sm:p-2.5 text-[#9CA3AF] hover:text-[#C5A059] hover:bg-[#0A0B0E]/90 border border-[#242933] rounded-xl transition-all"
+                class="relative p-2 sm:p-2.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-hover)] hover:bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl transition-all"
                 aria-label="View Wishlist, ${wishlistCount} items"
               >
                 <i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -970,7 +1242,7 @@ import { AuraSupabase } from './lib/supabase';
                   id="wishlist-badge"
                   class="${
                     wishlistCount > 0 ? 'flex' : 'hidden'
-                  } absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#D4AF37] text-[#0A0B0E] font-bold text-[11px] rounded-full items-center justify-center shadow-[0_0_10px_rgba(212,175,55,0.7)]"
+                  } absolute -top-1.5 -right-1.5 w-5 h-5 bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] font-bold text-[11px] rounded-full items-center justify-center shadow-[0_0_10px_var(--theme-accent-55)]"
                 >
                   ${wishlistCount}
                 </span>
@@ -986,7 +1258,7 @@ import { AuraSupabase } from './lib/supabase';
                 <span class="hidden sm:inline font-bold whitespace-nowrap">কার্ট</span>
                 <span
                   id="cart-badge"
-                  class="w-5 h-5 rounded-full bg-[#0A0B0E] text-[#D4AF37] text-[11px] font-bold flex items-center justify-center border border-[#242933]"
+                  class="w-5 h-5 rounded-full bg-[var(--theme-bg)] text-[var(--theme-accent)] text-[11px] font-bold flex items-center justify-center border border-[var(--theme-border-subtle)]"
                 >
                   ${cartCount}
                 </span>
@@ -995,11 +1267,11 @@ import { AuraSupabase } from './lib/supabase';
               <button
                 id="open-admin-btn"
                 type="button"
-                class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 bg-[#13161C] hover:bg-[#1E232D] border border-[#242933] hover:border-[#D4AF37] text-[#F5F5F7] hover:text-[#C5A059] font-semibold rounded-xl text-[11px] sm:text-xs transition-all active:scale-95 whitespace-nowrap shrink-0 backdrop-blur-md"
+                class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-elevated)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] text-[var(--theme-text)] hover:text-[var(--theme-accent-hover)] font-semibold rounded-xl text-[11px] sm:text-xs transition-all active:scale-95 whitespace-nowrap shrink-0 backdrop-blur-md"
                 aria-label="🔒 Admin"
                 title="🔒 Admin Panel"
               >
-                <i data-lucide="${state.adminAuthenticated ? 'unlock' : 'lock'}" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
+                <i data-lucide="${state.adminAuthenticated ? 'unlock' : 'lock'}" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
                 <span>Admin</span>
               </button>
             </div>
@@ -1012,13 +1284,13 @@ import { AuraSupabase } from './lib/supabase';
                 type="text"
                 placeholder="ঘড়ি, ডায়াল বা স্পেক্স খুঁজুন..."
                 value="${escapeHtml(state.searchQuery)}"
-                class="w-full pl-9 pr-9 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-lg text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]"
+                class="w-full pl-9 pr-9 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-lg text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]"
               />
-              <i data-lucide="search" class="w-4 h-4 text-[#9CA3AF] absolute left-3 top-3.5 pointer-events-none"></i>
+              <i data-lucide="search" class="w-4 h-4 text-[var(--theme-text-muted)] absolute left-3 top-3.5 pointer-events-none"></i>
               <button
                 id="mobile-clear-search"
                 type="button"
-                class="${state.searchQuery ? '' : 'hidden '}absolute right-3 top-3.5 text-[#9CA3AF] hover:text-[#F5F5F7]"
+                class="${state.searchQuery ? '' : 'hidden '}absolute right-3 top-3.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]"
                 aria-label="Clear search"
               >
                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -1034,8 +1306,8 @@ import { AuraSupabase } from './lib/supabase';
                 data-nav-cat="${cat.value}"
                 class="whitespace-nowrap px-3 py-1.5 rounded-lg font-medium tracking-wide uppercase transition-colors shrink-0 ${
                   state.activeCategory === cat.value
-                    ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]'
-                    : 'bg-[#0A0B0E]/90 text-[#9CA3AF] border border-[#242933]'
+                    ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]'
+                    : 'bg-[var(--theme-bg-90)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
                 }"
               >
                 ${cat.label}
@@ -1130,13 +1402,13 @@ import { AuraSupabase } from './lib/supabase';
       const cat = btn.getAttribute('data-nav-cat');
       const active = cat === state.activeCategory;
       btn.className = `whitespace-nowrap py-1 transition-colors relative text-xs tracking-wider uppercase font-semibold ${
-        active ? 'text-[#D4AF37]' : 'text-[#9CA3AF] hover:text-[#F5F5F7]'
+        active ? 'text-[var(--theme-accent)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
       }`;
       const bar = btn.querySelector('span');
       if (active && !bar) {
         btn.insertAdjacentHTML(
           'beforeend',
-          '<span class="absolute bottom-0 left-0 w-full h-[2px] bg-[#D4AF37] shadow-[0_0_8px_rgba(212,175,55,0.8)]"></span>'
+          '<span class="absolute bottom-0 left-0 w-full h-[2px] bg-[var(--theme-accent)] shadow-[0_0_8px_var(--theme-accent-80)]"></span>'
         );
       } else if (!active && bar) {
         bar.remove();
@@ -1147,8 +1419,8 @@ import { AuraSupabase } from './lib/supabase';
       const active = cat === state.activeCategory;
       btn.className = `whitespace-nowrap px-3 py-1.5 rounded-lg font-medium tracking-wide uppercase transition-colors shrink-0 ${
         active
-          ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.2)]'
-          : 'bg-[#0A0B0E]/90 text-[#9CA3AF] border border-[#242933]'
+          ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]'
+          : 'bg-[var(--theme-bg-90)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
       }`;
     });
   }
@@ -1157,30 +1429,30 @@ import { AuraSupabase } from './lib/supabase';
     const root = document.getElementById('hero-root');
     if (!root) return;
     root.innerHTML = `
-      <section class="relative overflow-hidden pt-8 pb-16 lg:py-20 border-b border-[#242933] bg-gradient-to-b from-[#0A0B0E] via-[#13161C]/70 to-[#0A0B0E]">
-        <div class="absolute top-1/4 -left-40 w-96 h-96 bg-[#D4AF37]/15 rounded-full blur-[140px] pointer-events-none"></div>
-        <div class="absolute bottom-0 right-0 w-[30rem] h-[30rem] bg-[#C5A059]/15 rounded-full blur-[160px] pointer-events-none"></div>
+      <section class="relative overflow-hidden pt-8 pb-16 lg:py-20 border-b border-[var(--theme-border-subtle)] bg-gradient-to-b from-[var(--theme-bg)] via-[var(--theme-surface-70)] to-[var(--theme-bg)]">
+        <div class="absolute top-1/4 -left-40 w-96 h-96 bg-[var(--theme-accent-15)] rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-[30rem] h-[30rem] bg-[var(--theme-accent-15)] rounded-full blur-[160px] pointer-events-none"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div class="lg:col-span-7 space-y-6 text-left">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#13161C] backdrop-blur-md border border-[#242933] text-[#D4AF37] text-xs font-semibold tracking-wider shadow-[0_0_18px_-3px_rgba(212,175,55,0.25)]">
-                <span class="w-2 h-2 rounded-full bg-[#D4AF37]"></span>
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--theme-surface)] backdrop-blur-md border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] text-xs font-semibold tracking-wider shadow-[var(--theme-card-shadow)]">
+                <span class="w-2 h-2 rounded-full bg-[var(--theme-accent)]"></span>
                 <span>অফিসিয়াল ২০২৬ লাক্সারি কালেকশন · প্রিমিয়াম হরোলজি</span>
               </div>
 
-              <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.1rem] font-extrabold text-[#F5F5F7] tracking-tight leading-[1.2] font-['Noto_Sans_Bengali','Outfit',sans-serif] text-balance">
+              <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.1rem] font-extrabold text-[var(--theme-text)] tracking-tight leading-[1.2] font-['Noto_Sans_Bengali','Outfit',sans-serif] text-balance">
                 সময়ের অমর আভিজাত্য ও নিখুঁত কারুকার্য
-                <span class="block mt-2 bg-gradient-to-r from-[#F5F5F7] via-[#D4AF37] to-[#C5A059] bg-clip-text text-transparent">
+                <span class="block mt-2 bg-gradient-to-r from-[var(--theme-text)] via-[var(--theme-accent)] to-[var(--theme-accent-hover)] bg-clip-text text-transparent">
                   ১০০% অরিজিনাল লাক্সারি টাইমপিস
                 </span>
               </h1>
 
-              <p class="text-base sm:text-lg text-[#9CA3AF] leading-relaxed max-w-2xl font-normal">
+              <p class="text-base sm:text-lg text-[var(--theme-text-muted)] leading-relaxed max-w-2xl font-normal">
                 খাঁটি স্যাফায়ার ক্রিস্টাল গ্লাস, সার্জিক্যাল-গ্রেড ৩১৬L স্টেইনলেস স্টিল এবং সার্টিফাইড সুইস ও জাপানিজ মেকানিক্যাল মুভমেন্টের রাজকীয় ঘড়ি। আমাদের
-                <strong class="text-[#D4AF37] font-medium">২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি</strong>,
-                <strong class="text-[#D4AF37] font-medium">এক্সপ্রেস হোম ডেলিভারি</strong> এবং সমগ্র বাংলাদেশে
-                <strong class="text-[#D4AF37] font-medium">প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি</strong> সুবিধা।
+                <strong class="text-[var(--theme-accent)] font-medium">২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি</strong>,
+                <strong class="text-[var(--theme-accent)] font-medium">এক্সপ্রেস হোম ডেলিভারি</strong> এবং সমগ্র বাংলাদেশে
+                <strong class="text-[var(--theme-accent)] font-medium">প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি</strong> সুবিধা।
               </p>
 
               <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -1196,50 +1468,50 @@ import { AuraSupabase } from './lib/supabase';
                 <button
                   id="hero-cod-btn"
                   type="button"
-                  class="flex items-center gap-2.5 px-6 py-3.5 bg-[#13161C] hover:bg-[#1E232D] text-[#F5F5F7] hover:text-[#C5A059] font-semibold rounded-xl text-sm border border-[#242933] hover:border-[#D4AF37] backdrop-blur-md transition-all shadow-[0_0_20px_-6px_rgba(212,175,55,0.2)]"
+                  class="flex items-center gap-2.5 px-6 py-3.5 bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-text)] hover:text-[var(--theme-accent-hover)] font-semibold rounded-xl text-sm border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] backdrop-blur-md transition-all shadow-[var(--theme-card-shadow)]"
                 >
-                  <i data-lucide="message-circle" class="w-4 h-4 text-[#D4AF37]"></i>
+                  <i data-lucide="message-circle" class="w-4 h-4 text-[var(--theme-accent)]"></i>
                   <span>সরাসরি ক্যাশ অন ডেলিভারি</span>
                 </button>
               </div>
 
-              <div class="pt-2 flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-[#9CA3AF]">
+              <div class="pt-2 flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-[var(--theme-text-muted)]">
                 <div class="flex items-center gap-1.5">
-                  <i data-lucide="shield-check" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
+                  <i data-lucide="shield-check" class="w-4 h-4 text-[var(--theme-accent)] shrink-0"></i>
                   <span>লেজার সিরিয়াল ভেরিফিকেশন</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <i data-lucide="clock" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
+                  <i data-lucide="clock" class="w-4 h-4 text-[var(--theme-accent)] shrink-0"></i>
                   <span>২৪ ঘণ্টায় এক্সপ্রেস ডেলিভারি</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <i data-lucide="truck" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
+                  <i data-lucide="truck" class="w-4 h-4 text-[var(--theme-accent)] shrink-0"></i>
                   <span>প্যাকেট খুলে দেখে পেমেন্ট</span>
                 </div>
               </div>
             </div>
 
             <div class="lg:col-span-5 relative">
-              <div class="glass-panel relative mx-auto max-w-md lg:max-w-none rounded-3xl overflow-hidden p-2.5 border-[rgba(212,175,55,0.2)] shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_40px_-10px_rgba(212,175,55,0.18)]">
-                <div class="relative rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] bg-[#0A0B0E]">
+              <div class="glass-panel relative mx-auto max-w-md lg:max-w-none rounded-3xl overflow-hidden p-2.5 border-[var(--theme-border)] shadow-[var(--theme-hero-shadow)]">
+                <div class="relative rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] bg-[var(--theme-bg)]">
                   <img
                     src="${HERO_IMAGE}"
                     alt="অরা টাইমপিস স্টুডিও ফ্ল্যাগশিপ লাক্সারি ক্রোনোগ্রাফ"
                     class="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700"
                     referrerpolicy="no-referrer"
                   />
-                  <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl backdrop-blur-xl bg-[#13161C]/95 border border-[rgba(212,175,55,0.2)] flex items-center justify-between shadow-[0_8px_24px_rgba(0,0,0,0.75)]">
+                  <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl backdrop-blur-xl bg-[var(--theme-surface-95)] border border-[var(--theme-border)] flex items-center justify-between shadow-[var(--theme-card-shadow)]">
                     <div>
-                      <span class="text-[11px] font-bold text-[#D4AF37] tracking-wider block">
+                      <span class="text-[11px] font-bold text-[var(--theme-accent)] tracking-wider block">
                         সেরা কালেকশন · বিশেষ মাস্টারপিস
                       </span>
-                      <span class="text-sm font-semibold text-[#F5F5F7]">
+                      <span class="text-sm font-semibold text-[var(--theme-text)]">
                         Aura Chrono Royale · Calibre VK63
                       </span>
                     </div>
                     <div class="text-right">
-                      <span class="text-xs text-[#9CA3AF] block line-through">৳২৪,০০০</span>
-                      <span class="text-sm font-bold text-[#D4AF37] tabular-nums">৳১৮,৫০০</span>
+                      <span class="text-xs text-[var(--theme-text-muted)] block line-through">৳২৪,০০০</span>
+                      <span class="text-sm font-bold text-[var(--theme-accent)] tabular-nums">৳১৮,৫০০</span>
                     </div>
                   </div>
                 </div>
@@ -1247,44 +1519,44 @@ import { AuraSupabase } from './lib/supabase';
             </div>
           </div>
 
-          <div class="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 border-t border-[#242933]">
+          <div class="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 border-t border-[var(--theme-border-subtle)]">
             <div class="glass-panel glass-panel-hover p-4 rounded-xl flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-lg bg-[#D4AF37]/10 border border-[#242933] flex items-center justify-center shrink-0">
-                <i data-lucide="award" class="w-5 h-5 text-[#D4AF37]"></i>
+              <div class="w-10 h-10 rounded-lg bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] flex items-center justify-center shrink-0">
+                <i data-lucide="award" class="w-5 h-5 text-[var(--theme-accent)]"></i>
               </div>
               <div>
-                <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wider">১০০% আসল পণ্য</h4>
-                <p class="text-[11px] text-[#9CA3AF]">খাঁটি সুইস ও জাপানিজ মুভমেন্ট</p>
+                <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wider">১০০% আসল পণ্য</h4>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">খাঁটি সুইস ও জাপানিজ মুভমেন্ট</p>
               </div>
             </div>
 
             <div class="glass-panel glass-panel-hover p-4 rounded-xl flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-lg bg-[#D4AF37]/10 border border-[#242933] flex items-center justify-center shrink-0">
-                <i data-lucide="shield-check" class="w-5 h-5 text-[#D4AF37]"></i>
+              <div class="w-10 h-10 rounded-lg bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5 text-[var(--theme-accent)]"></i>
               </div>
               <div>
-                <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wider">২ বছর অফিসিয়াল ওয়ারেন্টি</h4>
-                <p class="text-[11px] text-[#9CA3AF]">ডিজিটাল কার্ড ও ফ্রি সার্ভিস</p>
+                <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wider">২ বছর অফিসিয়াল ওয়ারেন্টি</h4>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">ডিজিটাল কার্ড ও ফ্রি সার্ভিস</p>
               </div>
             </div>
 
             <div class="glass-panel glass-panel-hover p-4 rounded-xl flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-lg bg-[#D4AF37]/10 border border-[#242933] flex items-center justify-center shrink-0">
-                <i data-lucide="truck" class="w-5 h-5 text-[#D4AF37]"></i>
+              <div class="w-10 h-10 rounded-lg bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] flex items-center justify-center shrink-0">
+                <i data-lucide="truck" class="w-5 h-5 text-[var(--theme-accent)]"></i>
               </div>
               <div>
-                <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wider">ক্যাশ অন ডেলিভারি</h4>
-                <p class="text-[11px] text-[#9CA3AF]">প্যাকেট খুলে দেখে পেমেন্ট দিন</p>
+                <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wider">ক্যাশ অন ডেলিভারি</h4>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">প্যাকেট খুলে দেখে পেমেন্ট দিন</p>
               </div>
             </div>
 
             <div class="glass-panel glass-panel-hover p-4 rounded-xl flex items-center gap-3.5">
-              <div class="w-10 h-10 rounded-lg bg-[#D4AF37]/10 border border-[#242933] flex items-center justify-center shrink-0">
-                <i data-lucide="clock" class="w-5 h-5 text-[#D4AF37]"></i>
+              <div class="w-10 h-10 rounded-lg bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-5 h-5 text-[var(--theme-accent)]"></i>
               </div>
               <div>
-                <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wider">দ্রুততম হোম ডেলিভারি</h4>
-                <p class="text-[11px] text-[#9CA3AF]">ঢাকা ২৪ ঘণ্টা · সারা দেশ ৪৮–৭২ ঘণ্টা</p>
+                <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wider">দ্রুততম হোম ডেলিভারি</h4>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">ঢাকা ২৪ ঘণ্টা · সারা দেশ ৪৮–৭২ ঘণ্টা</p>
               </div>
             </div>
           </div>
@@ -1339,33 +1611,33 @@ import { AuraSupabase } from './lib/supabase';
       <section id="catalog-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <div class="flex items-center gap-2 text-[#D4AF37] text-xs font-bold tracking-wider mb-1.5">
+            <div class="flex items-center gap-2 text-[var(--theme-accent)] text-xs font-bold tracking-wider mb-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span>প্রিমিয়াম হরোলজি কালেকশন · ১০০% অরিজিনাল</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#F5F5F7] tracking-tight font-['Noto_Sans_Bengali','Outfit',sans-serif]">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--theme-text)] tracking-tight font-['Noto_Sans_Bengali','Outfit',sans-serif]">
               অরা লাক্সারি টাইমপিস কালেকশন
             </h2>
-            <p class="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+            <p class="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1">
               হাতে সংযোজিত মেকানিক্যাল ও ক্রোনো মুভমেন্ট, জেনুইন স্যাফায়ার ক্রিস্টাল গ্লাস এবং ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি।
             </p>
           </div>
 
           <div class="flex items-center gap-3">
-            <div class="flex items-center gap-2 bg-[#13161C] backdrop-blur-md border border-[#242933] px-3.5 py-2 rounded-xl text-xs text-[#F5F5F7]">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
-              <label for="sort-select" class="text-[#9CA3AF]">সাজান:</label>
-              <select id="sort-select" class="bg-transparent text-[#D4AF37] font-semibold focus:outline-none cursor-pointer">
-                <option value="featured" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.sortBy === 'featured' ? 'selected' : ''}>জনপ্রিয় মডেল</option>
-                <option value="price-asc" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.sortBy === 'price-asc' ? 'selected' : ''}>দাম: কম থেকে বেশি</option>
-                <option value="price-desc" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.sortBy === 'price-desc' ? 'selected' : ''}>দাম: বেশি থেকে কম</option>
-                <option value="rating" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.sortBy === 'rating' ? 'selected' : ''}>সেরা রেটিং</option>
+            <div class="flex items-center gap-2 bg-[var(--theme-surface)] backdrop-blur-md border border-[var(--theme-border-subtle)] px-3.5 py-2 rounded-xl text-xs text-[var(--theme-text)]">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
+              <label for="sort-select" class="text-[var(--theme-text-muted)]">সাজান:</label>
+              <select id="sort-select" class="bg-transparent text-[var(--theme-accent)] font-semibold focus:outline-none cursor-pointer">
+                <option value="featured" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${state.sortBy === 'featured' ? 'selected' : ''}>জনপ্রিয় মডেল</option>
+                <option value="price-asc" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${state.sortBy === 'price-asc' ? 'selected' : ''}>দাম: কম থেকে বেশি</option>
+                <option value="price-desc" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${state.sortBy === 'price-desc' ? 'selected' : ''}>দাম: বেশি থেকে কম</option>
+                <option value="rating" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${state.sortBy === 'rating' ? 'selected' : ''}>সেরা রেটিং</option>
               </select>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 p-1.5 bg-[#13161C] backdrop-blur-md border border-[#242933] rounded-2xl overflow-x-auto scrollbar-none mb-8">
+        <div class="flex items-center gap-1.5 p-1.5 bg-[var(--theme-surface)] backdrop-blur-md border border-[var(--theme-border-subtle)] rounded-2xl overflow-x-auto scrollbar-none mb-8">
           ${FILTER_TABS.map(
             (tab) => `
             <button
@@ -1374,7 +1646,7 @@ import { AuraSupabase } from './lib/supabase';
               class="px-4 py-2 text-xs font-semibold rounded-xl tracking-wider transition-all whitespace-nowrap shrink-0 ${
                 state.activeCategory === tab.value
                   ? 'btn-champagne-gold font-bold'
-                  : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]/75'
+                  : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg-80)]'
               }"
             >
               ${tab.label}
@@ -1386,9 +1658,9 @@ import { AuraSupabase } from './lib/supabase';
         ${
           state.searchQuery
             ? `
-          <div class="mb-6 p-3 rounded-xl bg-[#D4AF37]/10 border border-[#242933] flex items-center justify-between text-xs text-[#9CA3AF]">
-            <span>অনুসন্ধানের ফলাফল <strong class="text-[#D4AF37]">"${escapeHtml(state.searchQuery)}"</strong> (${watches.length}টি ঘড়ি পাওয়া গেছে)</span>
-            <button type="button" id="catalog-clear-search" class="flex items-center gap-1 text-[#D4AF37] hover:underline font-semibold">
+          <div class="mb-6 p-3 rounded-xl bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] flex items-center justify-between text-xs text-[var(--theme-text-muted)]">
+            <span>অনুসন্ধানের ফলাফল <strong class="text-[var(--theme-accent)]">"${escapeHtml(state.searchQuery)}"</strong> (${watches.length}টি ঘড়ি পাওয়া গেছে)</span>
+            <button type="button" id="catalog-clear-search" class="flex items-center gap-1 text-[var(--theme-accent)] hover:underline font-semibold">
               <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
               <span>ফিল্টার মুছুন</span>
             </button>
@@ -1410,37 +1682,37 @@ import { AuraSupabase } from './lib/supabase';
                 const descText = w.descriptionBn || w.description || '';
                 const badgeCls =
                   w.stockStatus === 'Limited Edition'
-                    ? 'bg-[#D4AF37]/15 text-[#C5A059] border border-[#D4AF37]/40'
+                    ? 'bg-[var(--theme-surface-95)] text-[var(--theme-accent)] border border-[var(--theme-border)]'
                     : w.stockStatus === 'Few Left'
-                    ? 'bg-[#EF4444]/15 text-rose-300 border border-[#EF4444]/40'
+                    ? 'bg-[var(--theme-surface-95)] text-[var(--theme-danger-text)] border border-[var(--theme-danger-border)]'
                     : w.stockStatus === 'Out of Stock'
-                    ? 'bg-[#13161C] text-[#9CA3AF] border border-[#242933]'
-                    : 'bg-[#10B981]/15 text-emerald-300 border border-[#10B981]/40';
+                    ? 'bg-[var(--theme-surface-95)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
+                    : 'bg-[var(--theme-surface-95)] text-[var(--theme-success-text)] border border-[var(--theme-success-border)]';
 
                 return `
                   <article
                     data-card-quickview="${escapeHtml(w.id)}"
-                    class="glass-panel glass-panel-hover ${w.featured ? "border-[rgba(212,175,55,0.2)]" : ""} group relative flex flex-col rounded-2xl cursor-pointer overflow-hidden"
+                    class="glass-panel glass-panel-hover ${w.featured ? "border-[var(--theme-border)]" : ""} group relative flex flex-col rounded-2xl cursor-pointer overflow-hidden"
                   >
                     <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-start justify-between pointer-events-none gap-2">
                       <div class="flex flex-col gap-1.5 items-start">
                         <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md shadow-sm pointer-events-auto ${badgeCls}">
+                          <span class="px-2.5 py-1 text-[11px] font-semibold tracking-wide rounded-md shadow-sm backdrop-blur-md pointer-events-auto ${badgeCls}">
                             ${stockBadgeLabel}
                           </span>
                         </div>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-[#D4AF37] bg-[#0A0B0E]/85 border border-[#242933] rounded-md backdrop-blur-sm">
-                          <i data-lucide="shield-check" class="w-3 h-3 text-[#D4AF37]"></i>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-[var(--theme-accent)] bg-[var(--theme-surface-95)] border border-[var(--theme-border)] rounded-md backdrop-blur-md shadow-sm">
+                          <i data-lucide="shield-check" class="w-3 h-3 text-[var(--theme-accent)]"></i>
                           <span>২ বছর ওয়ারেন্টি</span>
                         </span>
                       </div>
                       <button
                         type="button"
                         data-wishlist-toggle="${escapeHtml(w.id)}"
-                        class="p-2 rounded-xl backdrop-blur-md transition-all pointer-events-auto shrink-0 ${
+                        class="p-2 rounded-xl backdrop-blur-md transition-all pointer-events-auto shrink-0 shadow-sm ${
                           isWishlisted
                             ? 'bg-rose-500 text-white shadow-[0_0_12px_rgba(244,63,94,0.6)]'
-                            : 'bg-[#0A0B0E]/80 text-[#9CA3AF] hover:text-rose-400 border border-[#242933] hover:border-rose-400/50'
+                            : 'bg-[var(--theme-surface-95)] text-[var(--theme-text-muted)] hover:text-[var(--theme-danger-text)] border border-[var(--theme-border-subtle)] hover:border-rose-400/50'
                         }"
                         aria-label="${isWishlisted ? escapeHtml(w.title) + ' উইশলিস্ট থেকে সরান' : escapeHtml(w.title) + ' উইশলিস্টে যোগ করুন'}"
                       >
@@ -1448,7 +1720,7 @@ import { AuraSupabase } from './lib/supabase';
                       </button>
                     </div>
 
-                    <div class="relative aspect-[4/3] w-full bg-[#0A0B0E] overflow-hidden">
+                    <div class="relative aspect-[4/3] w-full bg-[var(--theme-bg)] overflow-hidden">
                       <img
                         src="${escapeHtml(w.image)}"
                         alt="${escapeHtml(w.title)}"
@@ -1456,8 +1728,8 @@ import { AuraSupabase } from './lib/supabase';
                         referrerpolicy="no-referrer"
                         loading="lazy"
                       />
-                      <div class="absolute inset-0 bg-[#0A0B0E]/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13161C] border border-[#D4AF37]/45 text-[#D4AF37] text-xs font-semibold backdrop-blur-md">
+                      <div class="absolute inset-0 bg-[var(--theme-bg-40)] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--theme-surface)] border border-[var(--theme-accent-40)] text-[var(--theme-accent)] text-xs font-semibold backdrop-blur-md">
                           <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                           <span>বিস্তারিত স্পেক্স দেখুন</span>
                         </span>
@@ -1466,28 +1738,28 @@ import { AuraSupabase } from './lib/supabase';
 
                     <div class="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3">
                       <div class="space-y-2">
-                        <div class="text-[11px] font-medium text-[#9CA3AF] flex items-center gap-1.5 tracking-wider">
-                          <span class="text-[#D4AF37] font-semibold">${escapeHtml(w.caseDiameter)}</span>
-                          <span aria-hidden="true" class="text-[#9CA3AF]/60">·</span>
+                        <div class="text-[11px] font-medium text-[var(--theme-text-muted)] flex items-center gap-1.5 tracking-wider">
+                          <span class="text-[var(--theme-accent)] font-semibold">${escapeHtml(w.caseDiameter)}</span>
+                          <span aria-hidden="true" class="text-[var(--theme-text-muted)]">·</span>
                           <span class="truncate">${escapeHtml(w.strapMaterial)}</span>
                         </div>
-                        <h3 class="text-base sm:text-lg font-bold text-[#F5F5F7] group-hover:text-[#C5A059] transition-colors line-clamp-1 font-['Outfit',sans-serif]">
+                        <h3 class="text-base sm:text-lg font-bold text-[var(--theme-text)] group-hover:text-[var(--theme-accent-hover)] transition-colors line-clamp-1 font-['Outfit',sans-serif]">
                           ${escapeHtml(w.title)}
                         </h3>
                         ${
                           descText
-                            ? `<div class="bg-[#0A0B0E]/90 p-2.5 rounded-xl border border-[#242933]">
-                                 <p class="text-xs text-[#9CA3AF] line-clamp-2 leading-relaxed">${escapeHtml(descText)}</p>
+                            ? `<div class="bg-[var(--theme-bg-90)] p-2.5 rounded-xl border border-[var(--theme-border-subtle)]">
+                                 <p class="text-xs text-[var(--theme-text-muted)] line-clamp-2 leading-relaxed">${escapeHtml(descText)}</p>
                                </div>`
                             : ''
                         }
-                        <ul class="grid grid-cols-1 gap-1 pt-0.5 text-[11px] text-[#9CA3AF]">
+                        <ul class="grid grid-cols-1 gap-1 pt-0.5 text-[11px] text-[var(--theme-text-muted)]">
                           ${highlights
                             .slice(0, 3)
                             .map(
                               (hl) => `
                               <li class="flex items-center gap-1.5 truncate">
-                                <i data-lucide="check-circle-2" class="w-3 h-3 text-[#D4AF37] shrink-0"></i>
+                                <i data-lucide="check-circle-2" class="w-3 h-3 text-[var(--theme-accent)] shrink-0"></i>
                                 <span class="truncate">${escapeHtml(hl)}</span>
                               </li>
                             `
@@ -1496,29 +1768,29 @@ import { AuraSupabase } from './lib/supabase';
                         </ul>
                       </div>
 
-                      <div class="pt-2.5 border-t border-[#242933] flex items-baseline justify-between gap-2">
+                      <div class="pt-2.5 border-t border-[var(--theme-border-subtle)] flex items-baseline justify-between gap-2">
                         <div>
                           <div class="flex flex-wrap items-baseline gap-2">
-                            <span class="text-lg sm:text-xl font-extrabold text-[#D4AF37] tabular-nums font-['Outfit',sans-serif]">
+                            <span class="text-lg sm:text-xl font-extrabold text-[var(--theme-accent)] tabular-nums font-['Outfit',sans-serif]">
                               ${formatBDT(w.price)}
                             </span>
                             ${
                               w.originalPrice && w.originalPrice > w.price
-                                ? `<span class="text-xs text-[#9CA3AF] line-through tabular-nums">${formatBDT(w.originalPrice)}</span>`
+                                ? `<span class="text-xs text-[var(--theme-text-muted)] line-through tabular-nums">${formatBDT(w.originalPrice)}</span>`
                                 : ''
                             }
                             ${
                               discountPct > 0
-                                ? `<span class="px-1.5 py-0.5 rounded bg-[#EF4444]/20 border border-[#EF4444]/45 text-rose-300 text-[10px] font-bold">-${discountPct}% OFF</span>`
+                                ? `<span class="px-1.5 py-0.5 rounded bg-[#EF4444]/20 border border-[#EF4444]/45 text-[var(--theme-danger-text)] text-[10px] font-bold">-${discountPct}% OFF</span>`
                                 : ''
                             }
                           </div>
-                          <span class="text-[10px] text-[#9CA3AF] block mt-0.5">
+                          <span class="text-[10px] text-[var(--theme-text-muted)] block mt-0.5">
                             ক্যাশ অন ডেলিভারি · দ্রুত হোম ডেলিভারি
                           </span>
                         </div>
-                        <span class="text-[11px] text-[#9CA3AF] shrink-0">
-                          স্টক: <strong class="text-[#F5F5F7]">${w.stockCount}</strong> টি
+                        <span class="text-[11px] text-[var(--theme-text-muted)] shrink-0">
+                          স্টক: <strong class="text-[var(--theme-text)]">${w.stockCount}</strong> টি
                         </span>
                       </div>
 
@@ -1534,7 +1806,7 @@ import { AuraSupabase } from './lib/supabase';
                         <button
                           type="button"
                           data-direct-order="${escapeHtml(w.id)}"
-                          class="w-full py-2.5 px-2 rounded-xl text-xs font-bold text-[#D4AF37] bg-[#0A0B0E] hover:bg-[#D4AF37] hover:text-[#0A0B0E] border border-[#242933] hover:border-[#D4AF37] tracking-wider transition-all duration-200 truncate"
+                          class="w-full py-2.5 px-2 rounded-xl text-xs font-bold text-[var(--theme-accent)] bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] tracking-wider transition-all duration-200 truncate"
                         >
                           এখনই অর্ডার করুন
                         </button>
@@ -1548,8 +1820,8 @@ import { AuraSupabase } from './lib/supabase';
         `
             : `
           <div class="glass-panel py-20 text-center rounded-2xl p-8 max-w-md mx-auto">
-            <p class="text-base font-semibold text-[#F5F5F7]">কোনো ঘড়ি খুঁজে পাওয়া যায়নি</p>
-            <p class="text-xs text-[#9CA3AF] mt-1">অনুগ্রহ করে অন্য কোনো শব্দ দিয়ে খুঁজুন বা ফিল্টার পরিবর্তন করুন।</p>
+            <p class="text-base font-semibold text-[var(--theme-text)]">কোনো ঘড়ি খুঁজে পাওয়া যায়নি</p>
+            <p class="text-xs text-[var(--theme-text-muted)] mt-1">অনুগ্রহ করে অন্য কোনো শব্দ দিয়ে খুঁজুন বা ফিল্টার পরিবর্তন করুন।</p>
             <button
               type="button"
               id="catalog-reset-all"
@@ -1607,7 +1879,7 @@ import { AuraSupabase } from './lib/supabase';
         if (watch) {
           addToCart(watch, 1);
           btn.className =
-            'w-full py-2.5 px-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all bg-emerald-500 text-[#0A0B0E] shadow-[0_0_15px_rgba(16,185,129,0.5)]';
+            'w-full py-2.5 px-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all bg-emerald-500 text-[var(--theme-accent-contrast)] shadow-[0_0_15px_rgba(16,185,129,0.5)]';
           btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i><span>যোগ হয়েছে!</span>';
           refreshIcons();
           setTimeout(() => renderCatalog(), 1400);
@@ -1694,15 +1966,15 @@ import { AuraSupabase } from './lib/supabase';
     const secondaryDesc = watch.description && watch.description !== primaryDesc ? watch.description : '';
 
     root.innerHTML = `
-      <div id="quick-view-backdrop" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0A0B0E]/80 backdrop-blur-md animate-fade-in">
+      <div id="quick-view-backdrop" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-md animate-fade-in">
         <div id="quick-view-card" class="glass-panel relative w-full max-w-3xl rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
-          <button id="qv-close-btn" type="button" class="absolute top-4 right-4 z-20 p-2 rounded-xl bg-[#13161C]/95 hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] border border-[#242933] transition-colors" aria-label="বিস্তারিত বন্ধ করুন">
+          <button id="qv-close-btn" type="button" class="absolute top-4 right-4 z-20 p-2 rounded-xl bg-[var(--theme-surface-95)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] border border-[var(--theme-border-subtle)] transition-colors" aria-label="বিস্তারিত বন্ধ করুন">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
           <div class="overflow-y-auto p-6 sm:p-8">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               <div class="space-y-4">
-                <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#0A0B0E] border border-[#242933]">
+                <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)]">
                   <img src="${escapeHtml(watch.image)}" alt="${escapeHtml(watch.title)}" class="w-full h-full object-cover object-center" referrerpolicy="no-referrer" />
                   ${
                     discountPct > 0
@@ -1711,22 +1983,22 @@ import { AuraSupabase } from './lib/supabase';
                          </div>`
                       : ''
                   }
-                  <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[#0A0B0E]/90 border border-[#242933] text-[11px] font-semibold text-[#D4AF37]">
+                  <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] text-[11px] font-semibold text-[var(--theme-accent)]">
                     ${stockLabel} (${watch.stockCount} টি অবশিষ্ট)
                   </div>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-2.5">
-                  <h4 class="text-xs font-bold text-[#D4AF37] tracking-wider flex items-center gap-1.5">
+                <div class="p-4 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-2.5">
+                  <h4 class="text-xs font-bold text-[var(--theme-accent)] tracking-wider flex items-center gap-1.5">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                     <span>মূল বৈশিষ্ট্যসমূহ (Key Feature Highlights)</span>
                   </h4>
-                  <ul class="space-y-2 text-xs text-[#F5F5F7]/90">
+                  <ul class="space-y-2 text-xs text-[var(--theme-text)]">
                     ${highlights
                       .map(
                         (hl) => `
                       <li class="flex items-start gap-2">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5"></i>
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0 mt-0.5"></i>
                         <span>${escapeHtml(hl)}</span>
                       </li>
                     `
@@ -1738,63 +2010,63 @@ import { AuraSupabase } from './lib/supabase';
 
               <div class="space-y-4">
                 <div>
-                  <span class="text-[11px] font-bold text-[#D4AF37] tracking-wider block mb-1">
+                  <span class="text-[11px] font-bold text-[var(--theme-accent)] tracking-wider block mb-1">
                     অরা হরোলজি অ্যাটেলিয়ার · এক্সক্লুসিভ কালেকশন
                   </span>
-                  <h2 class="text-xl sm:text-2xl font-extrabold text-[#F5F5F7] font-['Outfit',sans-serif]">${escapeHtml(watch.title)}</h2>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--theme-text)] font-['Outfit',sans-serif]">${escapeHtml(watch.title)}</h2>
                   <div class="flex flex-wrap items-baseline gap-2.5 mt-2">
-                    <span class="text-2xl font-extrabold text-[#D4AF37] tabular-nums font-['Outfit',sans-serif]">${formatBDT(watch.price)}</span>
-                    ${watch.originalPrice && watch.originalPrice > watch.price ? `<span class="text-sm text-[#9CA3AF] line-through tabular-nums">${formatBDT(watch.originalPrice)}</span>` : ''}
+                    <span class="text-2xl font-extrabold text-[var(--theme-accent)] tabular-nums font-['Outfit',sans-serif]">${formatBDT(watch.price)}</span>
+                    ${watch.originalPrice && watch.originalPrice > watch.price ? `<span class="text-sm text-[var(--theme-text-muted)] line-through tabular-nums">${formatBDT(watch.originalPrice)}</span>` : ''}
                     ${
                       discountPct > 0
-                        ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                        ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-[var(--theme-danger-text)] text-xs font-bold">
                              -${discountPct}% OFF · সাশ্রয় ${formatBDT(savingsAmount)}
                            </span>`
                         : ''
                     }
                   </div>
                 </div>
-                ${primaryDesc ? `<p class="text-xs sm:text-sm text-[#F5F5F7] leading-relaxed bg-[#0A0B0E]/90 p-3 rounded-xl border border-[#242933]">${escapeHtml(primaryDesc)}</p>` : ''}
-                ${secondaryDesc ? `<p class="text-xs text-[#9CA3AF] leading-relaxed">${escapeHtml(secondaryDesc)}</p>` : ''}
+                ${primaryDesc ? `<p class="text-xs sm:text-sm text-[var(--theme-text)] leading-relaxed bg-[var(--theme-bg-90)] p-3 rounded-xl border border-[var(--theme-border-subtle)]">${escapeHtml(primaryDesc)}</p>` : ''}
+                ${secondaryDesc ? `<p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">${escapeHtml(secondaryDesc)}</p>` : ''}
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                  <div class="p-2.5 rounded-xl bg-[#0A0B0E]/90 border border-[#242933]">
-                    <span class="text-[10px] text-[#9CA3AF] tracking-wider block">কেস সাইজ</span>
-                    <span class="text-xs font-bold text-[#F5F5F7] flex items-center gap-1.5 mt-0.5"><i data-lucide="gauge" class="w-3.5 h-3.5 text-[#D4AF37]"></i>${escapeHtml(watch.caseDiameter)}</span>
+                  <div class="p-2.5 rounded-xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)]">
+                    <span class="text-[10px] text-[var(--theme-text-muted)] tracking-wider block">কেস সাইজ</span>
+                    <span class="text-xs font-bold text-[var(--theme-text)] flex items-center gap-1.5 mt-0.5"><i data-lucide="gauge" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>${escapeHtml(watch.caseDiameter)}</span>
                   </div>
-                  <div class="p-2.5 rounded-xl bg-[#0A0B0E]/90 border border-[#242933]">
-                    <span class="text-[10px] text-[#9CA3AF] tracking-wider block">ডায়াল গ্লাস</span>
-                    <span class="text-xs font-bold text-[#F5F5F7] flex items-center gap-1.5 mt-0.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#D4AF37]"></i>${escapeHtml(watch.glass)}</span>
+                  <div class="p-2.5 rounded-xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)]">
+                    <span class="text-[10px] text-[var(--theme-text-muted)] tracking-wider block">ডায়াল গ্লাস</span>
+                    <span class="text-xs font-bold text-[var(--theme-text)] flex items-center gap-1.5 mt-0.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>${escapeHtml(watch.glass)}</span>
                   </div>
-                  <div class="p-2.5 rounded-xl bg-[#0A0B0E]/90 border border-[#242933]">
-                    <span class="text-[10px] text-[#9CA3AF] tracking-wider block">মুভমেন্ট</span>
-                    <span class="text-xs font-bold text-[#F5F5F7] truncate block mt-0.5">${escapeHtml(watch.movement)}</span>
+                  <div class="p-2.5 rounded-xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)]">
+                    <span class="text-[10px] text-[var(--theme-text-muted)] tracking-wider block">মুভমেন্ট</span>
+                    <span class="text-xs font-bold text-[var(--theme-text)] truncate block mt-0.5">${escapeHtml(watch.movement)}</span>
                   </div>
-                  <div class="p-2.5 rounded-xl bg-[#0A0B0E]/90 border border-[#242933]">
-                    <span class="text-[10px] text-[#9CA3AF] tracking-wider block">ওয়াটার রেজিস্ট্যান্স</span>
-                    <span class="text-xs font-bold text-[#F5F5F7] flex items-center gap-1.5 mt-0.5"><i data-lucide="droplets" class="w-3.5 h-3.5 text-[#D4AF37]"></i>${escapeHtml(watch.waterResistance)}</span>
+                  <div class="p-2.5 rounded-xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)]">
+                    <span class="text-[10px] text-[var(--theme-text-muted)] tracking-wider block">ওয়াটার রেজিস্ট্যান্স</span>
+                    <span class="text-xs font-bold text-[var(--theme-text)] flex items-center gap-1.5 mt-0.5"><i data-lucide="droplets" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>${escapeHtml(watch.waterResistance)}</span>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 text-xs text-[#9CA3AF] py-1">
-                  <i data-lucide="shield-check" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
+                <div class="flex items-center gap-2 text-xs text-[var(--theme-text-muted)] py-1">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-[var(--theme-accent)] shrink-0"></i>
                   <span>২ বছরের আন্তর্জাতিক অফিসিয়াল ডিজিটাল ওয়ারেন্টি অন্তর্ভুক্ত</span>
                 </div>
                 <div class="pt-2 space-y-3">
                   <div class="flex items-center gap-3">
-                    <span class="text-xs text-[#9CA3AF]">পরিমাণ:</span>
-                    <div class="flex items-center border border-[#242933] rounded-xl overflow-hidden bg-[#0A0B0E]">
-                      <button type="button" id="qv-qty-dec" class="px-3 py-1.5 text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] transition-colors" aria-label="পরিমাণ কমান">-</button>
-                      <span class="px-3 py-1.5 text-xs font-bold text-[#D4AF37] tabular-nums">${state.quickViewQty}</span>
-                      <button type="button" id="qv-qty-inc" class="px-3 py-1.5 text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] transition-colors" aria-label="পরিমাণ বাড়ান">+</button>
+                    <span class="text-xs text-[var(--theme-text-muted)]">পরিমাণ:</span>
+                    <div class="flex items-center border border-[var(--theme-border-subtle)] rounded-xl overflow-hidden bg-[var(--theme-bg)]">
+                      <button type="button" id="qv-qty-dec" class="px-3 py-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="পরিমাণ কমান">-</button>
+                      <span class="px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] tabular-nums">${state.quickViewQty}</span>
+                      <button type="button" id="qv-qty-inc" class="px-3 py-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="পরিমাণ বাড়ান">+</button>
                     </div>
-                    <button type="button" id="qv-wish-btn" class="ml-auto p-2.5 rounded-xl border transition-all ${isWishlisted ? 'bg-rose-500 text-white border-rose-500' : 'border-[#242933] text-[#9CA3AF] hover:text-rose-400 hover:bg-[#0A0B0E]'}" aria-label="${isWishlisted ? 'উইশলিস্ট থেকে সরান' : 'উইশলিস্টে যোগ করুন'}">
+                    <button type="button" id="qv-wish-btn" class="ml-auto p-2.5 rounded-xl border transition-all ${isWishlisted ? 'bg-rose-500 text-white border-rose-500' : 'border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-danger-text)] hover:bg-[var(--theme-bg)]'}" aria-label="${isWishlisted ? 'উইশলিস্ট থেকে সরান' : 'উইশলিস্টে যোগ করুন'}">
                       <i data-lucide="heart" class="w-4 h-4 ${isWishlisted ? 'fill-current' : ''}"></i>
                     </button>
                   </div>
                   <div class="grid grid-cols-2 gap-3 pt-1">
-                    <button type="button" id="qv-add-cart" class="w-full py-3 px-4 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all ${state.quickViewAdded ? 'bg-emerald-500 text-[#0A0B0E]' : 'btn-champagne-gold'}">
+                    <button type="button" id="qv-add-cart" class="w-full py-3 px-4 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all ${state.quickViewAdded ? 'bg-emerald-500 text-[var(--theme-accent-contrast)]' : 'btn-champagne-gold'}">
                       ${state.quickViewAdded ? '<i data-lucide="check" class="w-4 h-4"></i><span>কার্টে যোগ হয়েছে</span>' : '<i data-lucide="shopping-bag" class="w-4 h-4"></i><span>কার্টে যোগ করুন</span>'}
                     </button>
-                    <button type="button" id="qv-direct-order" class="w-full py-3 px-4 rounded-xl text-xs font-bold text-[#D4AF37] bg-[#0A0B0E] hover:bg-[#D4AF37] hover:text-[#0A0B0E] border border-[#242933] hover:border-[#D4AF37] tracking-wider transition-all duration-200">
+                    <button type="button" id="qv-direct-order" class="w-full py-3 px-4 rounded-xl text-xs font-bold text-[var(--theme-accent)] bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] tracking-wider transition-all duration-200">
                       সরাসরি অর্ডার করুন
                     </button>
                   </div>
@@ -1869,21 +2141,21 @@ import { AuraSupabase } from './lib/supabase';
     const totalQty = state.cartItems.reduce((acc, c) => acc + c.quantity, 0);
 
     root.innerHTML = `
-      <div class="fixed inset-0 z-[60] overflow-hidden bg-[#0A0B0E]/80 backdrop-blur-sm transition-opacity">
+      <div class="fixed inset-0 z-[60] overflow-hidden bg-[var(--theme-backdrop)] backdrop-blur-sm transition-opacity">
         <div id="cart-backdrop" class="absolute inset-0"></div>
         <div class="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-          <div class="w-screen max-w-md bg-[#13161C] backdrop-blur-xl border-l border-[#242933] shadow-2xl flex flex-col justify-between">
-            <div class="p-5 border-b border-[#242933] flex items-center justify-between bg-[#13161C]">
+          <div class="w-screen max-w-md bg-[var(--theme-surface)] backdrop-blur-xl border-l border-[var(--theme-border-subtle)] shadow-2xl flex flex-col justify-between">
+            <div class="p-5 border-b border-[var(--theme-border-subtle)] flex items-center justify-between bg-[var(--theme-surface)]">
               <div class="flex items-center gap-2.5">
-                <div class="p-2 rounded-xl bg-[#D4AF37]/10 border border-[#242933] text-[#D4AF37]">
+                <div class="p-2 rounded-xl bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] text-[var(--theme-accent)]">
                   <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                 </div>
                 <div>
-                  <h2 class="text-base font-bold text-[#F5F5F7] tracking-wider font-['Noto_Sans_Bengali','Outfit',sans-serif]">শপিং ব্যাগ</h2>
-                  <span class="text-xs text-[#9CA3AF]">${totalQty} টি নির্বাচিত লাক্সারি ঘড়ি</span>
+                  <h2 class="text-base font-bold text-[var(--theme-text)] tracking-wider font-['Noto_Sans_Bengali','Outfit',sans-serif]">শপিং ব্যাগ</h2>
+                  <span class="text-xs text-[var(--theme-text-muted)]">${totalQty} টি নির্বাচিত লাক্সারি ঘড়ি</span>
                 </div>
               </div>
-              <button id="cart-close-btn" type="button" class="p-2 text-[#9CA3AF] hover:text-[#F5F5F7] rounded-lg hover:bg-[#1E232D] transition-colors" aria-label="শপিং ব্যাগ বন্ধ করুন">
+              <button id="cart-close-btn" type="button" class="p-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] rounded-lg hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="শপিং ব্যাগ বন্ধ করুন">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
             </div>
@@ -1894,26 +2166,26 @@ import { AuraSupabase } from './lib/supabase';
                   ? state.cartItems
                       .map(
                         ({ watch, quantity }) => `
-                  <div class="flex gap-3.5 p-3 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] relative group">
-                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-[#0A0B0E] shrink-0 border border-[#242933]">
+                  <div class="flex gap-3.5 p-3 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] relative group">
+                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-[var(--theme-bg)] shrink-0 border border-[var(--theme-border-subtle)]">
                       <img src="${escapeHtml(watch.image)}" alt="${escapeHtml(watch.title)}" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
                     </div>
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
                         <div class="flex items-start justify-between gap-2">
-                          <h4 class="text-xs font-bold text-[#F5F5F7] line-clamp-1">${escapeHtml(watch.title)}</h4>
-                          <button type="button" data-cart-remove="${escapeHtml(watch.id)}" class="text-[#9CA3AF] hover:text-rose-400 p-0.5 transition-colors" aria-label="${escapeHtml(watch.title)} মুছুন">
+                          <h4 class="text-xs font-bold text-[var(--theme-text)] line-clamp-1">${escapeHtml(watch.title)}</h4>
+                          <button type="button" data-cart-remove="${escapeHtml(watch.id)}" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-danger-text)] p-0.5 transition-colors" aria-label="${escapeHtml(watch.title)} মুছুন">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                           </button>
                         </div>
-                        <p class="text-[11px] text-[#9CA3AF] mt-0.5 truncate">${escapeHtml(watch.caseDiameter)} · ${escapeHtml(watch.strapMaterial)}</p>
+                        <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5 truncate">${escapeHtml(watch.caseDiameter)} · ${escapeHtml(watch.strapMaterial)}</p>
                       </div>
                       <div class="flex items-center justify-between mt-2">
-                        <span class="text-xs font-bold text-[#D4AF37] tabular-nums">${formatBDT(watch.price * quantity)}</span>
-                        <div class="flex items-center border border-[#242933] rounded-lg overflow-hidden bg-[#0A0B0E]">
-                          <button type="button" data-cart-dec="${escapeHtml(watch.id)}" class="px-2 py-0.5 text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] text-xs transition-colors" aria-label="পরিমাণ কমান"><i data-lucide="minus" class="w-3 h-3"></i></button>
-                          <span class="px-2 text-xs font-semibold text-[#F5F5F7] tabular-nums">${quantity}</span>
-                          <button type="button" data-cart-inc="${escapeHtml(watch.id)}" class="px-2 py-0.5 text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] text-xs transition-colors" aria-label="পরিমাণ বাড়ান"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                        <span class="text-xs font-bold text-[var(--theme-accent)] tabular-nums">${formatBDT(watch.price * quantity)}</span>
+                        <div class="flex items-center border border-[var(--theme-border-subtle)] rounded-lg overflow-hidden bg-[var(--theme-bg)]">
+                          <button type="button" data-cart-dec="${escapeHtml(watch.id)}" class="px-2 py-0.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] text-xs transition-colors" aria-label="পরিমাণ কমান"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                          <span class="px-2 text-xs font-semibold text-[var(--theme-text)] tabular-nums">${quantity}</span>
+                          <button type="button" data-cart-inc="${escapeHtml(watch.id)}" class="px-2 py-0.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] text-xs transition-colors" aria-label="পরিমাণ বাড়ান"><i data-lucide="plus" class="w-3 h-3"></i></button>
                         </div>
                       </div>
                     </div>
@@ -1922,10 +2194,10 @@ import { AuraSupabase } from './lib/supabase';
                       )
                       .join('')
                   : `
-                  <div class="py-16 text-center text-[#9CA3AF] space-y-3">
-                    <i data-lucide="shopping-bag" class="w-12 h-12 text-[#9CA3AF]/50 mx-auto"></i>
-                    <p class="text-sm font-semibold text-[#F5F5F7]">আপনার শপিং ব্যাগটি খালি</p>
-                    <p class="text-xs text-[#9CA3AF]">আমাদের কালেকশন থেকে আপনার পছন্দের লাক্সারি ঘড়ি বেছে নিন।</p>
+                  <div class="py-16 text-center text-[var(--theme-text-muted)] space-y-3">
+                    <i data-lucide="shopping-bag" class="w-12 h-12 text-[var(--theme-text-muted)] mx-auto"></i>
+                    <p class="text-sm font-semibold text-[var(--theme-text)]">আপনার শপিং ব্যাগটি খালি</p>
+                    <p class="text-xs text-[var(--theme-text-muted)]">আমাদের কালেকশন থেকে আপনার পছন্দের লাক্সারি ঘড়ি বেছে নিন।</p>
                     <button type="button" id="cart-browse-btn" class="btn-champagne-gold mt-3 px-4 py-2 rounded-xl text-xs font-bold tracking-wider">
                       ঘড়ি কালেকশন দেখুন
                     </button>
@@ -1937,15 +2209,15 @@ import { AuraSupabase } from './lib/supabase';
             ${
               state.cartItems.length > 0
                 ? `
-              <div class="p-5 border-t border-[#242933] bg-[#13161C] space-y-4">
+              <div class="p-5 border-t border-[var(--theme-border-subtle)] bg-[var(--theme-surface)] space-y-4">
                 <div>
-                  <label class="text-[11px] font-semibold text-[#F5F5F7] tracking-wider block mb-1.5">ডেলিভারি এলাকা</label>
+                  <label class="text-[11px] font-semibold text-[var(--theme-text)] tracking-wider block mb-1.5">ডেলিভারি এলাকা</label>
                   <div class="grid grid-cols-2 gap-2 text-xs">
-                    <button type="button" data-cart-loc="inside" class="py-2 px-3 rounded-xl border text-left flex flex-col transition-all ${state.cartLocation === 'inside' ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#D4AF37] shadow-sm' : 'bg-[#0A0B0E]/80 border-[#242933] text-[#9CA3AF] hover:text-[#F5F5F7]'}">
+                    <button type="button" data-cart-loc="inside" class="py-2 px-3 rounded-xl border text-left flex flex-col transition-all ${state.cartLocation === 'inside' ? 'bg-[var(--theme-accent-15)] border-[var(--theme-accent)] text-[var(--theme-accent)] shadow-sm' : 'bg-[var(--theme-backdrop)] border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'}">
                       <span class="font-semibold">ঢাকা সিটির ভেতরে</span>
                       <span class="text-[10px] opacity-80">৳${toBanglaDigits(calculateShipping('inside'))} · ২৪ঘণ্টা এক্সপ্রেস</span>
                     </button>
-                    <button type="button" data-cart-loc="outside" class="py-2 px-3 rounded-xl border text-left flex flex-col transition-all ${state.cartLocation === 'outside' ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#D4AF37] shadow-sm' : 'bg-[#0A0B0E]/80 border-[#242933] text-[#9CA3AF] hover:text-[#F5F5F7]'}">
+                    <button type="button" data-cart-loc="outside" class="py-2 px-3 rounded-xl border text-left flex flex-col transition-all ${state.cartLocation === 'outside' ? 'bg-[var(--theme-accent-15)] border-[var(--theme-accent)] text-[var(--theme-accent)] shadow-sm' : 'bg-[var(--theme-backdrop)] border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'}">
                       <span class="font-semibold">ঢাকার বাইরে</span>
                       <span class="text-[10px] opacity-80">৳${toBanglaDigits(calculateShipping('outside'))} · সারা বাংলাদেশ</span>
                     </button>
@@ -1955,40 +2227,40 @@ import { AuraSupabase } from './lib/supabase';
                 <div class="space-y-2">
                   <div class="flex gap-2">
                     <div class="relative flex-1">
-                      <i data-lucide="tag" class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-2.5 pointer-events-none"></i>
+                      <i data-lucide="tag" class="w-3.5 h-3.5 text-[var(--theme-text-muted)] absolute left-3 top-2.5 pointer-events-none"></i>
                       <input
                         id="cart-coupon-input"
                         type="text"
                         placeholder="প্রমো কোড"
                         value="${escapeHtml(state.cartCouponInput)}"
-                        class="w-full pl-8 pr-3 py-1.5 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] uppercase font-mono"
+                        class="w-full pl-8 pr-3 py-1.5 bg-[var(--theme-backdrop)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] uppercase font-mono"
                       />
                     </div>
                     ${
                       state.cartAppliedCoupon
-                        ? `<button type="button" id="cart-remove-coupon" class="px-3 py-1.5 bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-bold rounded-xl border border-rose-500/40 transition-colors">মুছুন</button>`
-                        : `<button type="button" id="cart-apply-coupon" class="px-3.5 py-1.5 bg-[#0A0B0E] hover:bg-[#D4AF37] hover:text-[#0A0B0E] text-[#D4AF37] text-xs font-bold rounded-xl border border-[#242933] transition-colors">প্রয়োগ করুন</button>`
+                        ? `<button type="button" id="cart-remove-coupon" class="px-3 py-1.5 bg-rose-500/20 text-[var(--theme-danger-text)] hover:bg-rose-500/30 text-xs font-bold rounded-xl border border-rose-500/40 transition-colors">মুছুন</button>`
+                        : `<button type="button" id="cart-apply-coupon" class="px-3.5 py-1.5 bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] text-[var(--theme-accent)] text-xs font-bold rounded-xl border border-[var(--theme-border-subtle)] transition-colors">প্রয়োগ করুন</button>`
                     }
                   </div>
 
                   <div class="flex items-center gap-1.5 pt-0.5">
-                    <span class="text-[10px] text-[#9CA3AF]">কুপন:</span>
+                    <span class="text-[10px] text-[var(--theme-text-muted)]">কুপন:</span>
                     ${(() => {
                       const ap = getActivePromoConfig();
                       return ap.code
-                        ? `<button type="button" data-cart-chip="${escapeHtml(ap.code)}" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === ap.code ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-[#0A0B0E] text-[#D4AF37] border-[#242933]'}">
+                        ? `<button type="button" data-cart-chip="${escapeHtml(ap.code)}" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === ap.code ? 'bg-emerald-500/20 text-[var(--theme-success-text)] border-emerald-500/50' : 'bg-[var(--theme-bg)] text-[var(--theme-accent)] border-[var(--theme-border-subtle)]'}">
                              <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>${escapeHtml(ap.code)} (-${toBanglaDigits(ap.pct)}%)</span>
                            </button>`
                         : '';
                     })()}
-                    <button type="button" data-cart-chip="VIP20" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === 'VIP20' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-[#0A0B0E] text-[#D4AF37] border-[#242933]'}">
+                    <button type="button" data-cart-chip="VIP20" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === 'VIP20' ? 'bg-emerald-500/20 text-[var(--theme-success-text)] border-emerald-500/50' : 'bg-[var(--theme-bg)] text-[var(--theme-accent)] border-[var(--theme-border-subtle)]'}">
                       <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>VIP20 (-২০%)</span>
                     </button>
                   </div>
 
                   ${
                     state.cartCouponFeedback
-                      ? `<p class="text-[11px] font-medium flex items-center gap-1 ${state.cartCouponFeedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'}">
+                      ? `<p class="text-[11px] font-medium flex items-center gap-1 ${state.cartCouponFeedback.type === 'success' ? 'text-[var(--theme-success-text)]' : 'text-[var(--theme-danger-text)]'}">
                            <i data-lucide="${state.cartCouponFeedback.type === 'success' ? 'check' : 'alert-circle'}" class="w-3 h-3 shrink-0"></i>
                            <span>${escapeHtml(state.cartCouponFeedback.message)}</span>
                          </p>`
@@ -1996,14 +2268,14 @@ import { AuraSupabase } from './lib/supabase';
                   }
                 </div>
 
-                <div class="space-y-1.5 text-xs text-[#9CA3AF] pt-2 border-t border-[#242933]">
+                <div class="space-y-1.5 text-xs text-[var(--theme-text-muted)] pt-2 border-t border-[var(--theme-border-subtle)]">
                   <div class="flex justify-between">
                     <span>সাবটোটাল</span>
-                    <span class="text-[#F5F5F7] font-medium tabular-nums">${formatBDT(subtotal)}</span>
+                    <span class="text-[var(--theme-text)] font-medium tabular-nums">${formatBDT(subtotal)}</span>
                   </div>
                   ${
                     discountInfo.discountAmount > 0
-                      ? `<div class="flex justify-between text-emerald-400">
+                      ? `<div class="flex justify-between text-[var(--theme-success-text)]">
                            <span>প্রমো কোড ছাড় (${escapeHtml(state.cartAppliedCoupon)} - ${discountInfo.percentage}%)</span>
                            <span class="font-medium tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
                          </div>`
@@ -2011,11 +2283,11 @@ import { AuraSupabase } from './lib/supabase';
                   }
                   <div class="flex justify-between">
                     <span>ডেলিভারি চার্জ</span>
-                    <span class="text-[#F5F5F7] font-medium tabular-nums">${formatBDT(shippingFee)}</span>
+                    <span class="text-[var(--theme-text)] font-medium tabular-nums">${formatBDT(shippingFee)}</span>
                   </div>
-                  <div class="flex justify-between text-sm font-bold text-[#F5F5F7] pt-2 border-t border-[#242933]">
-                    <span class="text-[#F5F5F7]">সর্বমোট মূল্য</span>
-                    <span class="text-[#D4AF37] font-['Outfit',sans-serif] text-base tabular-nums">${formatBDT(grandTotal)}</span>
+                  <div class="flex justify-between text-sm font-bold text-[var(--theme-text)] pt-2 border-t border-[var(--theme-border-subtle)]">
+                    <span class="text-[var(--theme-text)]">সর্বমোট মূল্য</span>
+                    <span class="text-[var(--theme-accent)] font-['Outfit',sans-serif] text-base tabular-nums">${formatBDT(grandTotal)}</span>
                   </div>
                 </div>
 
@@ -2024,8 +2296,8 @@ import { AuraSupabase } from './lib/supabase';
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
 
-                <div class="flex items-center justify-center gap-2 text-[10px] text-[#9CA3AF] text-center">
-                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                <div class="flex items-center justify-center gap-2 text-[10px] text-[var(--theme-text-muted)] text-center">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                   <span>অগ্রিম কোনো টাকা দিতে হবে না · প্যাকেট দেখে মূল্য দিন</span>
                 </div>
               </div>
@@ -2168,21 +2440,21 @@ import { AuraSupabase } from './lib/supabase';
 
     const wishlisted = state.watches.filter((w) => state.wishlistIds.has(w.id));
     root.innerHTML = `
-      <div class="fixed inset-0 z-[60] overflow-hidden bg-[#0A0B0E]/80 backdrop-blur-sm transition-opacity">
+      <div class="fixed inset-0 z-[60] overflow-hidden bg-[var(--theme-backdrop)] backdrop-blur-sm transition-opacity">
         <div id="wish-backdrop" class="absolute inset-0"></div>
         <div class="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-          <div class="w-screen max-w-md bg-[#13161C] backdrop-blur-xl border-l border-[#242933] shadow-2xl flex flex-col justify-between">
-            <div class="p-5 border-b border-[#242933] flex items-center justify-between bg-[#13161C]">
+          <div class="w-screen max-w-md bg-[var(--theme-surface)] backdrop-blur-xl border-l border-[var(--theme-border-subtle)] shadow-2xl flex flex-col justify-between">
+            <div class="p-5 border-b border-[var(--theme-border-subtle)] flex items-center justify-between bg-[var(--theme-surface)]">
               <div class="flex items-center gap-2.5">
-                <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-400/20 text-rose-400">
+                <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-400/20 text-[var(--theme-danger-text)]">
                   <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
                 </div>
                 <div>
-                  <h2 class="text-base font-bold text-[#F5F5F7] tracking-wider font-['Noto_Sans_Bengali','Outfit',sans-serif]">উইশলিস্ট</h2>
-                  <span class="text-xs text-[#9CA3AF]">${wishlisted.length} টি সংরক্ষিত পছন্দের ঘড়ি</span>
+                  <h2 class="text-base font-bold text-[var(--theme-text)] tracking-wider font-['Noto_Sans_Bengali','Outfit',sans-serif]">উইশলিস্ট</h2>
+                  <span class="text-xs text-[var(--theme-text-muted)]">${wishlisted.length} টি সংরক্ষিত পছন্দের ঘড়ি</span>
                 </div>
               </div>
-              <button id="wish-close-btn" type="button" class="p-2 text-[#9CA3AF] hover:text-[#F5F5F7] rounded-lg hover:bg-[#1E232D] transition-colors" aria-label="উইশলিস্ট বন্ধ করুন">
+              <button id="wish-close-btn" type="button" class="p-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] rounded-lg hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="উইশলিস্ট বন্ধ করুন">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
             </div>
@@ -2193,23 +2465,23 @@ import { AuraSupabase } from './lib/supabase';
                   ? wishlisted
                       .map(
                         (watch) => `
-                  <div class="flex gap-3.5 p-3 rounded-2xl bg-[#13161C] border border-[#242933] relative">
-                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-[#0A0B0E] shrink-0 border border-[#242933]">
+                  <div class="flex gap-3.5 p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] relative">
+                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-[var(--theme-bg)] shrink-0 border border-[var(--theme-border-subtle)]">
                       <img src="${escapeHtml(watch.image)}" alt="${escapeHtml(watch.title)}" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
                     </div>
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
                         <div class="flex items-start justify-between gap-2">
-                          <h4 class="text-xs font-bold text-[#F5F5F7] line-clamp-1">${escapeHtml(watch.title)}</h4>
-                          <button type="button" data-wish-remove="${escapeHtml(watch.id)}" class="text-[#9CA3AF] hover:text-rose-400 p-0.5" aria-label="${escapeHtml(watch.title)} উইশলিস্ট থেকে সরান">
+                          <h4 class="text-xs font-bold text-[var(--theme-text)] line-clamp-1">${escapeHtml(watch.title)}</h4>
+                          <button type="button" data-wish-remove="${escapeHtml(watch.id)}" class="text-[var(--theme-text-muted)] hover:text-[var(--theme-danger-text)] p-0.5" aria-label="${escapeHtml(watch.title)} উইশলিস্ট থেকে সরান">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                           </button>
                         </div>
-                        <p class="text-[11px] text-[#9CA3AF] mt-0.5">${escapeHtml(watch.caseDiameter)} · ${escapeHtml(watch.glass)}</p>
+                        <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">${escapeHtml(watch.caseDiameter)} · ${escapeHtml(watch.glass)}</p>
                       </div>
-                      <div class="flex items-center justify-between mt-2 pt-2 border-t border-[#242933]">
-                        <span class="text-xs font-bold text-[#D4AF37] tabular-nums">${formatBDT(watch.price)}</span>
-                        <button type="button" data-wish-move="${escapeHtml(watch.id)}" class="flex items-center gap-1.5 px-3 py-1 bg-[#D4AF37]/20 hover:bg-[#D4AF37] hover:text-[#0A0B0E] text-[#D4AF37] border border-[#D4AF37]/45 rounded-lg text-xs font-semibold tracking-wider transition-all">
+                      <div class="flex items-center justify-between mt-2 pt-2 border-t border-[var(--theme-border-subtle)]">
+                        <span class="text-xs font-bold text-[var(--theme-accent)] tabular-nums">${formatBDT(watch.price)}</span>
+                        <button type="button" data-wish-move="${escapeHtml(watch.id)}" class="flex items-center gap-1.5 px-3 py-1 bg-[var(--theme-accent-20)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] text-[var(--theme-accent)] border border-[var(--theme-accent-40)] rounded-lg text-xs font-semibold tracking-wider transition-all">
                           <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
                           <span>কার্টে নিন</span>
                         </button>
@@ -2220,17 +2492,17 @@ import { AuraSupabase } from './lib/supabase';
                       )
                       .join('')
                   : `
-                  <div class="py-20 text-center text-[#9CA3AF] space-y-3">
-                    <i data-lucide="heart" class="w-12 h-12 text-[#9CA3AF] mx-auto"></i>
-                    <p class="text-sm font-semibold text-[#9CA3AF]">আপনার উইশলিস্ট খালি</p>
-                    <p class="text-xs text-[#9CA3AF]">পছন্দের ঘড়ির হার্ট আইকনে ক্লিক করে এখানে সংরক্ষণ করে রাখুন।</p>
+                  <div class="py-20 text-center text-[var(--theme-text-muted)] space-y-3">
+                    <i data-lucide="heart" class="w-12 h-12 text-[var(--theme-text-muted)] mx-auto"></i>
+                    <p class="text-sm font-semibold text-[var(--theme-text-muted)]">আপনার উইশলিস্ট খালি</p>
+                    <p class="text-xs text-[var(--theme-text-muted)]">পছন্দের ঘড়ির হার্ট আইকনে ক্লিক করে এখানে সংরক্ষণ করে রাখুন।</p>
                   </div>
                 `
               }
             </div>
 
-            <div class="p-4 border-t border-[#242933] bg-[#13161C] text-center">
-              <button id="wish-footer-close" type="button" class="w-full py-2.5 rounded-xl bg-[#0A0B0E] hover:bg-[#1E232D] border border-[#242933] text-[#F5F5F7] text-xs font-bold uppercase tracking-wider transition-colors">
+            <div class="p-4 border-t border-[var(--theme-border-subtle)] bg-[var(--theme-surface)] text-center">
+              <button id="wish-footer-close" type="button" class="w-full py-2.5 rounded-xl bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] border border-[var(--theme-border-subtle)] text-[var(--theme-text)] text-xs font-bold uppercase tracking-wider transition-colors">
                 ঘড়ি কালেকশন দেখুন
               </button>
             </div>
@@ -2296,9 +2568,9 @@ import { AuraSupabase } from './lib/supabase';
     const isSubmitting = Boolean(state.orderSubmitting);
 
     summaryEl.innerHTML = `
-      <h3 class="text-sm font-bold text-[#F5F5F7] tracking-wider pb-3 border-b border-[#242933] flex items-center justify-between gap-2">
+      <h3 class="text-sm font-bold text-[var(--theme-text)] tracking-wider pb-3 border-b border-[var(--theme-border-subtle)] flex items-center justify-between gap-2">
         <span>মূল্য বিবরণী (Order Summary)</span>
-        <span class="text-[11px] text-[#D4AF37] font-mono bg-[#D4AF37]/20 px-2 py-0.5 rounded border border-[#242933] shrink-0">
+        <span class="text-[11px] text-[var(--theme-accent)] font-mono bg-[var(--theme-accent-20)] px-2 py-0.5 rounded border border-[var(--theme-border-subtle)] shrink-0">
           ১০০% COD
         </span>
       </h3>
@@ -2306,14 +2578,14 @@ import { AuraSupabase } from './lib/supabase';
       ${
         selectedWatch
           ? `
-        <div class="flex gap-3.5 items-center p-3 rounded-xl bg-[#0A0B0E] border border-[#242933]">
-          <div class="w-16 h-16 rounded-lg overflow-hidden bg-black shrink-0 border border-[#242933]">
+        <div class="flex gap-3.5 items-center p-3 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)]">
+          <div class="w-16 h-16 rounded-lg overflow-hidden bg-black shrink-0 border border-[var(--theme-border-subtle)]">
             <img src="${escapeHtml(selectedWatch.image)}" alt="${escapeHtml(selectedWatch.title)}" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
           </div>
           <div class="min-w-0">
-            <h4 class="text-xs font-bold text-[#F5F5F7] truncate">${escapeHtml(selectedWatch.title)}</h4>
-            <p class="text-[11px] text-[#9CA3AF] mt-0.5 truncate">${escapeHtml(selectedWatch.caseDiameter)} · ${escapeHtml(selectedWatch.movement)}</p>
-            <span class="text-xs font-bold text-[#D4AF37] mt-1 block tabular-nums">${formatBDT(selectedWatch.price)} × ${state.orderQuantity}</span>
+            <h4 class="text-xs font-bold text-[var(--theme-text)] truncate">${escapeHtml(selectedWatch.title)}</h4>
+            <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5 truncate">${escapeHtml(selectedWatch.caseDiameter)} · ${escapeHtml(selectedWatch.movement)}</p>
+            <span class="text-xs font-bold text-[var(--theme-accent)] mt-1 block tabular-nums">${formatBDT(selectedWatch.price)} × ${state.orderQuantity}</span>
           </div>
         </div>
       `
@@ -2325,28 +2597,28 @@ import { AuraSupabase } from './lib/supabase';
           ? `
         <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <i data-lucide="tag" class="w-4 h-4 text-emerald-400"></i>
+            <i data-lucide="tag" class="w-4 h-4 text-[var(--theme-success-text)]"></i>
             <div>
-              <span class="text-xs font-bold text-[#F5F5F7] block">
-                প্রমো কোড: <strong class="font-mono text-emerald-300">${escapeHtml(state.orderAppliedCoupon)}</strong>
+              <span class="text-xs font-bold text-[var(--theme-text)] block">
+                প্রমো কোড: <strong class="font-mono text-[var(--theme-success-text)]">${escapeHtml(state.orderAppliedCoupon)}</strong>
               </span>
-              <span class="text-[10px] text-emerald-400">${discountInfo.percentage}% বিশেষ মূল্যছাড় প্রযোজ্য</span>
+              <span class="text-[10px] text-[var(--theme-success-text)]">${discountInfo.percentage}% বিশেষ মূল্যছাড় প্রযোজ্য</span>
             </div>
           </div>
-          <span class="text-xs font-bold text-emerald-300 tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
+          <span class="text-xs font-bold text-[var(--theme-success-text)] tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
         </div>
       `
           : ''
       }
 
-      <div class="space-y-2 text-xs text-[#9CA3AF] pt-2 border-t border-[#242933]">
+      <div class="space-y-2 text-xs text-[var(--theme-text-muted)] pt-2 border-t border-[var(--theme-border-subtle)]">
         <div class="flex justify-between">
           <span>ঘড়ির মূল্য (Subtotal · ${state.orderQuantity} টি)</span>
-          <span class="text-[#F5F5F7] font-semibold tabular-nums">${formatBDT(subtotal)}</span>
+          <span class="text-[var(--theme-text)] font-semibold tabular-nums">${formatBDT(subtotal)}</span>
         </div>
         ${
           discountInfo.discountAmount > 0
-            ? `<div class="flex justify-between text-emerald-400">
+            ? `<div class="flex justify-between text-[var(--theme-success-text)]">
                  <span>প্রমো কোড ছাড় (${discountInfo.percentage}% Discount)</span>
                  <span class="font-semibold tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
                </div>`
@@ -2354,14 +2626,14 @@ import { AuraSupabase } from './lib/supabase';
         }
         <div class="flex justify-between">
           <span>ডেলিভারি চার্জ (Shipping · ${state.orderLocation === 'inside' ? 'সিটির ভেতরে' : 'সিটির বাইরে'})</span>
-          <span class="text-[#F5F5F7] font-semibold tabular-nums">${formatBDT(shippingFee)}</span>
+          <span class="text-[var(--theme-text)] font-semibold tabular-nums">${formatBDT(shippingFee)}</span>
         </div>
-        <div class="pt-3 border-t border-[#242933] flex justify-between items-baseline">
+        <div class="pt-3 border-t border-[var(--theme-border-subtle)] flex justify-between items-baseline">
           <div>
-            <span class="text-sm font-bold text-[#F5F5F7] block">সর্বমোট প্রদেয় (Grand Total)</span>
-            <span class="text-[10px] text-[#9CA3AF]">প্যাকেট দেখে ডেলিভারিম্যানকে দিন</span>
+            <span class="text-sm font-bold text-[var(--theme-text)] block">সর্বমোট প্রদেয় (Grand Total)</span>
+            <span class="text-[10px] text-[var(--theme-text-muted)]">প্যাকেট দেখে ডেলিভারিম্যানকে দিন</span>
           </div>
-          <span id="summaryTotal" class="text-2xl font-extrabold text-[#D4AF37] font-['Outfit',sans-serif] tabular-nums">${formatBDT(grandTotal)}</span>
+          <span id="summaryTotal" class="text-2xl font-extrabold text-[var(--theme-accent)] font-['Outfit',sans-serif] tabular-nums">${formatBDT(grandTotal)}</span>
         </div>
       </div>
 
@@ -2382,16 +2654,16 @@ import { AuraSupabase } from './lib/supabase';
         </button>
       </div>
 
-      <div id="live-invoice-preview" class="p-3.5 rounded-xl bg-[#0A0B0E] border border-[#242933] space-y-2 text-[11px]">
-        <div class="flex items-center justify-between border-b border-[#242933] pb-1.5">
-          <span class="font-bold text-[#D4AF37] flex items-center gap-1.5">
+      <div id="live-invoice-preview" class="p-3.5 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] space-y-2 text-[11px]">
+        <div class="flex items-center justify-between border-b border-[var(--theme-border-subtle)] pb-1.5">
+          <span class="font-bold text-[var(--theme-accent)] flex items-center gap-1.5">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             <span>ডিজিটাল ক্যাশ মেমো প্রিভিউ (Invoice Preview)</span>
           </span>
           <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${
             previewOrder
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-              : 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#242933]'
+              ? 'bg-emerald-500/20 text-[var(--theme-success-text)] border border-emerald-500/30'
+              : 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border-subtle)]'
           }">
             ${previewOrder ? `#${escapeHtml(previewOrder.orderNumber)} · Saved` : 'Live Draft'}
           </span>
@@ -2399,38 +2671,38 @@ import { AuraSupabase } from './lib/supabase';
         ${
           previewOrder
             ? `
-          <div class="space-y-1 text-[#9CA3AF]">
-            <div class="flex justify-between gap-2"><span class="text-[#9CA3AF]">Customer:</span><span class="text-[#F5F5F7] font-semibold truncate">${escapeHtml(previewOrder.customerName)}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#9CA3AF]">Watch:</span><span class="text-[#D4AF37] font-medium truncate">${escapeHtml(previewOrder.watchTitle)} (${previewOrder.quantity}x)</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#9CA3AF]">Grand Total:</span><span class="text-emerald-300 font-bold tabular-nums">${formatBDT(previewOrder.grandTotal)}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-[#9CA3AF]">Warranty:</span><span class="font-mono text-[#D4AF37]">${escapeHtml(previewOrder.warrantySerial)}</span></div>
-            <button type="button" id="preview-open-memo-btn" class="w-full mt-1.5 py-1.5 rounded-lg bg-[#D4AF37]/15 hover:bg-[#D4AF37] hover:text-[#0A0B0E] text-[#D4AF37] font-bold border border-[#242933] transition-colors">
+          <div class="space-y-1 text-[var(--theme-text-muted)]">
+            <div class="flex justify-between gap-2"><span class="text-[var(--theme-text-muted)]">Customer:</span><span class="text-[var(--theme-text)] font-semibold truncate">${escapeHtml(previewOrder.customerName)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[var(--theme-text-muted)]">Watch:</span><span class="text-[var(--theme-accent)] font-medium truncate">${escapeHtml(previewOrder.watchTitle)} (${previewOrder.quantity}x)</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[var(--theme-text-muted)]">Grand Total:</span><span class="text-[var(--theme-success-text)] font-bold tabular-nums">${formatBDT(previewOrder.grandTotal)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-[var(--theme-text-muted)]">Warranty:</span><span class="font-mono text-[var(--theme-accent)]">${escapeHtml(previewOrder.warrantySerial)}</span></div>
+            <button type="button" id="preview-open-memo-btn" class="w-full mt-1.5 py-1.5 rounded-lg bg-[var(--theme-accent-15)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] text-[var(--theme-accent)] font-bold border border-[var(--theme-border-subtle)] transition-colors">
               সম্পূর্ণ ক্যাশ মেমো দেখুন (Open Full Invoice)
             </button>
           </div>
         `
             : `
-          <div class="space-y-1 text-[#9CA3AF]">
-            <div class="flex justify-between gap-2"><span>গ্রাহক (Customer):</span><span id="preview-draft-name" class="text-[#F5F5F7] truncate">${escapeHtml(state.orderCustomerName.trim() || 'নাম লিখুন...')}</span></div>
-            <div class="flex justify-between gap-2"><span>মডেল (Watch):</span><span class="text-[#D4AF37] truncate">${escapeHtml(selectedWatch ? selectedWatch.title : '-')}</span></div>
-            <div class="flex justify-between gap-2"><span>ডেলিভারি + মোট (Total):</span><span class="text-[#F5F5F7] font-bold tabular-nums">${formatBDT(shippingFee)} + ${formatBDT(subtotal - discountInfo.discountAmount)} = ${formatBDT(grandTotal)}</span></div>
+          <div class="space-y-1 text-[var(--theme-text-muted)]">
+            <div class="flex justify-between gap-2"><span>গ্রাহক (Customer):</span><span id="preview-draft-name" class="text-[var(--theme-text)] truncate">${escapeHtml(state.orderCustomerName.trim() || 'নাম লিখুন...')}</span></div>
+            <div class="flex justify-between gap-2"><span>মডেল (Watch):</span><span class="text-[var(--theme-accent)] truncate">${escapeHtml(selectedWatch ? selectedWatch.title : '-')}</span></div>
+            <div class="flex justify-between gap-2"><span>ডেলিভারি + মোট (Total):</span><span class="text-[var(--theme-text)] font-bold tabular-nums">${formatBDT(shippingFee)} + ${formatBDT(subtotal - discountInfo.discountAmount)} = ${formatBDT(grandTotal)}</span></div>
           </div>
         `
         }
       </div>
 
-      <div class="space-y-2 pt-2 border-t border-[#242933] text-[11px] text-[#9CA3AF]">
+      <div class="space-y-2 pt-2 border-t border-[var(--theme-border-subtle)] text-[11px] text-[var(--theme-text-muted)]">
         <div class="flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
           <span>তাৎক্ষণিক ক্লাউড সংরক্ষণ ও প্রিন্টযোগ্য ডিজিটাল ক্যাশ মেমো (Instant Cloud Confirmation)</span>
         </div>
         <div class="flex items-center gap-2">
-          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
           <span>অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: ${escapeHtml(getHotlineDisplay())}</span>
         </div>
         <div class="flex items-center gap-2">
-          <i data-lucide="mail" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
-          <span>অফিসিয়াল ইমেইল: <a href="mailto:${escapeHtml(getContactEmail())}" class="text-[#D4AF37] hover:underline">${escapeHtml(getContactEmail())}</a></span>
+          <i data-lucide="mail" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
+          <span>অফিসিয়াল ইমেইল: <a href="mailto:${escapeHtml(getContactEmail())}" class="text-[var(--theme-accent)] hover:underline">${escapeHtml(getContactEmail())}</a></span>
         </div>
       </div>
     `;
@@ -2455,20 +2727,20 @@ import { AuraSupabase } from './lib/supabase';
 
     root.innerHTML = `
       <section id="direct-order-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="glass-panel relative rounded-3xl overflow-hidden p-6 sm:p-10 lg:p-12 border-[rgba(212,175,55,0.2)] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.9),0_0_50px_-12px_rgba(212,175,55,0.14)]">
-          <div class="absolute top-0 right-0 w-80 h-80 bg-[#D4AF37]/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="glass-panel relative rounded-3xl overflow-hidden p-6 sm:p-10 lg:p-12 border-[var(--theme-border)] shadow-[var(--theme-hero-shadow)]">
+          <div class="absolute top-0 right-0 w-80 h-80 bg-[var(--theme-accent-10)] rounded-full blur-[100px] pointer-events-none"></div>
 
           <div class="text-center max-w-3xl mx-auto mb-10">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#242933] text-[#D4AF37] text-xs font-semibold tracking-wider mb-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-[#D4AF37]"></i>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] text-xs font-semibold tracking-wider mb-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-[var(--theme-accent)]"></i>
               <span>সরাসরি অন-সাইট ও হোয়াটসঅ্যাপ বুকিং (Direct Order & WhatsApp)</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#F5F5F7] tracking-tight font-['Noto_Sans_Bengali','Outfit',sans-serif]">
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[var(--theme-text)] tracking-tight font-['Noto_Sans_Bengali','Outfit',sans-serif]">
               ক্যাশ অন ডেলিভারি অর্ডার ফরম (Order Checkout)
             </h2>
-            <p class="text-xs sm:text-sm text-[#9CA3AF] mt-2">
+            <p class="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-2">
               কোনো অগ্রিম পেমেন্ট বা পেজ রিডাইরেক্ট ছাড়াই সরাসরি ওয়েবসাইটে অর্ডার নিশ্চিত করুন, অথবা অফিসিয়াল হোয়াটসঅ্যাপে (
-              <span class="text-[#D4AF37] font-mono">${escapeHtml(getHotlineDisplay())}</span>
+              <span class="text-[var(--theme-accent)] font-mono">${escapeHtml(getHotlineDisplay())}</span>
               ) অর্ডার পাঠান। প্যাকেট খুলে চেক করে মূল্য পরিশোধ করুন।
             </p>
           </div>
@@ -2476,34 +2748,34 @@ import { AuraSupabase } from './lib/supabase';
           ${
             successOrd
               ? `
-            <div id="order-success-alert" role="status" class="mb-8 p-5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-[#13161C] to-[#D4AF37]/15 border border-emerald-400/50 text-emerald-100 shadow-[0_0_30px_-8px_rgba(16,185,129,0.4)] max-w-4xl mx-auto">
+            <div id="order-success-alert" role="status" class="mb-8 p-5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-[var(--theme-surface)] to-[var(--theme-accent-15)] border border-emerald-400/50 text-[var(--theme-text)] shadow-[0_0_30px_-8px_rgba(16,185,129,0.4)] max-w-4xl mx-auto">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1.5">
-                  <p class="text-sm sm:text-base font-bold text-emerald-300 leading-snug">
+                  <p class="text-sm sm:text-base font-bold text-[var(--theme-success-text)] leading-snug">
                     🎉 অভিনন্দন! আপনার অর্ডারটি সফলভাবে গৃহিত হয়েছে। আমাদের প্রতিনিধি দ্রুত আপনার সাথে যোগাযোগ করবেন।
                   </p>
-                  <p class="text-xs text-[#9CA3AF]">
-                    Order <strong class="font-mono text-[#D4AF37]">#${escapeHtml(successOrd.orderNumber)}</strong> ·
+                  <p class="text-xs text-[var(--theme-text-muted)]">
+                    Order <strong class="font-mono text-[var(--theme-accent)]">#${escapeHtml(successOrd.orderNumber)}</strong> ·
                     ${escapeHtml(successOrd.watchTitle)} (${successOrd.quantity}x) ·
-                    Shipping: <strong class="text-[#F5F5F7]">${formatBDT(successOrd.shippingFee)}</strong> ·
-                    Total: <strong class="text-emerald-300">${formatBDT(successOrd.grandTotal)}</strong> ·
-                    Serial: <strong class="font-mono text-[#D4AF37]">${escapeHtml(successOrd.warrantySerial)}</strong>
+                    Shipping: <strong class="text-[var(--theme-text)]">${formatBDT(successOrd.shippingFee)}</strong> ·
+                    Total: <strong class="text-[var(--theme-success-text)]">${formatBDT(successOrd.grandTotal)}</strong> ·
+                    Serial: <strong class="font-mono text-[var(--theme-accent)]">${escapeHtml(successOrd.warrantySerial)}</strong>
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" id="alert-open-memo-btn" class="px-3.5 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#C5A059] text-[#0A0B0E] font-bold text-xs transition-colors">
+                  <button type="button" id="alert-open-memo-btn" class="px-3.5 py-2 rounded-xl bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] text-[var(--theme-accent-contrast)] font-bold text-xs transition-colors">
                     ক্যাশ মেমো দেখুন (Cash Memo)
                   </button>
                   <a
                     href="${escapeHtml(buildWhatsAppOrderUrl(successOrd, state.watches.find((w) => w.id === successOrd.watchId)))}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-[var(--theme-success-text)] border border-emerald-400/40 font-bold text-xs flex items-center gap-1.5 transition-colors"
                   >
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                     <span>WhatsApp</span>
                   </a>
-                  <button type="button" id="alert-dismiss-btn" class="p-2 rounded-xl text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] transition-colors" aria-label="সফলতা বার্তা বন্ধ করুন">
+                  <button type="button" id="alert-dismiss-btn" class="p-2 rounded-xl text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="সফলতা বার্তা বন্ধ করুন">
                     <i data-lucide="x" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -2513,7 +2785,7 @@ import { AuraSupabase } from './lib/supabase';
               : ''
           }
 
-          <div id="order-form-error" class="${state.orderFormError ? '' : 'hidden '}mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2 max-w-xl mx-auto">
+          <div id="order-form-error" class="${state.orderFormError ? '' : 'hidden '}mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-[var(--theme-danger-text)] text-xs flex items-center gap-2 max-w-xl mx-auto">
             <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
             <span id="order-form-error-text">${escapeHtml(state.orderFormError)}</span>
           </div>
@@ -2521,15 +2793,15 @@ import { AuraSupabase } from './lib/supabase';
           <form id="direct-order-form" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-7 space-y-5">
               <div>
-                <label for="orderProductSelect" class="text-xs font-bold text-[#F5F5F7] tracking-wider mb-2 flex items-center gap-1.5">
-                  <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                <label for="orderProductSelect" class="text-xs font-bold text-[var(--theme-text)] tracking-wider mb-2 flex items-center gap-1.5">
+                  <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                   <span>১. ঘড়ির মডেল নির্বাচন করুন (Select Watch Model)</span>
                 </label>
-                <select id="orderProductSelect" class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] font-medium focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer">
+                <select id="orderProductSelect" class="w-full px-4 py-3 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-sm text-[var(--theme-text)] font-medium focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] cursor-pointer">
                   ${state.watches
                     .map(
                       (w) => `
-                    <option value="${escapeHtml(w.title)}" data-watch-id="${escapeHtml(w.id)}" class="bg-[#0A0B0E] text-[#F5F5F7]" ${w.id === state.orderWatchId ? 'selected' : ''}>
+                    <option value="${escapeHtml(w.title)}" data-watch-id="${escapeHtml(w.id)}" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${w.id === state.orderWatchId ? 'selected' : ''}>
                       ${escapeHtml(w.title)} — ${formatBDT(w.price)} (${escapeHtml(w.caseDiameter)} | ${escapeHtml(w.strapMaterial)})
                     </option>
                   `
@@ -2540,24 +2812,24 @@ import { AuraSupabase } from './lib/supabase';
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="text-xs font-bold text-[#F5F5F7] tracking-wider block mb-2">পরিমাণ (Quantity)</label>
-                  <div class="flex items-center border border-[#242933] rounded-xl overflow-hidden bg-[#0A0B0E]/90 h-11">
-                    <button type="button" id="order-qty-dec" class="px-4 py-2 text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] text-base font-bold transition-colors" aria-label="পরিমাণ কমান">-</button>
-                    <span id="order-qty-val" class="flex-1 text-center font-bold text-[#D4AF37] text-sm tabular-nums">${state.orderQuantity}</span>
-                    <button type="button" id="order-qty-inc" class="px-4 py-2 text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#1E232D] text-base font-bold transition-colors" aria-label="পরিমাণ বাড়ান">+</button>
+                  <label class="text-xs font-bold text-[var(--theme-text)] tracking-wider block mb-2">পরিমাণ (Quantity)</label>
+                  <div class="flex items-center border border-[var(--theme-border-subtle)] rounded-xl overflow-hidden bg-[var(--theme-bg-90)] h-11">
+                    <button type="button" id="order-qty-dec" class="px-4 py-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] text-base font-bold transition-colors" aria-label="পরিমাণ কমান">-</button>
+                    <span id="order-qty-val" class="flex-1 text-center font-bold text-[var(--theme-accent)] text-sm tabular-nums">${state.orderQuantity}</span>
+                    <button type="button" id="order-qty-inc" class="px-4 py-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] text-base font-bold transition-colors" aria-label="পরিমাণ বাড়ান">+</button>
                   </div>
                 </div>
 
                 <div>
-                  <label for="orderLocationSelect" class="text-xs font-bold text-[#F5F5F7] tracking-wider mb-2 flex items-center gap-1.5">
-                    <i data-lucide="truck" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  <label for="orderLocationSelect" class="text-xs font-bold text-[var(--theme-text)] tracking-wider mb-2 flex items-center gap-1.5">
+                    <i data-lucide="truck" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                     <span>২. ডেলিভারি এলাকা (Delivery Area)</span>
                   </label>
-                  <select id="orderLocationSelect" class="w-full h-11 px-3.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs sm:text-sm text-[#F5F5F7] font-medium focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer">
-                    <option value="৳${calculateShipping('inside')} (Inside City)" data-loc="inside" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.orderLocation === 'inside' ? 'selected' : ''}>
+                  <select id="orderLocationSelect" class="w-full h-11 px-3.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs sm:text-sm text-[var(--theme-text)] font-medium focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] cursor-pointer">
+                    <option value="৳${calculateShipping('inside')} (Inside City)" data-loc="inside" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${state.orderLocation === 'inside' ? 'selected' : ''}>
                       সিটির ভেতরে — ৳${toBanglaDigits(calculateShipping('inside'))} (Inside City)
                     </option>
-                    <option value="৳${calculateShipping('outside')} (Outside City)" data-loc="outside" class="bg-[#0A0B0E] text-[#F5F5F7]" ${state.orderLocation === 'outside' ? 'selected' : ''}>
+                    <option value="৳${calculateShipping('outside')} (Outside City)" data-loc="outside" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${state.orderLocation === 'outside' ? 'selected' : ''}>
                       সিটির বাইরে — ৳${toBanglaDigits(calculateShipping('outside'))} (Outside City)
                     </option>
                   </select>
@@ -2565,10 +2837,10 @@ import { AuraSupabase } from './lib/supabase';
               </div>
 
               <!-- Promo Code Box -->
-              <div class="p-4 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
+              <div class="p-4 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-3">
                 <div class="flex items-center justify-between">
-                  <label for="promo-code-input" class="text-xs font-bold text-[#D4AF37] tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="tag" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  <label for="promo-code-input" class="text-xs font-bold text-[var(--theme-accent)] tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="tag" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                     <span>প্রমো কোড / ডিসকাউন্ট ভাউচার (Promo Code)</span>
                   </label>
                 </div>
@@ -2579,7 +2851,7 @@ import { AuraSupabase } from './lib/supabase';
                       type="text"
                       placeholder="প্রমো কোড লিখুন (যেমন: ${escapeHtml(getActivePromoConfig().code)})"
                       value="${escapeHtml(state.orderCouponInput)}"
-                      class="w-full px-3.5 py-2.5 bg-[#0A0B0E]/80 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 uppercase font-mono focus:outline-none focus:border-[#D4AF37]"
+                      class="w-full px-3.5 py-2.5 bg-[var(--theme-backdrop)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] uppercase font-mono focus:outline-none focus:border-[var(--theme-accent)]"
                     />
                   </div>
                   <button
@@ -2587,7 +2859,7 @@ import { AuraSupabase } from './lib/supabase';
                     id="order-promo-action-btn"
                     class="${
                       state.orderAppliedCoupon
-                        ? 'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold tracking-wider transition-colors'
+                        ? 'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-[var(--theme-danger-text)] border border-rose-500/40 rounded-xl text-xs font-bold tracking-wider transition-colors'
                         : 'btn-champagne-gold px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider transition-all'
                     }"
                   >
@@ -2599,8 +2871,8 @@ import { AuraSupabase } from './lib/supabase';
                     state.orderCouponFeedback
                       ? `<div class="p-2.5 rounded-xl text-xs font-medium flex items-center gap-2 ${
                           state.orderCouponFeedback.type === 'success'
-                            ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-                            : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
+                            ? 'bg-emerald-500/15 border border-emerald-500/30 text-[var(--theme-success-text)]'
+                            : 'bg-rose-500/15 border border-rose-500/30 text-[var(--theme-danger-text)]'
                         }">
                           <i data-lucide="${state.orderCouponFeedback.type === 'success' ? 'check' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i>
                           <span>${escapeHtml(state.orderCouponFeedback.message)}</span>
@@ -2612,8 +2884,8 @@ import { AuraSupabase } from './lib/supabase';
 
               <div class="space-y-4 pt-2">
                 <div>
-                  <label for="custName" class="text-xs font-bold text-[#F5F5F7] tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <i data-lucide="user" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  <label for="custName" class="text-xs font-bold text-[var(--theme-text)] tracking-wider mb-1.5 flex items-center gap-1.5">
+                    <i data-lucide="user" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                     <span>গ্রাহকের পুরো নাম (Full Name)</span>
                   </label>
                   <input
@@ -2622,17 +2894,17 @@ import { AuraSupabase } from './lib/supabase';
                     placeholder="যেমন: তানভীর চৌধুরী / Tanvir Chowdhury"
                     value="${escapeHtml(state.orderCustomerName)}"
                     required
-                    class="w-full px-4 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]"
+                    class="w-full px-4 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)]"
                   />
                 </div>
 
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
-                    <label for="custPhone" class="text-xs font-bold text-[#F5F5F7] tracking-wider flex items-center gap-1.5">
-                      <i data-lucide="phone" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                    <label for="custPhone" class="text-xs font-bold text-[var(--theme-text)] tracking-wider flex items-center gap-1.5">
+                      <i data-lucide="phone" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                       <span>১১ ডিজিটের মোবাইল নম্বর (Phone Number)</span>
                     </label>
-                    <span class="text-[10px] text-[#D4AF37] font-mono">যেমন: 01861321806</span>
+                    <span class="text-[10px] text-[var(--theme-accent)] font-mono">যেমন: 01861321806</span>
                   </div>
                   <input
                     id="custPhone"
@@ -2641,19 +2913,19 @@ import { AuraSupabase } from './lib/supabase';
                     value="${escapeHtml(state.orderPhoneNumber)}"
                     required
                     maxlength="11"
-                    class="w-full px-4 py-2.5 bg-[#0A0B0E]/90 border rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none font-mono ${
-                      state.orderPhoneError ? 'border-rose-500 focus:border-rose-500' : 'border-[#242933] focus:border-[#D4AF37]'
+                    class="w-full px-4 py-2.5 bg-[var(--theme-bg-90)] border rounded-xl text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none font-mono ${
+                      state.orderPhoneError ? 'border-rose-500 focus:border-rose-500' : 'border-[var(--theme-border-subtle)] focus:border-[var(--theme-accent)]'
                     }"
                   />
-                  <p id="order-phone-error" class="${state.orderPhoneError ? '' : 'hidden '}text-[11px] text-rose-400 mt-1 flex items-center gap-1">
+                  <p id="order-phone-error" class="${state.orderPhoneError ? '' : 'hidden '}text-[11px] text-[var(--theme-danger-text)] mt-1 flex items-center gap-1">
                     <i data-lucide="alert-circle" class="w-3 h-3"></i>
                     <span id="order-phone-error-text">${escapeHtml(state.orderPhoneError)}</span>
                   </p>
                 </div>
 
                 <div>
-                  <label for="custAddress" class="text-xs font-bold text-[#F5F5F7] tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                  <label for="custAddress" class="text-xs font-bold text-[var(--theme-text)] tracking-wider mb-1.5 flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                     <span>সম্পূর্ণ ডেলিভারি ঠিকানা (Full Delivery Address)</span>
                   </label>
                   <textarea
@@ -2661,12 +2933,12 @@ import { AuraSupabase } from './lib/supabase';
                     rows="2"
                     placeholder="বাসা/ফ্ল্যাট নং, রোড নং, এলাকা, থানা ও জেলা (House, Road, Area, Thana & District)"
                     required
-                    class="w-full px-4 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] resize-none"
+                    class="w-full px-4 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] resize-none"
                   >${escapeHtml(state.orderAddress)}</textarea>
                 </div>
 
                 <div>
-                  <label for="customer-notes" class="text-xs font-medium text-[#9CA3AF] block mb-1">
+                  <label for="customer-notes" class="text-xs font-medium text-[var(--theme-text-muted)] block mb-1">
                     বিশেষ নির্দেশনা / ডেলিভারি সময় (Delivery Notes - Optional)
                   </label>
                   <input
@@ -2674,14 +2946,14 @@ import { AuraSupabase } from './lib/supabase';
                     type="text"
                     placeholder="যেমন: বিকেলে ৩টার পর ডেলিভারি দিলে ভালো হয় / Deliver after 3 PM"
                     value="${escapeHtml(state.orderNotes)}"
-                    class="w-full px-4 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]"
+                    class="w-full px-4 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]"
                   />
                 </div>
               </div>
             </div>
 
             <div class="lg:col-span-5">
-              <div id="order-pricing-summary" class="bg-[#13161C] border border-[rgba(212,175,55,0.2)] rounded-2xl p-6 space-y-5 sticky top-28 shadow-xl"></div>
+              <div id="order-pricing-summary" class="bg-[var(--theme-surface)] border border-[var(--theme-border)] rounded-2xl p-6 space-y-5 sticky top-28 shadow-xl"></div>
             </div>
           </form>
         </div>
@@ -2762,7 +3034,7 @@ import { AuraSupabase } from './lib/supabase';
         if (btn) {
           btn.textContent = 'মুছে ফেলুন';
           btn.className =
-            'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors';
+            'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-[var(--theme-danger-text)] border border-rose-500/40 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors';
         }
       } else {
         const ap = getActivePromoConfig();
@@ -2775,8 +3047,8 @@ import { AuraSupabase } from './lib/supabase';
       if (fb && state.orderCouponFeedback) {
         fb.innerHTML = `<div class="p-2.5 rounded-xl text-xs font-medium flex items-center gap-2 ${
           state.orderCouponFeedback.type === 'success'
-            ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-            : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
+            ? 'bg-emerald-500/15 border border-emerald-500/30 text-[var(--theme-success-text)]'
+            : 'bg-rose-500/15 border border-rose-500/30 text-[var(--theme-danger-text)]'
         }"><i data-lucide="${
           state.orderCouponFeedback.type === 'success' ? 'check' : 'alert-circle'
         }" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.orderCouponFeedback.message)}</span></div>`;
@@ -3014,21 +3286,21 @@ import { AuraSupabase } from './lib/supabase';
     const activeIndex = currentIdx >= 0 ? currentIdx : 0;
 
     root.innerHTML = `
-      <div id="cash-memo-backdrop" class="fixed inset-0 z-[60] flex items-start justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-md overflow-y-auto">
+      <div id="cash-memo-backdrop" class="fixed inset-0 z-[60] flex items-start justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-md overflow-y-auto">
         <div class="glass-panel relative w-full max-w-2xl rounded-3xl shadow-2xl my-auto overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-[#242933] bg-[#13161C] flex items-center justify-between">
+          <div class="p-4 sm:p-5 border-b border-[var(--theme-border-subtle)] bg-[var(--theme-surface)] flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-5 h-5 text-[#D4AF37]"></i>
-              <span class="text-xs sm:text-sm font-bold text-[#F5F5F7] tracking-wide">
+              <i data-lucide="shield-check" class="w-5 h-5 text-[var(--theme-accent)]"></i>
+              <span class="text-xs sm:text-sm font-bold text-[var(--theme-text)] tracking-wide">
                 ডিজিটাল ক্যাশ মেমো ও ২ বছর ওয়ারেন্টি সার্টিফিকেট (Digital Cash Memo)
               </span>
             </div>
             <div class="flex items-center gap-2">
-              <button id="memo-print-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A0B0E]/90 hover:bg-[#D4AF37] hover:text-[#0A0B0E] text-[#D4AF37] text-xs font-semibold border border-[#242933] transition-colors" aria-label="মেমো প্রিন্ট করুন">
+              <button id="memo-print-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--theme-bg-90)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] text-[var(--theme-accent)] text-xs font-semibold border border-[var(--theme-border-subtle)] transition-colors" aria-label="মেমো প্রিন্ট করুন">
                 <i data-lucide="printer" class="w-4 h-4"></i>
                 <span class="hidden sm:inline">প্রিন্ট মেমো</span>
               </button>
-              <button id="memo-close-top" type="button" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E] transition-colors" aria-label="মোডাল বন্ধ করুন">
+              <button id="memo-close-top" type="button" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)] transition-colors" aria-label="মোডাল বন্ধ করুন">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
             </div>
@@ -3037,11 +3309,11 @@ import { AuraSupabase } from './lib/supabase';
           ${
             state.cashMemoIsFreshSuccess
               ? `
-            <div id="cash-memo-success-banner" class="mx-6 mt-6 p-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-[#13161C] to-[#D4AF37]/15 border border-emerald-400/50 text-emerald-100 shadow-lg">
-              <p class="text-xs sm:text-sm font-bold text-emerald-300 leading-relaxed">
+            <div id="cash-memo-success-banner" class="mx-6 mt-6 p-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-[var(--theme-surface)] to-[var(--theme-accent-15)] border border-emerald-400/50 text-[var(--theme-text)] shadow-lg">
+              <p class="text-xs sm:text-sm font-bold text-[var(--theme-success-text)] leading-relaxed">
                 🎉 অভিনন্দন! আপনার অর্ডারটি সফলভাবে গৃহিত হয়েছে। আমাদের প্রতিনিধি দ্রুত আপনার সাথে যোগাযোগ করবেন।
               </p>
-              <p class="text-[11px] text-[#9CA3AF] mt-1">
+              <p class="text-[11px] text-[var(--theme-text-muted)] mt-1">
                 Order Saved Directly · Digital Invoice #${escapeHtml(order.orderNumber)} Generated Successfully
               </p>
             </div>
@@ -3050,62 +3322,62 @@ import { AuraSupabase } from './lib/supabase';
           }
 
           <div id="printable-memo" class="p-6 sm:p-8 space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-[#242933]">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-[var(--theme-border-subtle)]">
               <div>
-                <div class="flex items-center gap-2 text-[#F5F5F7] font-['Outfit',sans-serif] text-xl font-extrabold uppercase">
-                  <span class="text-[#D4AF37]">Aura</span> Timepiece Studio
+                <div class="flex items-center gap-2 text-[var(--theme-text)] font-['Outfit',sans-serif] text-xl font-extrabold uppercase">
+                  <span class="text-[var(--theme-accent)]">Aura</span> Timepiece Studio
                 </div>
-                <p class="text-[11px] text-[#9CA3AF] mt-0.5">অরা টাইমপিস স্টুডিও · লাক্সারি হরোলজি অ্যাটেলিয়ার, ঢাকা, বাংলাদেশ</p>
-                <p class="text-[11px] text-[#9CA3AF]">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: <span class="text-[#D4AF37] font-mono">${escapeHtml(getHotlineDisplay())}</span></p>
-                <p class="text-[11px] text-[#9CA3AF]">অফিসিয়াল ইমেইল: <span class="text-[#D4AF37] font-mono">${escapeHtml(getContactEmail())}</span></p>
+                <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">অরা টাইমপিস স্টুডিও · লাক্সারি হরোলজি অ্যাটেলিয়ার, ঢাকা, বাংলাদেশ</p>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: <span class="text-[var(--theme-accent)] font-mono">${escapeHtml(getHotlineDisplay())}</span></p>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">অফিসিয়াল ইমেইল: <span class="text-[var(--theme-accent)] font-mono">${escapeHtml(getContactEmail())}</span></p>
               </div>
               <div class="text-left sm:text-right">
-                <span class="px-2.5 py-1 rounded-md bg-[#D4AF37]/15 text-[#D4AF37] border border-[#242933] text-xs font-mono font-bold tracking-wider inline-block">
+                <span class="px-2.5 py-1 rounded-md bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border-subtle)] text-xs font-mono font-bold tracking-wider inline-block">
                   ইনভয়েস #${escapeHtml(order.orderNumber)}
                 </span>
-                <p class="text-[11px] text-[#9CA3AF] mt-1">তারিখ: <strong class="text-[#F5F5F7]">${escapeHtml(order.orderDate)}</strong></p>
-                <p class="text-[11px] text-[#9CA3AF]">স্ট্যাটাস: <strong class="text-emerald-400">${escapeHtml(getStatusBn(order.status))}</strong></p>
+                <p class="text-[11px] text-[var(--theme-text-muted)] mt-1">তারিখ: <strong class="text-[var(--theme-text)]">${escapeHtml(order.orderDate)}</strong></p>
+                <p class="text-[11px] text-[var(--theme-text-muted)]">স্ট্যাটাস: <strong class="text-[var(--theme-success-text)]">${escapeHtml(getStatusBn(order.status))}</strong></p>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#0A0B0E]/90 p-4 rounded-2xl border border-[#242933]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[var(--theme-bg-90)] p-4 rounded-2xl border border-[var(--theme-border-subtle)]">
               <div>
-                <span class="text-[11px] text-[#9CA3AF] font-semibold block mb-1">গ্রাহকের নাম ও ঠিকানা:</span>
-                <p class="text-sm font-bold text-[#F5F5F7]">${escapeHtml(order.customerName)}</p>
-                <p class="text-[#D4AF37] font-mono mt-0.5">${escapeHtml(order.phone)}</p>
-                <p class="text-[#F5F5F7]/90 mt-1 leading-relaxed">${escapeHtml(order.address)}</p>
+                <span class="text-[11px] text-[var(--theme-text-muted)] font-semibold block mb-1">গ্রাহকের নাম ও ঠিকানা:</span>
+                <p class="text-sm font-bold text-[var(--theme-text)]">${escapeHtml(order.customerName)}</p>
+                <p class="text-[var(--theme-accent)] font-mono mt-0.5">${escapeHtml(order.phone)}</p>
+                <p class="text-[var(--theme-text)] mt-1 leading-relaxed">${escapeHtml(order.address)}</p>
               </div>
               <div class="sm:text-right flex flex-col justify-between">
                 <div>
-                  <span class="text-[11px] text-[#9CA3AF] font-semibold block mb-1">পেমেন্ট পদ্ধতি:</span>
-                  <p class="text-xs font-bold text-emerald-400">${escapeHtml(order.paymentMethod)}</p>
-                  <p class="text-[11px] text-[#9CA3AF] mt-0.5">
+                  <span class="text-[11px] text-[var(--theme-text-muted)] font-semibold block mb-1">পেমেন্ট পদ্ধতি:</span>
+                  <p class="text-xs font-bold text-[var(--theme-success-text)]">${escapeHtml(order.paymentMethod)}</p>
+                  <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
                     এলাকা: ${order.location === 'inside' ? 'ঢাকা সিটির ভেতরে (২৪ঘণ্টা এক্সপ্রেস)' : 'ঢাকার বাইরে সারা বাংলাদেশ (কুরিয়ার COD)'}
                   </p>
                 </div>
-                ${order.notes ? `<div class="mt-2 text-[#9CA3AF] text-[11px]">নির্দেশনা: "${escapeHtml(order.notes)}"</div>` : ''}
+                ${order.notes ? `<div class="mt-2 text-[var(--theme-text-muted)] text-[11px]">নির্দেশনা: "${escapeHtml(order.notes)}"</div>` : ''}
               </div>
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px]">
+                  <tr class="border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-[11px]">
                     <th class="py-2.5 font-bold">ঘড়ির বিবরণ</th>
                     <th class="py-2.5 text-center font-bold">পরিমাণ</th>
                     <th class="py-2.5 text-right font-bold">একক মূল্য</th>
                     <th class="py-2.5 text-right font-bold">মোট টাকা</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-[#242933] text-[#F5F5F7]">
+                <tbody class="divide-y divide-[var(--theme-border-subtle)] text-[var(--theme-text)]">
                   <tr>
                     <td class="py-3 pr-2">
-                      <p class="font-bold text-[#F5F5F7] text-xs">${escapeHtml(order.watchTitle)}</p>
-                      <p class="text-[10px] text-[#9CA3AF]">অরিজিনাল লাক্সারি ভেলভেট বক্স ও ক্লিনিং কিট সহ</p>
+                      <p class="font-bold text-[var(--theme-text)] text-xs">${escapeHtml(order.watchTitle)}</p>
+                      <p class="text-[10px] text-[var(--theme-text-muted)]">অরিজিনাল লাক্সারি ভেলভেট বক্স ও ক্লিনিং কিট সহ</p>
                     </td>
                     <td class="py-3 text-center tabular-nums">${order.quantity}</td>
                     <td class="py-3 text-right tabular-nums">${formatBDT(order.subtotal / Math.max(1, order.quantity))}</td>
-                    <td class="py-3 text-right font-bold text-[#F5F5F7] tabular-nums">${formatBDT(order.subtotal)}</td>
+                    <td class="py-3 text-right font-bold text-[var(--theme-text)] tabular-nums">${formatBDT(order.subtotal)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -3113,61 +3385,61 @@ import { AuraSupabase } from './lib/supabase';
 
             <div class="flex justify-end pt-2">
               <div class="w-72 space-y-1.5 text-xs">
-                <div class="flex justify-between text-[#9CA3AF]">
+                <div class="flex justify-between text-[var(--theme-text-muted)]">
                   <span>ঘড়ির মূল্য</span>
-                  <span class="text-[#F5F5F7] tabular-nums">${formatBDT(order.subtotal)}</span>
+                  <span class="text-[var(--theme-text)] tabular-nums">${formatBDT(order.subtotal)}</span>
                 </div>
                 ${
                   order.discount > 0
-                    ? `<div class="flex justify-between text-emerald-400 font-semibold">
+                    ? `<div class="flex justify-between text-[var(--theme-success-text)] font-semibold">
                          <span class="flex items-center gap-1"><i data-lucide="tag" class="w-3 h-3"></i><span>প্রমো কোড ছাড় ${order.couponCode ? `(${escapeHtml(order.couponCode)})` : ''}</span></span>
                          <span class="tabular-nums">-${formatBDT(order.discount)}</span>
                        </div>`
                     : ''
                 }
-                <div class="flex justify-between text-[#9CA3AF]">
+                <div class="flex justify-between text-[var(--theme-text-muted)]">
                   <span>ডেলিভারি চার্জ</span>
-                  <span class="text-[#F5F5F7] tabular-nums">${formatBDT(order.shippingFee)}</span>
+                  <span class="text-[var(--theme-text)] tabular-nums">${formatBDT(order.shippingFee)}</span>
                 </div>
-                <div class="flex justify-between text-sm font-bold text-[#F5F5F7] pt-2 border-t border-[#242933]">
-                  <span class="text-[#D4AF37]">সর্বমোট প্রদেয় টাকা (COD)</span>
-                  <span class="text-[#D4AF37] font-['Outfit',sans-serif] text-base tabular-nums">${formatBDT(order.grandTotal)}</span>
+                <div class="flex justify-between text-sm font-bold text-[var(--theme-text)] pt-2 border-t border-[var(--theme-border-subtle)]">
+                  <span class="text-[var(--theme-accent)]">সর্বমোট প্রদেয় টাকা (COD)</span>
+                  <span class="text-[var(--theme-accent)] font-['Outfit',sans-serif] text-base tabular-nums">${formatBDT(order.grandTotal)}</span>
                 </div>
               </div>
             </div>
 
-            <div class="relative rounded-2xl p-5 bg-[#13161C] border border-[rgba(212,175,55,0.2)] shadow-[0_0_25px_-5px_rgba(212,175,55,0.16)] space-y-3">
-              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
+            <div class="relative rounded-2xl p-5 bg-[var(--theme-surface)] border border-[var(--theme-border)] shadow-[var(--theme-card-shadow)] space-y-3">
+              <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border-subtle)]">
                 <div class="flex items-center gap-2">
-                  <i data-lucide="shield-check" class="w-5 h-5 text-[#D4AF37]"></i>
-                  <span class="text-xs font-bold text-[#F5F5F7] tracking-wide">অফিসিয়াল ২ বছর আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি কার্ড</span>
+                  <i data-lucide="shield-check" class="w-5 h-5 text-[var(--theme-accent)]"></i>
+                  <span class="text-xs font-bold text-[var(--theme-text)] tracking-wide">অফিসিয়াল ২ বছর আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি কার্ড</span>
                 </div>
-                <span class="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">সক্রিয় ও রেজিস্টার্ড</span>
+                <span class="text-[10px] text-[var(--theme-success-text)] font-semibold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">সক্রিয় ও রেজিস্টার্ড</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                 <div class="sm:col-span-9 space-y-1 text-xs">
                   <div class="flex items-center gap-2">
-                    <span class="text-[#9CA3AF] text-[11px]">রেজিস্টার্ড সিরিয়াল:</span>
-                    <span class="font-mono text-[#D4AF37] font-bold text-xs sm:text-sm bg-[#0A0B0E] px-2.5 py-1 rounded-md border border-[#242933]">${escapeHtml(order.warrantySerial)}</span>
-                    <button id="memo-copy-serial" type="button" class="p-1 rounded text-[#9CA3AF] hover:text-[#F5F5F7]" aria-label="সিরিয়াল কপি করুন" title="ওয়ারেন্টি সিরিয়াল কপি করুন">
-                      <i data-lucide="${state.serialCopied ? 'check' : 'copy'}" class="w-3.5 h-3.5 ${state.serialCopied ? 'text-emerald-400' : ''}"></i>
+                    <span class="text-[var(--theme-text-muted)] text-[11px]">রেজিস্টার্ড সিরিয়াল:</span>
+                    <span class="font-mono text-[var(--theme-accent)] font-bold text-xs sm:text-sm bg-[var(--theme-bg)] px-2.5 py-1 rounded-md border border-[var(--theme-border-subtle)]">${escapeHtml(order.warrantySerial)}</span>
+                    <button id="memo-copy-serial" type="button" class="p-1 rounded text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]" aria-label="সিরিয়াল কপি করুন" title="ওয়ারেন্টি সিরিয়াল কপি করুন">
+                      <i data-lucide="${state.serialCopied ? 'check' : 'copy'}" class="w-3.5 h-3.5 ${state.serialCopied ? 'text-[var(--theme-success-text)]' : ''}"></i>
                     </button>
                   </div>
-                  <p class="text-[11px] text-[#F5F5F7]/90 pt-1">
+                  <p class="text-[11px] text-[var(--theme-text)] pt-1">
                     ক্রয়ের তারিখ থেকে ২৪ মাস পর্যন্ত কার্যকর। স্বয়ংক্রিয় মেকানিক্যাল/কোয়ার্টজ মুভমেন্ট সার্ভিসিং, ব্যালেন্স হুইল টিউনিং ও সার্টিফাইড যন্ত্রাংশ প্রতিস্থাপন সম্পূর্ণ বিনামূল্যে প্রদান করা হয়।
                   </p>
-                  <p class="text-[10px] text-[#9CA3AF]">ওয়ারেন্টি সাপোর্ট হটলাইন: ${escapeHtml(getHotlineDisplay())} · ${escapeHtml(getContactEmail())}</p>
+                  <p class="text-[10px] text-[var(--theme-text-muted)]">ওয়ারেন্টি সাপোর্ট হটলাইন: ${escapeHtml(getHotlineDisplay())} · ${escapeHtml(getContactEmail())}</p>
                 </div>
-                <div class="sm:col-span-3 flex flex-col items-center justify-center p-2 rounded-xl bg-[#0A0B0E]/80 border border-[#242933] text-center">
-                  <i data-lucide="qr-code" class="w-10 h-10 text-[#D4AF37]"></i>
-                  <span class="text-[10px] text-[#9CA3AF] mt-1">যাচাই করতে স্ক্যান করুন</span>
+                <div class="sm:col-span-3 flex flex-col items-center justify-center p-2 rounded-xl bg-[var(--theme-backdrop)] border border-[var(--theme-border-subtle)] text-center">
+                  <i data-lucide="qr-code" class="w-10 h-10 text-[var(--theme-accent)]"></i>
+                  <span class="text-[10px] text-[var(--theme-text-muted)] mt-1">যাচাই করতে স্ক্যান করুন</span>
                 </div>
               </div>
             </div>
 
             <div class="space-y-3 pt-2">
-              <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wide flex items-center gap-2">
-                <i data-lucide="truck" class="w-4 h-4 text-[#D4AF37]"></i>
+              <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wide flex items-center gap-2">
+                <i data-lucide="truck" class="w-4 h-4 text-[var(--theme-accent)]"></i>
                 <span>রিয়েল-টাইম পার্সেল ট্র্যাকিং</span>
               </h4>
               <div class="grid grid-cols-5 gap-1 pt-2">
@@ -3178,14 +3450,14 @@ import { AuraSupabase } from './lib/supabase';
                     <div class="flex flex-col items-center text-center">
                       <div class="w-8 h-8 rounded-full flex items-center justify-center mb-1.5 transition-all ${
                         isCurrent
-                          ? 'bg-[#D4AF37] text-[#0A0B0E] shadow-[0_0_14px_rgba(212,175,55,0.55)] scale-110'
+                          ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] shadow-[0_0_14px_var(--theme-accent-55)] scale-110'
                           : isCompleted
                           ? 'bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/50'
-                          : 'bg-[#0A0B0E] text-[#9CA3AF] border border-[#242933]'
+                          : 'bg-[var(--theme-bg)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
                       }">
                         <i data-lucide="${step.icon}" class="w-4 h-4"></i>
                       </div>
-                      <span class="text-[10px] font-semibold leading-tight line-clamp-1 ${isCurrent ? 'text-[#D4AF37]' : isCompleted ? 'text-[#F5F5F7]' : 'text-[#9CA3AF]'}">${step.title}</span>
+                      <span class="text-[10px] font-semibold leading-tight line-clamp-1 ${isCurrent ? 'text-[var(--theme-accent)]' : isCompleted ? 'text-[var(--theme-text)]' : 'text-[var(--theme-text-muted)]'}">${step.title}</span>
                     </div>
                   `;
                 }).join('')}
@@ -3193,8 +3465,8 @@ import { AuraSupabase } from './lib/supabase';
             </div>
           </div>
 
-          <div class="p-4 border-t border-[#242933] bg-[#13161C] flex flex-wrap items-center justify-between gap-3">
-            <span class="text-[11px] text-[#9CA3AF]">একটি ডিজিটাল কপি অরা টাইমপিস সিস্টেমে সংরক্ষিত আছে (Digital Invoice Saved)।</span>
+          <div class="p-4 border-t border-[var(--theme-border-subtle)] bg-[var(--theme-surface)] flex flex-wrap items-center justify-between gap-3">
+            <span class="text-[11px] text-[var(--theme-text-muted)]">একটি ডিজিটাল কপি অরা টাইমপিস সিস্টেমে সংরক্ষিত আছে (Digital Invoice Saved)।</span>
             <div class="flex items-center gap-2">
               <button id="memo-close-bottom" type="button" class="btn-champagne-gold px-5 py-2 rounded-xl font-bold text-xs tracking-wide transition-all">
                 বন্ধ করুন (Close)
@@ -3247,13 +3519,13 @@ import { AuraSupabase } from './lib/supabase';
         <div class="glass-panel rounded-3xl p-6 sm:p-10">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
-              <div class="flex items-center gap-2 text-[#D4AF37] text-xs font-bold uppercase tracking-widest mb-1">
+              <div class="flex items-center gap-2 text-[var(--theme-accent)] text-xs font-bold uppercase tracking-widest mb-1">
                 <i data-lucide="truck" class="w-3.5 h-3.5"></i>
                 <span>রিয়েল-টাইম কুরিয়ার ও ওয়ারেন্টি ট্র্যাকিং</span>
               </div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-[#F5F5F7]">আপনার ঘড়ির ডেলিভারি ট্র্যাকিং</h2>
-              <p class="text-xs sm:text-sm text-[#9CA3AF] mt-1">
-                অর্ডার কোড (যেমন: <strong class="text-[#D4AF37]">ATS-8821</strong>) অথবা আপনার ১১ ডিজিটের মোবাইল নম্বর লিখুন।
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--theme-text)]">আপনার ঘড়ির ডেলিভারি ট্র্যাকিং</h2>
+              <p class="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1">
+                অর্ডার কোড (যেমন: <strong class="text-[var(--theme-accent)]">ATS-8821</strong>) অথবা আপনার ১১ ডিজিটের মোবাইল নম্বর লিখুন।
               </p>
             </div>
 
@@ -3264,9 +3536,9 @@ import { AuraSupabase } from './lib/supabase';
                   type="text"
                   placeholder="ATS-8821 বা ফোন নম্বর লিখুন..."
                   value="${escapeHtml(state.trackerSearchInput)}"
-                  class="w-full pl-9 pr-3 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] font-mono"
+                  class="w-full pl-9 pr-3 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] font-mono"
                 />
-                <i data-lucide="search" class="w-4 h-4 text-[#9CA3AF] absolute left-3 top-3 pointer-events-none"></i>
+                <i data-lucide="search" class="w-4 h-4 text-[var(--theme-text-muted)] absolute left-3 top-3 pointer-events-none"></i>
               </div>
               <button type="submit" ${state.trackerLoading ? 'disabled' : ''} class="btn-champagne-gold px-4 py-2.5 text-xs font-bold rounded-xl tracking-wide transition-all shrink-0 disabled:opacity-70">
                 ${state.trackerLoading ? 'খোঁজা হচ্ছে...' : 'ট্র্যাক করুন'}
@@ -3277,27 +3549,27 @@ import { AuraSupabase } from './lib/supabase';
           ${
             state.trackerError
               ? `
-            <div class="p-6 text-center text-[#9CA3AF] bg-[#0A0B0E]/90 rounded-2xl border border-rose-500/30 flex items-center justify-center gap-2 text-xs">
-              <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400"></i>
+            <div class="p-6 text-center text-[var(--theme-text-muted)] bg-[var(--theme-bg-90)] rounded-2xl border border-rose-500/30 flex items-center justify-center gap-2 text-xs">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-[var(--theme-danger-text)]"></i>
               <span>${escapeHtml(state.trackerError)}</span>
             </div>
           `
               : found
               ? `
-            <div class="p-6 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-6">
-              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-[#242933]">
+            <div class="p-6 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-6">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-[var(--theme-border-subtle)]">
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="text-base font-bold text-[#F5F5F7]">অর্ডার ${escapeHtml(found.orderNumber)}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D4AF37]/15 text-[#D4AF37] border border-[#242933]">${escapeHtml(getStatusBn(found.status))}</span>
+                    <span class="text-base font-bold text-[var(--theme-text)]">অর্ডার ${escapeHtml(found.orderNumber)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border-subtle)]">${escapeHtml(getStatusBn(found.status))}</span>
                   </div>
-                  <p class="text-xs text-[#9CA3AF] mt-0.5">মডেল: <strong class="text-[#F5F5F7]">${escapeHtml(found.watchTitle)}</strong>${found.quantity ? ` (${found.quantity} টি)` : ''}</p>
+                  <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">মডেল: <strong class="text-[var(--theme-text)]">${escapeHtml(found.watchTitle)}</strong>${found.quantity ? ` (${found.quantity} টি)` : ''}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                  <span class="text-xs text-[#9CA3AF]">ওয়ারেন্টি সিরিয়াল: <strong class="font-mono text-[#D4AF37]">${escapeHtml(found.warrantySerial)}</strong></span>
+                  <span class="text-xs text-[var(--theme-text-muted)]">ওয়ারেন্টি সিরিয়াল: <strong class="font-mono text-[var(--theme-accent)]">${escapeHtml(found.warrantySerial)}</strong></span>
                   ${
                     found.isFullReceipt
-                      ? `<button id="tracker-view-memo-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#D4AF37] hover:text-[#0A0B0E] text-[#D4AF37] text-xs font-bold border border-[#242933] transition-colors">
+                      ? `<button id="tracker-view-memo-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] text-[var(--theme-accent)] text-xs font-bold border border-[var(--theme-border-subtle)] transition-colors">
                            মেমো দেখুন
                          </button>`
                       : ''
@@ -3313,39 +3585,39 @@ import { AuraSupabase } from './lib/supabase';
                     <div class="flex flex-col items-center text-center">
                       <div class="w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-all ${
                         isCurrent
-                          ? 'bg-[#D4AF37] text-[#0A0B0E] shadow-[0_0_16px_rgba(212,175,55,0.55)] scale-110'
+                          ? 'bg-[var(--theme-accent)] text-[var(--theme-accent-contrast)] shadow-[0_0_16px_var(--theme-accent-55)] scale-110'
                           : isCompleted
                           ? 'bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/50'
-                          : 'bg-[#0A0B0E] text-[#9CA3AF] border border-[#242933]'
+                          : 'bg-[var(--theme-bg)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
                       }">
                         <i data-lucide="${step.icon}" class="w-5 h-5"></i>
                       </div>
-                      <span class="text-xs font-bold line-clamp-1 ${isCurrent ? 'text-[#D4AF37]' : isCompleted ? 'text-[#F5F5F7]' : 'text-[#9CA3AF]'}">${step.title}</span>
+                      <span class="text-xs font-bold line-clamp-1 ${isCurrent ? 'text-[var(--theme-accent)]' : isCompleted ? 'text-[var(--theme-text)]' : 'text-[var(--theme-text-muted)]'}">${step.title}</span>
                     </div>
                   `;
                 }).join('')}
               </div>
 
-              <div class="flex flex-wrap items-center justify-between text-xs text-[#9CA3AF] pt-3 border-t border-[#242933] gap-2">
-                <span>ডেলিভারি এলাকা: <strong class="text-[#F5F5F7]">${escapeHtml(found.deliveryArea || (found.location === 'inside' ? 'Inside City (ঢাকা সিটি)' : 'Outside City (ঢাকার বাইরে)'))}</strong></span>
-                ${found.orderDate ? `<span>অর্ডার তারিখ: <strong class="text-[#F5F5F7] font-mono">${escapeHtml(found.orderDate)}</strong></span>` : ''}
+              <div class="flex flex-wrap items-center justify-between text-xs text-[var(--theme-text-muted)] pt-3 border-t border-[var(--theme-border-subtle)] gap-2">
+                <span>ডেলিভারি এলাকা: <strong class="text-[var(--theme-text)]">${escapeHtml(found.deliveryArea || (found.location === 'inside' ? 'Inside City (ঢাকা সিটি)' : 'Outside City (ঢাকার বাইরে)'))}</strong></span>
+                ${found.orderDate ? `<span>অর্ডার তারিখ: <strong class="text-[var(--theme-text)] font-mono">${escapeHtml(found.orderDate)}</strong></span>` : ''}
                 <span>
                   কুরিয়ার পার্টনার:
-                  <strong class="text-[#D4AF37]">${escapeHtml(found.courierName || (found.location === 'inside' ? 'অরা এক্সপ্রেস সিটি রাইডার' : 'স্টেডফাস্ট কুরিয়ার এক্সপ্রেস'))}</strong>
+                  <strong class="text-[var(--theme-accent)]">${escapeHtml(found.courierName || (found.location === 'inside' ? 'অরা এক্সপ্রেস সিটি রাইডার' : 'স্টেডফাস্ট কুরিয়ার এক্সপ্রেস'))}</strong>
                 </span>
               </div>
             </div>
           `
               : state.trackerHasSearched
               ? `
-            <div class="p-6 text-center text-[#9CA3AF] bg-[#0A0B0E]/90 rounded-2xl border border-rose-500/30 flex items-center justify-center gap-2 text-xs">
-              <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400"></i>
+            <div class="p-6 text-center text-[var(--theme-text-muted)] bg-[var(--theme-bg-90)] rounded-2xl border border-rose-500/30 flex items-center justify-center gap-2 text-xs">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-[var(--theme-danger-text)]"></i>
               <span>অর্ডার খুঁজে পাওয়া যায়নি। সঠিক অর্ডার কোড বা মোবাইল নম্বর দিন।</span>
             </div>
           `
               : `
-            <div class="p-5 text-center text-[#9CA3AF] bg-[#0A0B0E]/75 rounded-2xl border border-[#242933] text-xs">
-              আপনার অর্ডার কোড (যেমন: <strong class="text-[#D4AF37] font-mono">ATS-8821</strong>) অথবা অর্ডারে ব্যবহৃত মোবাইল নম্বর দিয়ে রিয়েল-টাইম ডেলিভারি স্ট্যাটাস দেখুন।
+            <div class="p-5 text-center text-[var(--theme-text-muted)] bg-[var(--theme-bg-80)] rounded-2xl border border-[var(--theme-border-subtle)] text-xs">
+              আপনার অর্ডার কোড (যেমন: <strong class="text-[var(--theme-accent)] font-mono">ATS-8821</strong>) অথবা অর্ডারে ব্যবহৃত মোবাইল নম্বর দিয়ে রিয়েল-টাইম ডেলিভারি স্ট্যাটাস দেখুন।
             </div>
           `
           }
@@ -3429,24 +3701,24 @@ import { AuraSupabase } from './lib/supabase';
       <section id="reviews-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
-            <div class="flex items-center gap-2 text-[#D4AF37] text-xs font-bold tracking-wide mb-1.5">
-              <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-[#D4AF37]"></i>
+            <div class="flex items-center gap-2 text-[var(--theme-accent)] text-xs font-bold tracking-wide mb-1.5">
+              <i data-lucide="star" class="w-3.5 h-3.5 fill-current text-[var(--theme-accent)]"></i>
               <span>ভেরিফাইড বাংলাদেশি ক্রেতাদের অভিজ্ঞতা</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#F5F5F7]">গ্রাহকদের বাস্তব রিভিউ ও রেটিং</h2>
-            <p class="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--theme-text)]">গ্রাহকদের বাস্তব রিভিউ ও রেটিং</h2>
+            <p class="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1">
               সারা বাংলাদেশ থেকে ক্যাশ অন ডেলিভারিতে প্যাকেট চেক করে অরিজিনাল অরা টাইমপিস সংগ্রহ করা ক্রেতাদের মূল্যবান প্রতিক্রিয়া।
             </p>
           </div>
 
           <div class="flex items-center gap-4">
             <div class="glass-panel flex items-center gap-2.5 p-3 rounded-2xl">
-              <div class="flex items-center gap-1 text-[#D4AF37]">
+              <div class="flex items-center gap-1 text-[var(--theme-accent)]">
                 ${[0, 1, 2, 3, 4].map(() => '<i data-lucide="star" class="w-4 h-4 fill-current"></i>').join('')}
               </div>
-              <div class="border-l border-[#242933] pl-2.5">
-                <span class="text-sm font-bold text-[#F5F5F7] tabular-nums">${avg}</span>
-                <span class="text-[10px] text-[#9CA3AF] block">/ ৫.০ গড় রেটিং</span>
+              <div class="border-l border-[var(--theme-border-subtle)] pl-2.5">
+                <span class="text-sm font-bold text-[var(--theme-text)] tabular-nums">${avg}</span>
+                <span class="text-[10px] text-[var(--theme-text-muted)] block">/ ৫.০ গড় রেটিং</span>
               </div>
             </div>
             <button id="open-review-modal-btn" type="button" class="btn-champagne-gold flex items-center gap-2 px-4 py-3 font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95">
@@ -3463,38 +3735,38 @@ import { AuraSupabase } from './lib/supabase';
             <article class="glass-panel glass-panel-hover flex flex-col justify-between p-6 rounded-2xl">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
-                  <div class="flex items-center gap-1 text-[#D4AF37]">
+                  <div class="flex items-center gap-1 text-[var(--theme-accent)]">
                     ${[0, 1, 2, 3, 4]
                       .map(
                         (i) =>
-                          `<i data-lucide="star" class="w-3.5 h-3.5 ${i < rev.rating ? 'fill-current text-[#D4AF37]' : 'text-[#9CA3AF]/50'}"></i>`
+                          `<i data-lucide="star" class="w-3.5 h-3.5 ${i < rev.rating ? 'fill-current text-[var(--theme-accent)]' : 'text-[var(--theme-text-muted)]'}"></i>`
                       )
                       .join('')}
                   </div>
                   ${
                     rev.verified
-                      ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#D4AF37] bg-[#D4AF37]/10 px-2 py-0.5 rounded-full border border-[#242933]">
-                           <i data-lucide="shield-check" class="w-3 h-3 text-[#D4AF37]"></i>
+                      ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-accent)] bg-[var(--theme-accent-10)] px-2 py-0.5 rounded-full border border-[var(--theme-border-subtle)]">
+                           <i data-lucide="shield-check" class="w-3 h-3 text-[var(--theme-accent)]"></i>
                            <span>ভেরিফাইড ক্রেতা</span>
                          </span>`
-                      : `<span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#9CA3AF] bg-[#0A0B0E]/90 px-2 py-0.5 rounded-full border border-[#242933]">
+                      : `<span class="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--theme-text-muted)] bg-[var(--theme-bg-90)] px-2 py-0.5 rounded-full border border-[var(--theme-border-subtle)]">
                            <span>গ্রাহক মতামত</span>
                          </span>`
                   }
                 </div>
-                <div class="text-[11px] font-bold text-[#D4AF37] tracking-wide mb-2">${escapeHtml(rev.watchModel)}</div>
-                <p class="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed italic">"${escapeHtml(rev.comment)}"</p>
+                <div class="text-[11px] font-bold text-[var(--theme-accent)] tracking-wide mb-2">${escapeHtml(rev.watchModel)}</div>
+                <p class="text-xs sm:text-sm text-[var(--theme-text-muted)] leading-relaxed italic">"${escapeHtml(rev.comment)}"</p>
               </div>
 
-              <div class="pt-4 mt-4 border-t border-[#242933] flex items-center justify-between text-xs">
+              <div class="pt-4 mt-4 border-t border-[var(--theme-border-subtle)] flex items-center justify-between text-xs">
                 <div>
-                  <h4 class="font-bold text-[#F5F5F7]">${escapeHtml(rev.name)}</h4>
-                  <p class="text-[11px] text-[#9CA3AF] flex items-center gap-1 mt-0.5">
-                    <i data-lucide="map-pin" class="w-3 h-3 text-[#D4AF37]"></i>
+                  <h4 class="font-bold text-[var(--theme-text)]">${escapeHtml(rev.name)}</h4>
+                  <p class="text-[11px] text-[var(--theme-text-muted)] flex items-center gap-1 mt-0.5">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-[var(--theme-accent)]"></i>
                     <span>${escapeHtml(rev.city)}</span>
                   </p>
                 </div>
-                <span class="text-[10px] text-[#9CA3AF]">${escapeHtml(rev.date)}</span>
+                <span class="text-[10px] text-[var(--theme-text-muted)]">${escapeHtml(rev.date)}</span>
               </div>
             </article>
           `
@@ -3505,51 +3777,51 @@ import { AuraSupabase } from './lib/supabase';
         ${
           state.isReviewModalOpen
             ? `
-          <div id="review-modal-backdrop" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0A0B0E]/80 backdrop-blur-sm">
+          <div id="review-modal-backdrop" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-sm">
             <div class="glass-panel relative w-full max-w-lg rounded-3xl shadow-2xl p-6 sm:p-8">
-              <button id="review-modal-close" type="button" class="absolute top-4 right-4 p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]" aria-label="রিভিউ ফর্ম বন্ধ করুন">
+              <button id="review-modal-close" type="button" class="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]" aria-label="রিভিউ ফর্ম বন্ধ করুন">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
-              <h3 class="text-xl font-bold text-[#F5F5F7] mb-1">আপনার অভিজ্ঞতা শেয়ার করুন</h3>
-              <p class="text-xs text-[#9CA3AF] mb-6">আপনার মতামত বাংলাদেশের অন্য ঘড়িপ্রেমীদের সঠিক সিদ্ধান্ত নিতে সহায়তা করবে।</p>
+              <h3 class="text-xl font-bold text-[var(--theme-text)] mb-1">আপনার অভিজ্ঞতা শেয়ার করুন</h3>
+              <p class="text-xs text-[var(--theme-text-muted)] mb-6">আপনার মতামত বাংলাদেশের অন্য ঘড়িপ্রেমীদের সঠিক সিদ্ধান্ত নিতে সহায়তা করবে।</p>
               <form id="review-submit-form" class="space-y-4 text-xs">
                 <div>
-                  <label class="text-[#F5F5F7] font-semibold block mb-1.5">আপনার স্টার রেটিং</label>
+                  <label class="text-[var(--theme-text)] font-semibold block mb-1.5">আপনার স্টার রেটিং</label>
                   <div class="flex items-center gap-2">
                     ${[1, 2, 3, 4, 5]
                       .map(
                         (star) => `
-                      <button type="button" data-rev-star="${star}" class="p-1 text-[#9CA3AF] hover:text-[#C5A059] transition-colors" aria-label="${star} স্টার রেটিং">
-                        <i data-lucide="star" class="w-6 h-6 ${star <= state.reviewRating ? 'fill-current text-[#D4AF37]' : 'text-[#9CA3AF]/50'}"></i>
+                      <button type="button" data-rev-star="${star}" class="p-1 text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-hover)] transition-colors" aria-label="${star} স্টার রেটিং">
+                        <i data-lucide="star" class="w-6 h-6 ${star <= state.reviewRating ? 'fill-current text-[var(--theme-accent)]' : 'text-[var(--theme-text-muted)]'}"></i>
                       </button>
                     `
                       )
                       .join('')}
-                    <span id="review-star-label" class="text-xs font-bold text-[#D4AF37] ml-2">৫ স্টারের মধ্যে ${state.reviewRating} স্টার</span>
+                    <span id="review-star-label" class="text-xs font-bold text-[var(--theme-accent)] ml-2">৫ স্টারের মধ্যে ${state.reviewRating} স্টার</span>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="review-name" class="text-[#F5F5F7] font-semibold block mb-1">আপনার নাম</label>
-                    <input id="review-name" type="text" required value="${escapeHtml(state.reviewDraftName)}" placeholder="যেমন: আসিফ মাহমুদ" class="w-full px-3.5 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="review-name" class="text-[var(--theme-text)] font-semibold block mb-1">আপনার নাম</label>
+                    <input id="review-name" type="text" required value="${escapeHtml(state.reviewDraftName)}" placeholder="যেমন: আসিফ মাহমুদ" class="w-full px-3.5 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="review-city" class="text-[#F5F5F7] font-semibold block mb-1">শহর বা এলাকা</label>
-                    <input id="review-city" type="text" value="${escapeHtml(state.reviewDraftCity)}" placeholder="যেমন: ধানমন্ডি, ঢাকা" class="w-full px-3.5 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="review-city" class="text-[var(--theme-text)] font-semibold block mb-1">শহর বা এলাকা</label>
+                    <input id="review-city" type="text" value="${escapeHtml(state.reviewDraftCity)}" placeholder="যেমন: ধানমন্ডি, ঢাকা" class="w-full px-3.5 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                 </div>
 
                 <div>
-                  <label for="review-watch-model" class="text-[#F5F5F7] font-semibold block mb-1">কোন ঘড়িটি ক্রয় করেছেন?</label>
-                  <select id="review-watch-model" class="w-full px-3.5 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] cursor-pointer">
-                    ${state.watches.map((w) => `<option value="${escapeHtml(w.title)}" class="bg-[#0A0B0E] text-[#F5F5F7]" ${(state.reviewDraftModel || state.watches[0]?.title) === w.title ? 'selected' : ''}>${escapeHtml(w.title)}</option>`).join('')}
+                  <label for="review-watch-model" class="text-[var(--theme-text)] font-semibold block mb-1">কোন ঘড়িটি ক্রয় করেছেন?</label>
+                  <select id="review-watch-model" class="w-full px-3.5 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] cursor-pointer">
+                    ${state.watches.map((w) => `<option value="${escapeHtml(w.title)}" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${(state.reviewDraftModel || state.watches[0]?.title) === w.title ? 'selected' : ''}>${escapeHtml(w.title)}</option>`).join('')}
                   </select>
                 </div>
 
                 <div>
-                  <label for="review-comment" class="text-[#F5F5F7] font-semibold block mb-1">আপনার রিভিউ লিখুন</label>
-                  <textarea id="review-comment" rows="3" required placeholder="ঘড়ির ফিনিশিং, ডায়ালের সৌন্দর্য, ডেলিভারি স্পিড ও ক্যাশ অন ডেলিভারি সার্ভিস নিয়ে আপনার মতামত লিখুন..." class="w-full px-3.5 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(state.reviewDraftComment)}</textarea>
+                  <label for="review-comment" class="text-[var(--theme-text)] font-semibold block mb-1">আপনার রিভিউ লিখুন</label>
+                  <textarea id="review-comment" rows="3" required placeholder="ঘড়ির ফিনিশিং, ডায়ালের সৌন্দর্য, ডেলিভারি স্পিড ও ক্যাশ অন ডেলিভারি সার্ভিস নিয়ে আপনার মতামত লিখুন..." class="w-full px-3.5 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(state.reviewDraftComment)}</textarea>
                 </div>
 
                 <div class="pt-2">
@@ -3602,7 +3874,7 @@ import { AuraSupabase } from './lib/supabase';
           const sVal = Number(b.getAttribute('data-rev-star'));
           const ic = b.querySelector('svg, i');
           if (ic) {
-            ic.setAttribute('class', `w-6 h-6 ${sVal <= state.reviewRating ? 'fill-current text-[#D4AF37]' : 'text-[#9CA3AF]'}`);
+            ic.setAttribute('class', `w-6 h-6 ${sVal <= state.reviewRating ? 'fill-current text-[var(--theme-accent)]' : 'text-[var(--theme-text-muted)]'}`);
           }
         });
         const lbl = document.getElementById('review-star-label');
@@ -3684,10 +3956,10 @@ import { AuraSupabase } from './lib/supabase';
 
     if (filtered.length === 0) {
       listRoot.innerHTML = `
-        <div class="glass-panel p-8 text-center text-[#9CA3AF] rounded-2xl">
-          <p class="text-sm font-semibold text-[#F5F5F7]">"${escapeHtml(state.faqSearchQuery)}" সম্পর্কিত কোনো প্রশ্ন মেলেনি</p>
-          <p class="text-xs text-[#9CA3AF] mt-1">নিচে বাম পাশের AI অ্যাসিস্ট্যান্টকে প্রশ্ন করুন অথবা আমাদের হোয়াটসঅ্যাপে যোগাযোগ করুন।</p>
-          <button id="faq-empty-reset" type="button" class="mt-3 px-4 py-1.5 bg-[#D4AF37]/15 text-[#D4AF37] border border-[#242933] rounded-lg text-xs font-semibold">
+        <div class="glass-panel p-8 text-center text-[var(--theme-text-muted)] rounded-2xl">
+          <p class="text-sm font-semibold text-[var(--theme-text)]">"${escapeHtml(state.faqSearchQuery)}" সম্পর্কিত কোনো প্রশ্ন মেলেনি</p>
+          <p class="text-xs text-[var(--theme-text-muted)] mt-1">নিচে বাম পাশের AI অ্যাসিস্ট্যান্টকে প্রশ্ন করুন অথবা আমাদের হোয়াটসঅ্যাপে যোগাযোগ করুন।</p>
+          <button id="faq-empty-reset" type="button" class="mt-3 px-4 py-1.5 bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border-subtle)] rounded-lg text-xs font-semibold">
             সার্চ রিসেট করুন
           </button>
         </div>
@@ -3710,8 +3982,8 @@ import { AuraSupabase } from './lib/supabase';
             return `
             <div class="glass-panel rounded-2xl transition-all duration-300 overflow-hidden ${
               isOpen
-                ? 'border-[rgba(212,175,55,0.2)] shadow-[0_8px_28px_-6px_rgba(212,175,55,0.16)]'
-                : 'hover:border-[rgba(212,175,55,0.2)] hover:bg-[#171B23]'
+                ? 'border-[var(--theme-border)] shadow-[var(--theme-card-shadow)]'
+                : 'hover:border-[var(--theme-border)] hover:bg-[var(--theme-surface-elevated)]'
             }">
               <button
                 type="button"
@@ -3720,14 +3992,14 @@ import { AuraSupabase } from './lib/supabase';
                 aria-expanded="${isOpen ? 'true' : 'false'}"
               >
                 <div class="flex items-center gap-3">
-                  <span class="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0"></span>
+                  <span class="w-2 h-2 rounded-full bg-[var(--theme-accent)] shrink-0"></span>
                   <div>
-                    <span class="text-[11px] font-bold text-[#D4AF37] block mb-0.5">${escapeHtml(faq.category)}</span>
-                    <h3 class="text-sm sm:text-base font-bold text-[#F5F5F7] leading-snug">${escapeHtml(faq.question)}</h3>
+                    <span class="text-[11px] font-bold text-[var(--theme-accent)] block mb-0.5">${escapeHtml(faq.category)}</span>
+                    <h3 class="text-sm sm:text-base font-bold text-[var(--theme-text)] leading-snug">${escapeHtml(faq.question)}</h3>
                   </div>
                 </div>
-                <div class="p-1.5 rounded-xl border border-[#242933] text-[#D4AF37] transition-transform duration-200 shrink-0 ${
-                  isOpen ? 'rotate-180 bg-[#D4AF37]/20' : 'bg-[#0A0B0E]/90'
+                <div class="p-1.5 rounded-xl border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] transition-transform duration-200 shrink-0 ${
+                  isOpen ? 'rotate-180 bg-[var(--theme-accent-20)]' : 'bg-[var(--theme-bg-90)]'
                 }">
                   <i data-lucide="chevron-down" class="w-4 h-4"></i>
                 </div>
@@ -3735,16 +4007,16 @@ import { AuraSupabase } from './lib/supabase';
               ${
                 isOpen
                   ? `
-                <div class="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#F5F5F7]/90 leading-relaxed border-t border-[#242933] space-y-2 whitespace-pre-line">
+                <div class="px-5 pb-5 pt-1 text-xs sm:text-sm text-[var(--theme-text)] leading-relaxed border-t border-[var(--theme-border-subtle)] space-y-2 whitespace-pre-line">
                   <p>${escapeHtml(faq.answer)}</p>
                   ${
                     faq.category.includes('ওয়ারেন্টি')
-                      ? `<div class="inline-flex items-center gap-1.5 text-xs text-[#D4AF37] font-semibold pt-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#D4AF37]"></i><span>প্রতিটি ঘড়িতে ডিজিটাল ওয়ারেন্টি কোড স্বয়ংক্রিয়ভাবে একটিভ থাকে।</span></div>`
+                      ? `<div class="inline-flex items-center gap-1.5 text-xs text-[var(--theme-accent)] font-semibold pt-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i><span>প্রতিটি ঘড়িতে ডিজিটাল ওয়ারেন্টি কোড স্বয়ংক্রিয়ভাবে একটিভ থাকে।</span></div>`
                       : ''
                   }
                   ${
                     faq.category.includes('ওয়াটার')
-                      ? `<div class="inline-flex items-center gap-1.5 text-xs text-[#D4AF37] font-semibold pt-1"><i data-lucide="droplets" class="w-3.5 h-3.5 text-[#D4AF37]"></i><span>পানিতে নেওয়ার পূর্বে ক্রাউন শক্ত করে লাগানো আছে কিনা যাচাই করুন।</span></div>`
+                      ? `<div class="inline-flex items-center gap-1.5 text-xs text-[var(--theme-accent)] font-semibold pt-1"><i data-lucide="droplets" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i><span>পানিতে নেওয়ার পূর্বে ক্রাউন শক্ত করে লাগানো আছে কিনা যাচাই করুন।</span></div>`
                       : ''
                   }
                 </div>
@@ -3774,12 +4046,12 @@ import { AuraSupabase } from './lib/supabase';
     root.innerHTML = `
       <section id="faq-section" class="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-10">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#242933] text-[#D4AF37] text-xs font-semibold mb-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] text-xs font-semibold mb-2">
             <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
             <span>গ্রাহক সহায়তা ও নির্দেশিকা</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#F5F5F7]">সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর</h2>
-          <p class="text-xs sm:text-sm text-[#9CA3AF] mt-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--theme-text)]">সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর</h2>
+          <p class="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-2">
             ঘড়ির ১০০% আসল হওয়ার নিশ্চয়তা, ওয়াটার রেজিস্ট্যান্স রেটিং, ২ বছরের আন্তর্জাতিক ওয়ারেন্টি এবং প্যাকেট খুলে ক্যাশ অন ডেলিভারি সম্পর্কিত সকল তথ্য।
           </p>
         </div>
@@ -3790,10 +4062,10 @@ import { AuraSupabase } from './lib/supabase';
             type="text"
             placeholder="প্রশ্ন বা বিষয় খুঁজুন (যেমন: ওয়ারেন্টি, ডেলিভারি, ওয়াটারপ্রুফ, COD, রিটার্ন)..."
             value="${escapeHtml(state.faqSearchQuery)}"
-            class="w-full pl-10 pr-20 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-2xl text-xs sm:text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] shadow-lg"
+            class="w-full pl-10 pr-20 py-3 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-2xl text-xs sm:text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] shadow-lg"
           />
-          <i data-lucide="search" class="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-3.5 pointer-events-none"></i>
-          <button id="faq-clear-btn" type="button" class="${state.faqSearchQuery ? '' : 'hidden '}absolute right-3.5 top-3.5 text-xs text-[#D4AF37] hover:underline">
+          <i data-lucide="search" class="w-4 h-4 text-[var(--theme-accent)] absolute left-3.5 top-3.5 pointer-events-none"></i>
+          <button id="faq-clear-btn" type="button" class="${state.faqSearchQuery ? '' : 'hidden '}absolute right-3.5 top-3.5 text-xs text-[var(--theme-accent)] hover:underline">
             মুছুন
           </button>
         </div>
@@ -3824,41 +4096,41 @@ import { AuraSupabase } from './lib/supabase';
     const root = document.getElementById('footer-root');
     if (!root) return;
     root.innerHTML = `
-      <footer class="bg-[#0A0B0E] border-t border-[#242933] pt-16 pb-24 text-xs text-[#9CA3AF]">
+      <footer class="bg-[var(--theme-bg)] border-t border-[var(--theme-border-subtle)] pt-16 pb-24 text-xs text-[var(--theme-text-muted)]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#242933]">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[var(--theme-border-subtle)]">
             <div class="space-y-4">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#D4AF37]/15 border border-[#242933] flex items-center justify-center text-[#D4AF37]">
+                <div class="w-9 h-9 rounded-xl bg-[var(--theme-accent-15)] border border-[var(--theme-border-subtle)] flex items-center justify-center text-[var(--theme-accent)]">
                   <i data-lucide="crown" class="w-5 h-5"></i>
                 </div>
-                <span class="text-lg font-bold text-[#F5F5F7] uppercase tracking-tight font-['Outfit',sans-serif]">
-                  Aura <span class="text-[#D4AF37] font-light">Timepiece</span> Studio
+                <span class="text-lg font-bold text-[var(--theme-text)] uppercase tracking-tight font-['Outfit',sans-serif]">
+                  Aura <span class="text-[var(--theme-accent)] font-light">Timepiece</span> Studio
                 </span>
               </div>
-              <p class="text-xs text-[#9CA3AF] leading-relaxed">
+              <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
                 বাংলাদেশে ১০০% খাঁটি সুইস ও জাপানিজ মুভমেন্টের লাক্সারি অটোমেটিক, ক্রোনোগ্রাফ ও মিনিমালিস্ট ঘড়ির বিশ্বস্ত প্রতিষ্ঠান। ২ বছরের আন্তর্জাতিক ওয়ারেন্টি ও ক্যাশ অন ডেলিভারি।
               </p>
-              <div class="flex items-center gap-2 text-[#D4AF37]">
+              <div class="flex items-center gap-2 text-[var(--theme-accent)]">
                 <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-                <span class="text-[11px] font-semibold text-[#C5A059]">অথোরাইজড হরোলজি ডিলার ও ডিজিটাল ওয়ারেন্টি সেন্টার</span>
+                <span class="text-[11px] font-semibold text-[var(--theme-accent-hover)]">অথোরাইজড হরোলজি ডিলার ও ডিজিটাল ওয়ারেন্টি সেন্টার</span>
               </div>
             </div>
 
             <div>
-              <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wide mb-4">কালেকশন সমূহ</h4>
+              <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wide mb-4">কালেকশন সমূহ</h4>
               <ul class="space-y-2.5">
-                <li><a href="#catalog-section" class="hover:text-[#C5A059] transition-colors">অটোমেটিক স্কেলিটন ঘড়ি</a></li>
-                <li><a href="#catalog-section" class="hover:text-[#C5A059] transition-colors">স্যাফায়ার ক্রোনোগ্রাফ এডিশন</a></li>
-                <li><a href="#catalog-section" class="hover:text-[#C5A059] transition-colors">আল্ট্রা-স্লিম মিনিমালিস্ট সিরিজ</a></li>
-                <li><a href="#catalog-section" class="hover:text-[#C5A059] transition-colors">ইতালিয়ান কাফস্কিন লেদার ঘড়ি</a></li>
-                <li><a href="#parcel-tracker-section" class="hover:text-[#C5A059] transition-colors">পার্সেল ট্র্যাকিং ও মেমো যাচাই</a></li>
+                <li><a href="#catalog-section" class="hover:text-[var(--theme-accent-hover)] transition-colors">অটোমেটিক স্কেলিটন ঘড়ি</a></li>
+                <li><a href="#catalog-section" class="hover:text-[var(--theme-accent-hover)] transition-colors">স্যাফায়ার ক্রোনোগ্রাফ এডিশন</a></li>
+                <li><a href="#catalog-section" class="hover:text-[var(--theme-accent-hover)] transition-colors">আল্ট্রা-স্লিম মিনিমালিস্ট সিরিজ</a></li>
+                <li><a href="#catalog-section" class="hover:text-[var(--theme-accent-hover)] transition-colors">ইতালিয়ান কাফস্কিন লেদার ঘড়ি</a></li>
+                <li><a href="#parcel-tracker-section" class="hover:text-[var(--theme-accent-hover)] transition-colors">পার্সেল ট্র্যাকিং ও মেমো যাচাই</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wide mb-4">গ্রাহক নিরাপত্তা ও নিশ্চয়তা</h4>
-              <ul class="space-y-2.5 text-[#9CA3AF]">
+              <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wide mb-4">গ্রাহক নিরাপত্তা ও নিশ্চয়তা</h4>
+              <ul class="space-y-2.5 text-[var(--theme-text-muted)]">
                 <li>• ২ বছরের অফিসিয়াল আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি</li>
                 <li>• ডেলিভারিম্যানের সামনে প্যাকেট খুলে চেক করার সুবিধা</li>
                 <li>• ৭ দিনের সহজ রিপ্লেসমেন্ট ও এক্সচেঞ্জ গ্যারান্টি</li>
@@ -3868,38 +4140,38 @@ import { AuraSupabase } from './lib/supabase';
             </div>
 
             <div class="space-y-3">
-              <h4 class="text-xs font-bold text-[#F5F5F7] tracking-wide mb-4">শো-রুম ও যোগাযোগ</h4>
+              <h4 class="text-xs font-bold text-[var(--theme-text)] tracking-wide mb-4">শো-রুম ও যোগাযোগ</h4>
               <div class="flex items-start gap-2.5">
-                <i data-lucide="map-pin" class="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"></i>
+                <i data-lucide="map-pin" class="w-4 h-4 text-[var(--theme-accent)] shrink-0 mt-0.5"></i>
                 <span>লেভেল ৪, কনকর্ড বিলকিস টাওয়ার, মাদানী এভিনিউ, গুলশান-২, ঢাকা ১২১২</span>
               </div>
               <div class="flex items-center gap-2.5">
-                <i data-lucide="phone" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
-                <a href="tel:${escapeHtml(getHotlineDisplay().replace(/\s+/g, ''))}" class="font-mono text-[#F5F5F7] hover:text-[#D4AF37] transition-colors">${escapeHtml(getHotlineDisplay())}</a>
+                <i data-lucide="phone" class="w-4 h-4 text-[var(--theme-accent)] shrink-0"></i>
+                <a href="tel:${escapeHtml(getHotlineDisplay().replace(/\s+/g, ''))}" class="font-mono text-[var(--theme-text)] hover:text-[var(--theme-accent)] transition-colors">${escapeHtml(getHotlineDisplay())}</a>
               </div>
               <div class="flex items-center gap-2.5">
-                <i data-lucide="mail" class="w-4 h-4 text-[#D4AF37] shrink-0"></i>
-                <a href="mailto:${escapeHtml(getContactEmail())}" class="text-[#F5F5F7] hover:text-[#C5A059] transition-colors break-all">
+                <i data-lucide="mail" class="w-4 h-4 text-[var(--theme-accent)] shrink-0"></i>
+                <a href="mailto:${escapeHtml(getContactEmail())}" class="text-[var(--theme-text)] hover:text-[var(--theme-accent-hover)] transition-colors break-all">
                   ${escapeHtml(getContactEmail())}
                 </a>
               </div>
               <div class="flex items-center gap-2.5">
-                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                <a href="https://wa.me/${escapeHtml(getWhatsAppDigits())}" target="_blank" rel="noreferrer" class="text-emerald-400 hover:underline font-semibold">
+                <i data-lucide="message-circle" class="w-4 h-4 text-[var(--theme-success-text)] shrink-0"></i>
+                <a href="https://wa.me/${escapeHtml(getWhatsAppDigits())}" target="_blank" rel="noreferrer" class="text-[var(--theme-success-text)] hover:underline font-semibold">
                   সরাসরি হোয়াটসঅ্যাপ হটলাইন (${escapeHtml(getHotlineDisplay())})
                 </a>
               </div>
-              <div class="flex items-center gap-2.5 text-[11px] text-[#9CA3AF] pt-1">
-                <i data-lucide="clock" class="w-3.5 h-3.5 text-[#D4AF37] shrink-0"></i>
+              <div class="flex items-center gap-2.5 text-[11px] text-[var(--theme-text-muted)] pt-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
                 <span>সকাল ১০:০০টা — রাত ১০:০০টা (প্রতিদিন খোলা)</span>
               </div>
             </div>
           </div>
 
-          <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#9CA3AF]">
+          <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[var(--theme-text-muted)]">
             <p>© ২০২৬ অরা টাইমপিস স্টুডিও (Aura Timepiece Studio)। সর্বস্বত্ব সংরক্ষিত।</p>
             <div class="flex items-center gap-4">
-              <span class="text-[#9CA3AF]">সারা বাংলাদেশে ক্যাশ অন ডেলিভারি ও ওপেন বক্স ভেরিফিকেশন প্রযোজ্য</span>
+              <span class="text-[var(--theme-text-muted)]">সারা বাংলাদেশে ক্যাশ অন ডেলিভারি ও ওপেন বক্স ভেরিফিকেশন প্রযোজ্য</span>
             </div>
           </div>
         </div>
@@ -3988,48 +4260,48 @@ import { AuraSupabase } from './lib/supabase';
         state.chatOpen
           ? `
         <div class="glass-panel w-[calc(100vw-3rem)] sm:w-[410px] h-[32rem] rounded-3xl flex flex-col overflow-hidden mb-3.5 animate-fade-in">
-          <div class="p-3.5 bg-[#13161C] border-b border-[#242933]">
+          <div class="p-3.5 bg-[var(--theme-surface)] border-b border-[var(--theme-border-subtle)]">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2.5">
                 <div class="relative">
                   <div class="btn-champagne-gold w-9 h-9 rounded-xl flex items-center justify-center shadow-md">
                     <i data-lucide="crown" class="w-5 h-5 fill-current"></i>
                   </div>
-                  <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#13161C]"></span>
+                  <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[var(--theme-surface)]"></span>
                 </div>
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <h3 class="text-xs font-bold text-[#F5F5F7] uppercase tracking-wider font-['Outfit',sans-serif]">Aura Assistant</h3>
-                    <span class="text-[9px] font-semibold text-[#D4AF37] bg-[#D4AF37]/15 px-1.5 py-0.5 rounded border border-[#242933]">Gemini AI</span>
+                    <h3 class="text-xs font-bold text-[var(--theme-text)] uppercase tracking-wider font-['Outfit',sans-serif]">Aura Assistant</h3>
+                    <span class="text-[9px] font-semibold text-[var(--theme-accent)] bg-[var(--theme-accent-15)] px-1.5 py-0.5 rounded border border-[var(--theme-border-subtle)]">Gemini AI</span>
                   </div>
-                  <p class="text-[10px] text-[#D4AF37] font-medium">Luxury Horology Concierge</p>
+                  <p class="text-[10px] text-[var(--theme-accent)] font-medium">Luxury Horology Concierge</p>
                 </div>
               </div>
               <div class="flex items-center gap-1">
-                <button id="chat-reset-btn" type="button" title="নতুন কথোপকথন শুরু করুন" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#C5A059] hover:bg-[#0A0B0E] transition-colors" aria-label="নতুন কথোপকথন শুরু করুন">
+                <button id="chat-reset-btn" type="button" title="নতুন কথোপকথন শুরু করুন" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-hover)] hover:bg-[var(--theme-bg)] transition-colors" aria-label="নতুন কথোপকথন শুরু করুন">
                   <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 </button>
-                <button id="chat-close-btn" type="button" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E] transition-colors" aria-label="চ্যাট বন্ধ করুন">
+                <button id="chat-close-btn" type="button" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)] transition-colors" aria-label="চ্যাট বন্ধ করুন">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <div class="mt-2.5 pt-2 border-t border-[#242933] flex items-center justify-between">
+            <div class="mt-2.5 pt-2 border-t border-[var(--theme-border-subtle)] flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <span class="text-[10px] text-[#9CA3AF] font-medium">মডেল:</span>
-                <button id="chat-mode-toggle" type="button" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#D4AF37] bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 px-2 py-0.5 rounded-lg border border-[#242933] transition-colors">
+                <span class="text-[10px] text-[var(--theme-text-muted)] font-medium">মডেল:</span>
+                <button id="chat-mode-toggle" type="button" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--theme-accent)] bg-[var(--theme-accent-10)] hover:bg-[var(--theme-accent-20)] px-2 py-0.5 rounded-lg border border-[var(--theme-border-subtle)] transition-colors">
                   <i data-lucide="${currentMode.icon}" class="w-3.5 h-3.5 ${currentMode.iconColor}"></i>
                   <span>${currentMode.badge}</span>
                 </button>
               </div>
-              <span class="text-[10px] text-[#9CA3AF]">মাল্টি-টার্ন কথোপকথন</span>
+              <span class="text-[10px] text-[var(--theme-text-muted)]">মাল্টি-টার্ন কথোপকথন</span>
             </div>
 
             ${
               state.chatShowModeSelector
                 ? `
-              <div class="mt-2 p-1.5 rounded-xl bg-[#0A0B0E]/90 border border-[#242933] space-y-1 text-xs">
+              <div class="mt-2 p-1.5 rounded-xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-1 text-xs">
                 ${MODEL_MODES.map(
                   (mode) => `
                   <button
@@ -4037,17 +4309,17 @@ import { AuraSupabase } from './lib/supabase';
                     data-chat-mode="${mode.id}"
                     class="w-full text-left p-2 rounded-lg flex items-start gap-2.5 transition-all ${
                       state.chatSelectedMode === mode.id
-                        ? 'bg-[#D4AF37]/20 border border-[#D4AF37]/55 text-[#F5F5F7]'
-                        : 'hover:bg-[#0A0B0E] text-[#9CA3AF]'
+                        ? 'bg-[var(--theme-accent-20)] border border-[var(--theme-accent-55)] text-[var(--theme-text)]'
+                        : 'hover:bg-[var(--theme-bg)] text-[var(--theme-text-muted)]'
                     }"
                   >
                     <div class="mt-0.5"><i data-lucide="${mode.icon}" class="w-3.5 h-3.5 ${mode.iconColor}"></i></div>
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center justify-between">
                         <span class="font-bold text-xs">${mode.name}</span>
-                        <span class="text-[9px] text-[#D4AF37] font-mono">${mode.badge}</span>
+                        <span class="text-[9px] text-[var(--theme-accent)] font-mono">${mode.badge}</span>
                       </div>
-                      <p class="text-[10px] text-[#9CA3AF] line-clamp-1 mt-0.5">${mode.description}</p>
+                      <p class="text-[10px] text-[var(--theme-text-muted)] line-clamp-1 mt-0.5">${mode.description}</p>
                     </div>
                   </button>
                 `
@@ -4058,7 +4330,7 @@ import { AuraSupabase } from './lib/supabase';
             }
           </div>
 
-          <div id="chat-thread-box" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs bg-[#0A0B0E]/40">
+          <div id="chat-thread-box" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs bg-[var(--theme-bg-40)]">
             ${state.chatMessages
               .map(
                 (msg) => `
@@ -4066,25 +4338,25 @@ import { AuraSupabase } from './lib/supabase';
                 <div class="max-w-[88%] p-3 rounded-2xl leading-relaxed ${
                   msg.sender === 'user'
                     ? 'btn-champagne-gold font-semibold rounded-br-sm'
-                    : 'bg-[#13161C] border border-[#242933] text-[#F5F5F7] rounded-bl-sm shadow-sm'
+                    : 'bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] text-[var(--theme-text)] rounded-bl-sm shadow-sm'
                 }">
                   <p class="whitespace-pre-line">${escapeHtml(msg.text)}</p>
                 </div>
-                <div class="flex items-center gap-2 text-[9px] text-[#9CA3AF] mt-1 px-1">
+                <div class="flex items-center gap-2 text-[9px] text-[var(--theme-text-muted)] mt-1 px-1">
                   <span>${escapeHtml(msg.timestamp)}</span>
-                  ${msg.modelUsed ? `<span class="text-[#D4AF37] font-mono">· ${escapeHtml(msg.modelUsed)}</span>` : ''}
+                  ${msg.modelUsed ? `<span class="text-[var(--theme-accent)] font-mono">· ${escapeHtml(msg.modelUsed)}</span>` : ''}
                 </div>
                 ${
                   msg.chips && msg.chips.length > 0
                     ? `
                   <div class="flex flex-col gap-1.5 mt-2.5 w-full">
-                    <span class="text-[10px] font-semibold text-[#9CA3AF]">পরামর্শ ও প্রশ্ন:</span>
+                    <span class="text-[10px] font-semibold text-[var(--theme-text-muted)]">পরামর্শ ও প্রশ্ন:</span>
                     ${msg.chips
                       .map(
                         (chip) => `
-                      <button type="button" data-chat-chip="${escapeHtml(chip)}" class="text-left px-3 py-1.5 rounded-xl bg-[#0A0B0E]/90 hover:bg-[#D4AF37]/15 text-[#D4AF37] text-[11px] font-medium border border-[#242933] hover:border-[#D4AF37] transition-all flex items-center justify-between">
+                      <button type="button" data-chat-chip="${escapeHtml(chip)}" class="text-left px-3 py-1.5 rounded-xl bg-[var(--theme-bg-90)] hover:bg-[var(--theme-accent-15)] text-[var(--theme-accent)] text-[11px] font-medium border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] transition-all flex items-center justify-between">
                         <span class="line-clamp-1">${escapeHtml(chip)}</span>
-                        <i data-lucide="sparkles" class="w-3 h-3 text-[#D4AF37] shrink-0 ml-1.5"></i>
+                        <i data-lucide="sparkles" class="w-3 h-3 text-[var(--theme-accent)] shrink-0 ml-1.5"></i>
                       </button>
                     `
                       )
@@ -4101,25 +4373,25 @@ import { AuraSupabase } from './lib/supabase';
             ${
               state.chatIsTyping
                 ? `
-              <div class="flex items-center gap-2 p-2.5 rounded-xl bg-[#13161C] text-[#D4AF37] text-[11px] w-36 border border-[#242933]">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-bounce"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-bounce"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-bounce"></span>
-                <span class="text-[10px] text-[#9CA3AF]">ভাবছে...</span>
+              <div class="flex items-center gap-2 p-2.5 rounded-xl bg-[var(--theme-surface)] text-[var(--theme-accent)] text-[11px] w-36 border border-[var(--theme-border-subtle)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)] animate-bounce"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)] animate-bounce"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)] animate-bounce"></span>
+                <span class="text-[10px] text-[var(--theme-text-muted)]">ভাবছে...</span>
               </div>
             `
                 : ''
             }
           </div>
 
-          <form id="chat-send-form" class="p-3 bg-[#13161C] border-t border-[#242933] flex gap-2">
+          <form id="chat-send-form" class="p-3 bg-[var(--theme-surface)] border-t border-[var(--theme-border-subtle)] flex gap-2">
             <input
               id="chat-text-input"
               type="text"
               placeholder="ঘড়ির মেকানিজম বা ডেলিভারি নিয়ে প্রশ্ন লিখুন..."
               value="${escapeHtml(state.chatInput)}"
               ${state.chatIsTyping ? 'disabled' : ''}
-              class="flex-1 px-3.5 py-2.5 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37] disabled:opacity-50"
+              class="flex-1 px-3.5 py-2.5 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] disabled:opacity-50"
             />
             <button
               type="submit"
@@ -4138,18 +4410,18 @@ import { AuraSupabase } from './lib/supabase';
       <button
         id="chat-toggle-btn"
         type="button"
-        class="glass-panel glass-panel-hover flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 text-[#F5F5F7] rounded-2xl transition-all transform hover:scale-105 active:scale-95 group"
+        class="glass-panel glass-panel-hover flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 text-[var(--theme-text)] rounded-2xl transition-all transform hover:scale-105 active:scale-95 group"
         aria-label="Toggle Aura Assistant AI Chat"
       >
         <div class="btn-champagne-gold w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform">
           <i data-lucide="bot" class="w-4 h-4"></i>
         </div>
         <div class="flex flex-col text-left">
-          <span class="text-[11px] sm:text-xs font-bold text-[#F5F5F7] tracking-wide uppercase font-['Outfit',sans-serif] flex items-center gap-1">
+          <span class="text-[11px] sm:text-xs font-bold text-[var(--theme-text)] tracking-wide uppercase font-['Outfit',sans-serif] flex items-center gap-1">
             <span>Aura AI</span>
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           </span>
-          <span class="hidden sm:inline text-[10px] text-[#D4AF37] font-medium">AI Horology Help</span>
+          <span class="hidden sm:inline text-[10px] text-[var(--theme-accent)] font-medium">AI Horology Help</span>
         </div>
       </button>
     `;
@@ -4232,11 +4504,11 @@ import { AuraSupabase } from './lib/supabase';
 
     const getOrderStatusBadgeCls = (status) => {
       const s = String(status || '').trim().toLowerCase();
-      if (s === 'delivered') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-      if (s === 'out for delivery') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-      if (s === 'packed') return 'bg-[#D4AF37]/20 text-[#D4AF37] border-[#D4AF37]/40';
-      if (s === 'verified') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
-      return 'bg-[#13161C] text-[#F5F5F7] border-[#242933]';
+      if (s === 'delivered') return 'bg-emerald-500/20 text-[var(--theme-success-text)] border-emerald-500/40';
+      if (s === 'out for delivery') return 'bg-amber-500/20 text-[var(--theme-warning-text)] border-amber-500/40';
+      if (s === 'packed') return 'bg-[var(--theme-accent-20)] text-[var(--theme-accent)] border-[var(--theme-accent-40)]';
+      if (s === 'verified') return 'bg-sky-500/20 text-[var(--theme-info-text)] border-sky-500/40';
+      return 'bg-[var(--theme-surface)] text-[var(--theme-text)] border-[var(--theme-border-subtle)]';
     };
 
     const toWaDigits = (phone) => {
@@ -4297,11 +4569,11 @@ import { AuraSupabase } from './lib/supabase';
 
     const renderOrdersRowsHtml = () => {
       if (state.adminOrdersLoading) {
-        return `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">গ্রাহকদের অর্ডার Supabase থেকে লোড হচ্ছে...</td></tr>`;
+        return `<tr><td colspan="6" class="p-8 text-center text-[var(--theme-text-muted)] text-xs">গ্রাহকদের অর্ডার Supabase থেকে লোড হচ্ছে...</td></tr>`;
       }
       const list = getFilteredOrders();
       if (list.length === 0) {
-        return `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">${
+        return `<tr><td colspan="6" class="p-8 text-center text-[var(--theme-text-muted)] text-xs">${
           state.orders.length === 0
             ? 'এখনও কোনো অর্ডার পাওয়া যায়নি। নতুন অর্ডার আসলে এখানে দেখা যাবে।'
             : 'সার্চ বা ফিল্টার অনুযায়ী কোনো অর্ডার পাওয়া যায়নি।'
@@ -4311,41 +4583,41 @@ import { AuraSupabase } from './lib/supabase';
         .map((ord) => {
           const waNum = toWaDigits(ord.phone);
           return `
-            <tr class="hover:bg-[#171B23]/70 transition-colors align-top">
+            <tr class="hover:bg-[var(--theme-surface-elevated)] transition-colors align-top">
               <td class="p-3.5 whitespace-nowrap">
-                <span class="font-bold text-[#F5F5F7] font-mono block">${escapeHtml(ord.orderNumber)}</span>
-                <span class="text-[10px] text-[#D4AF37] font-mono block mt-0.5">${escapeHtml(ord.warrantySerial)}</span>
-                <span class="text-[10px] text-[#9CA3AF] block mt-0.5">${escapeHtml(ord.orderDate || '—')}</span>
+                <span class="font-bold text-[var(--theme-text)] font-mono block">${escapeHtml(ord.orderNumber)}</span>
+                <span class="text-[10px] text-[var(--theme-accent)] font-mono block mt-0.5">${escapeHtml(ord.warrantySerial)}</span>
+                <span class="text-[10px] text-[var(--theme-text-muted)] block mt-0.5">${escapeHtml(ord.orderDate || '—')}</span>
               </td>
               <td class="p-3.5 min-w-[210px]">
-                <span class="font-bold text-[#F5F5F7] block">${escapeHtml(ord.customerName)}</span>
+                <span class="font-bold text-[var(--theme-text)] block">${escapeHtml(ord.customerName)}</span>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="text-[11px] text-[#D4AF37] font-mono">${escapeHtml(ord.phone)}</span>
-                  <button type="button" data-copy-phone="${escapeHtml(ord.phone)}" class="p-1 rounded bg-[#13161C] hover:bg-[#D4AF37] text-[#9CA3AF] hover:text-[#0A0B0E] border border-[#242933] transition-colors" title="নম্বর কপি করুন" aria-label="নম্বর কপি করুন">
+                  <span class="text-[11px] text-[var(--theme-accent)] font-mono">${escapeHtml(ord.phone)}</span>
+                  <button type="button" data-copy-phone="${escapeHtml(ord.phone)}" class="p-1 rounded bg-[var(--theme-surface)] hover:bg-[var(--theme-accent)] text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] transition-colors" title="নম্বর কপি করুন" aria-label="নম্বর কপি করুন">
                     <i data-lucide="copy" class="w-3 h-3"></i>
                   </button>
-                  <a href="tel:${escapeHtml(ord.phone)}" class="p-1 rounded bg-[#13161C] hover:bg-sky-500/20 text-sky-400 border border-[#242933] transition-colors" title="সরাসরি কল করুন" aria-label="কল করুন">
+                  <a href="tel:${escapeHtml(ord.phone)}" class="p-1 rounded bg-[var(--theme-surface)] hover:bg-sky-500/20 text-[var(--theme-info-text)] border border-[var(--theme-border-subtle)] transition-colors" title="সরাসরি কল করুন" aria-label="কল করুন">
                     <i data-lucide="phone" class="w-3 h-3"></i>
                   </a>
-                  <a href="https://wa.me/${escapeHtml(waNum)}" target="_blank" rel="noreferrer" class="p-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ করুন" aria-label="হোয়াটসঅ্যাপ">
+                  <a href="https://wa.me/${escapeHtml(waNum)}" target="_blank" rel="noreferrer" class="p-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-[var(--theme-success-text)] border border-emerald-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ করুন" aria-label="হোয়াটসঅ্যাপ">
                     <i data-lucide="message-circle" class="w-3 h-3"></i>
                   </a>
                 </div>
-                <p class="text-[10px] text-[#9CA3AF] mt-1 leading-relaxed max-w-[230px] break-words">${escapeHtml(ord.address)}</p>
-                ${ord.notes ? `<p class="text-[10px] text-[#D4AF37]/80 italic mt-0.5">নোট: ${escapeHtml(ord.notes)}</p>` : ''}
+                <p class="text-[10px] text-[var(--theme-text-muted)] mt-1 leading-relaxed max-w-[230px] break-words">${escapeHtml(ord.address)}</p>
+                ${ord.notes ? `<p class="text-[10px] text-[var(--theme-accent)] italic mt-0.5">নোট: ${escapeHtml(ord.notes)}</p>` : ''}
               </td>
               <td class="p-3.5 min-w-[160px]">
-                <span class="text-[#F5F5F7] font-medium block">${escapeHtml(ord.watchTitle)}</span>
-                <span class="text-[10px] text-[#9CA3AF] block mt-0.5">পরিমাণ: <strong class="text-[#F5F5F7]">${ord.quantity} টি</strong> · ${ord.location === 'inside' ? 'ঢাকা সিটি' : 'ঢাকার বাইরে'}</span>
-                <span class="text-[10px] text-[#9CA3AF]/80 block mt-0.5">${escapeHtml(ord.courierName || '')}</span>
+                <span class="text-[var(--theme-text)] font-medium block">${escapeHtml(ord.watchTitle)}</span>
+                <span class="text-[10px] text-[var(--theme-text-muted)] block mt-0.5">পরিমাণ: <strong class="text-[var(--theme-text)]">${ord.quantity} টি</strong> · ${ord.location === 'inside' ? 'ঢাকা সিটি' : 'ঢাকার বাইরে'}</span>
+                <span class="text-[10px] text-[var(--theme-text-muted)] block mt-0.5">${escapeHtml(ord.courierName || '')}</span>
               </td>
               <td class="p-3.5 whitespace-nowrap">
-                <span class="font-bold text-[#D4AF37] tabular-nums block">${formatBDT(ord.grandTotal)}</span>
-                ${ord.couponCode ? `<span class="text-[10px] text-emerald-400 font-mono">কুপন: ${escapeHtml(ord.couponCode)}</span>` : ''}
+                <span class="font-bold text-[var(--theme-accent)] tabular-nums block">${formatBDT(ord.grandTotal)}</span>
+                ${ord.couponCode ? `<span class="text-[10px] text-[var(--theme-success-text)] font-mono">কুপন: ${escapeHtml(ord.couponCode)}</span>` : ''}
               </td>
               <td class="p-3.5 whitespace-nowrap">
                 <span class="px-2 py-0.5 rounded border text-[10px] font-bold inline-block mb-1.5 ${getOrderStatusBadgeCls(ord.status)}">${escapeHtml(getStatusBn(ord.status))}</span>
-                <select data-admin-ord-status="${escapeHtml(ord.id)}" class="block w-full px-2 py-1 bg-[#13161C] border border-[#242933] rounded-lg text-[#D4AF37] text-[11px] font-semibold focus:outline-none focus:border-[#D4AF37] cursor-pointer">
+                <select data-admin-ord-status="${escapeHtml(ord.id)}" class="block w-full px-2 py-1 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-lg text-[var(--theme-accent)] text-[11px] font-semibold focus:outline-none focus:border-[var(--theme-accent)] cursor-pointer">
                   ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
                     .map((s) => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
                     .join('')}
@@ -4353,10 +4625,10 @@ import { AuraSupabase } from './lib/supabase';
               </td>
               <td class="p-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" data-admin-ord-edit="${escapeHtml(ord.id)}" class="p-1.5 rounded-lg bg-[#13161C] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E] transition-colors border border-[#242933]" title="অর্ডার এডিট করুন" aria-label="অর্ডার এডিট">
+                  <button type="button" data-admin-ord-edit="${escapeHtml(ord.id)}" class="p-1.5 rounded-lg bg-[var(--theme-surface)] text-[var(--theme-accent)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] transition-colors border border-[var(--theme-border-subtle)]" title="অর্ডার এডিট করুন" aria-label="অর্ডার এডিট">
                     <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button type="button" data-admin-ord-del="${escapeHtml(ord.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] transition-colors border border-rose-500/30" title="অর্ডার ডিলিট করুন" aria-label="অর্ডার ডিলিট">
+                  <button type="button" data-admin-ord-del="${escapeHtml(ord.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-[var(--theme-danger-text)] hover:bg-rose-500 hover:text-[var(--theme-text)] transition-colors border border-rose-500/30" title="অর্ডার ডিলিট করুন" aria-label="অর্ডার ডিলিট">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -4370,50 +4642,50 @@ import { AuraSupabase } from './lib/supabase';
     const renderProductsRowsHtml = () => {
       const list = getFilteredProducts();
       if (list.length === 0) {
-        return `<tr><td colspan="6" class="p-8 text-center text-[#9CA3AF] text-xs">সার্চ বা ফিল্টার অনুযায়ী কোনো ঘড়ি পাওয়া যায়নি।</td></tr>`;
+        return `<tr><td colspan="6" class="p-8 text-center text-[var(--theme-text-muted)] text-xs">সার্চ বা ফিল্টার অনুযায়ী কোনো ঘড়ি পাওয়া যায়নি।</td></tr>`;
       }
       return list
         .map((w) => {
           const rowDiscPct = calculateDiscountPercent(w.originalPrice, w.price);
           const stCls =
             w.stockStatus === 'Limited Edition'
-              ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]'
+              ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]'
               : w.stockStatus === 'Few Left'
-              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+              ? 'bg-rose-500/20 text-[var(--theme-danger-text)] border border-rose-500/30'
               : w.stockStatus === 'Out of Stock'
-              ? 'bg-[#13161C] text-[#9CA3AF] border border-[#242933]'
-              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+              ? 'bg-[var(--theme-surface)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
+              : 'bg-emerald-500/20 text-[var(--theme-success-text)] border border-emerald-500/30';
           return `
-            <tr class="hover:bg-[#171B23]/70 transition-colors">
+            <tr class="hover:bg-[var(--theme-surface-elevated)] transition-colors">
               <td class="p-3.5">
                 <div class="flex items-center gap-3">
-                  <img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="w-11 h-11 rounded-lg object-cover bg-[#0A0B0E] shrink-0 border border-[#242933]" referrerpolicy="no-referrer" />
+                  <img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="w-11 h-11 rounded-lg object-cover bg-[var(--theme-bg)] shrink-0 border border-[var(--theme-border-subtle)]" referrerpolicy="no-referrer" />
                   <div class="min-w-0 max-w-[250px]">
                     <div class="flex items-center gap-1.5">
-                      <span class="font-bold text-[#F5F5F7] truncate">${escapeHtml(w.title)}</span>
-                      ${w.featured ? '<span class="px-1.5 py-0.5 rounded bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/30 text-[9px] font-bold uppercase shrink-0">Featured</span>' : ''}
+                      <span class="font-bold text-[var(--theme-text)] truncate">${escapeHtml(w.title)}</span>
+                      ${w.featured ? '<span class="px-1.5 py-0.5 rounded bg-[var(--theme-accent-20)] text-[var(--theme-accent)] border border-[var(--theme-accent-30)] text-[9px] font-bold uppercase shrink-0">Featured</span>' : ''}
                     </div>
-                    <span class="text-[10px] text-[#9CA3AF] block truncate">${escapeHtml(w.caseDiameter)} · ${escapeHtml(w.movement)}</span>
-                    <span class="text-[10px] text-[#9CA3AF]/80 block truncate mt-0.5">${escapeHtml(w.descriptionBn || w.description || '')}</span>
+                    <span class="text-[10px] text-[var(--theme-text-muted)] block truncate">${escapeHtml(w.caseDiameter)} · ${escapeHtml(w.movement)}</span>
+                    <span class="text-[10px] text-[var(--theme-text-muted)] block truncate mt-0.5">${escapeHtml(w.descriptionBn || w.description || '')}</span>
                   </div>
                 </div>
               </td>
-              <td class="p-3.5 text-[#F5F5F7] font-medium whitespace-nowrap">${escapeHtml(catBnMap[w.category] || w.category)}</td>
+              <td class="p-3.5 text-[var(--theme-text)] font-medium whitespace-nowrap">${escapeHtml(catBnMap[w.category] || w.category)}</td>
               <td class="p-3.5 whitespace-nowrap">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-[#D4AF37] tabular-nums">${formatBDT(w.price)}</span>
-                  ${rowDiscPct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold">-${rowDiscPct}%</span>` : ''}
+                  <span class="font-bold text-[var(--theme-accent)] tabular-nums">${formatBDT(w.price)}</span>
+                  ${rowDiscPct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-[var(--theme-danger-text)] border border-rose-500/30 text-[10px] font-bold">-${rowDiscPct}%</span>` : ''}
                 </div>
-                ${w.originalPrice ? `<span class="text-[10px] text-[#9CA3AF] line-through tabular-nums block">রেগুলার: ${formatBDT(w.originalPrice)}</span>` : ''}
+                ${w.originalPrice ? `<span class="text-[10px] text-[var(--theme-text-muted)] line-through tabular-nums block">রেগুলার: ${formatBDT(w.originalPrice)}</span>` : ''}
               </td>
               <td class="p-3.5 whitespace-nowrap">
-                <span class="tabular-nums font-semibold text-[#F5F5F7]">${w.stockCount} টি</span>
+                <span class="tabular-nums font-semibold text-[var(--theme-text)]">${w.stockCount} টি</span>
               </td>
               <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${stCls}">${escapeHtml(getStockStatusBn(w.stockStatus))}</span></td>
               <td class="p-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" data-admin-prod-edit="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-[#13161C] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E] transition-colors border border-[#242933]" aria-label="${escapeHtml(w.title)} সম্পাদনা করুন" title="সম্পূর্ণ তথ্য সম্পাদনা"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" data-admin-prod-del="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] transition-colors border border-rose-500/30" aria-label="${escapeHtml(w.title)} মুছে ফেলুন" title="স্টোর থেকে ডিলিট করুন"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-admin-prod-edit="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-[var(--theme-surface)] text-[var(--theme-accent)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] transition-colors border border-[var(--theme-border-subtle)]" aria-label="${escapeHtml(w.title)} সম্পাদনা করুন" title="সম্পূর্ণ তথ্য সম্পাদনা"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-admin-prod-del="${escapeHtml(w.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-[var(--theme-danger-text)] hover:bg-rose-500 hover:text-[var(--theme-text)] transition-colors border border-rose-500/30" aria-label="${escapeHtml(w.title)} মুছে ফেলুন" title="স্টোর থেকে ডিলিট করুন"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
               </td>
             </tr>
@@ -4425,50 +4697,50 @@ import { AuraSupabase } from './lib/supabase';
     const renderReviewsCardsHtml = () => {
       const list = getFilteredReviews();
       if (list.length === 0) {
-        return `<div class="p-8 text-center text-[#9CA3AF] text-xs rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">কোনো রিভিউ পাওয়া যায়নি।</div>`;
+        return `<div class="p-8 text-center text-[var(--theme-text-muted)] text-xs rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-90)]">কোনো রিভিউ পাওয়া যায়নি।</div>`;
       }
       return `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           ${list
             .map(
               (rev) => `
-            <div class="p-4 rounded-2xl bg-[#0A0B0E]/90 border ${rev.verified ? 'border-[rgba(212,175,55,0.3)]' : 'border-[#242933]'} flex flex-col justify-between gap-3">
+            <div class="p-4 rounded-2xl bg-[var(--theme-bg-90)] border ${rev.verified ? 'border-[var(--theme-border)]' : 'border-[var(--theme-border-subtle)]'} flex flex-col justify-between gap-3">
               <div class="space-y-2">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="flex items-center gap-2 flex-wrap">
-                      <span class="font-bold text-[#F5F5F7] text-xs">${escapeHtml(rev.name)}</span>
-                      <span class="text-[10px] text-[#9CA3AF]">· ${escapeHtml(rev.city)}</span>
-                      <span class="text-[10px] text-[#9CA3AF]">· ${escapeHtml(rev.date)}</span>
+                      <span class="font-bold text-[var(--theme-text)] text-xs">${escapeHtml(rev.name)}</span>
+                      <span class="text-[10px] text-[var(--theme-text-muted)]">· ${escapeHtml(rev.city)}</span>
+                      <span class="text-[10px] text-[var(--theme-text-muted)]">· ${escapeHtml(rev.date)}</span>
                     </div>
-                    <span class="text-[11px] font-semibold text-[#D4AF37] block mt-0.5">${escapeHtml(rev.watchModel)}</span>
+                    <span class="text-[11px] font-semibold text-[var(--theme-accent)] block mt-0.5">${escapeHtml(rev.watchModel)}</span>
                   </div>
-                  <div class="flex items-center gap-0.5 text-[#D4AF37] shrink-0">
+                  <div class="flex items-center gap-0.5 text-[var(--theme-accent)] shrink-0">
                     ${[1, 2, 3, 4, 5]
-                      .map((i) => `<i data-lucide="star" class="w-3 h-3 ${i <= rev.rating ? 'fill-current text-[#D4AF37]' : 'text-[#9CA3AF]/40'}"></i>`)
+                      .map((i) => `<i data-lucide="star" class="w-3 h-3 ${i <= rev.rating ? 'fill-current text-[var(--theme-accent)]' : 'text-[var(--theme-text-muted)]'}"></i>`)
                       .join('')}
                   </div>
                 </div>
-                <p class="text-xs text-[#9CA3AF] leading-relaxed">"${escapeHtml(rev.comment)}"</p>
+                <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">"${escapeHtml(rev.comment)}"</p>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#242933]">
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--theme-border-subtle)]">
                 <button
                   type="button"
                   data-admin-rev-verify="${escapeHtml(rev.id)}"
                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-colors ${
                     rev.verified
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
-                      : 'bg-[#13161C] text-[#9CA3AF] border-[#242933] hover:border-[#D4AF37] hover:text-[#D4AF37]'
+                      ? 'bg-emerald-500/15 text-[var(--theme-success-text)] border-emerald-500/40 hover:bg-emerald-500/25'
+                      : 'bg-[var(--theme-surface)] text-[var(--theme-text-muted)] border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]'
                   }"
                 >
                   <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
                   <span>${rev.verified ? 'ভেরিফাইড ব্যাজ সক্রিয়' : 'ভেরিফাইড ব্যাজ দিন'}</span>
                 </button>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" data-admin-rev-edit="${escapeHtml(rev.id)}" class="px-2.5 py-1 rounded-lg bg-[#13161C] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0A0B0E] border border-[#242933] text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                  <button type="button" data-admin-rev-edit="${escapeHtml(rev.id)}" class="px-2.5 py-1 rounded-lg bg-[var(--theme-surface)] text-[var(--theme-accent)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] text-[11px] font-semibold flex items-center gap-1 transition-colors">
                     <i data-lucide="edit-2" class="w-3 h-3"></i><span>এডিট</span>
                   </button>
-                  <button type="button" data-admin-rev-del="${escapeHtml(rev.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-[#F5F5F7] border border-rose-500/30 text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                  <button type="button" data-admin-rev-del="${escapeHtml(rev.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-[var(--theme-danger-text)] hover:bg-rose-500 hover:text-[var(--theme-text)] border border-rose-500/30 text-[11px] font-semibold flex items-center gap-1 transition-colors">
                     <i data-lucide="trash-2" class="w-3 h-3"></i><span>ডিলিট</span>
                   </button>
                 </div>
@@ -4485,19 +4757,19 @@ import { AuraSupabase } from './lib/supabase';
       if (state.adminConfirmModal) {
         const cm = state.adminConfirmModal;
         return `
-          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-sm">
-            <div class="w-full max-w-md rounded-2xl bg-[#13161C] border border-rose-500/40 p-6 shadow-2xl space-y-4">
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-sm">
+            <div class="w-full max-w-md rounded-2xl bg-[var(--theme-surface)] border border-rose-500/40 p-6 shadow-2xl space-y-4">
               <div class="flex items-center gap-3">
-                <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 shrink-0">
+                <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-[var(--theme-danger-text)] shrink-0">
                   <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
                 <div>
-                  <h4 class="text-sm font-bold text-[#F5F5F7]">${escapeHtml(cm.title)}</h4>
-                  <p class="text-xs text-[#9CA3AF] mt-0.5">${escapeHtml(cm.message)}</p>
+                  <h4 class="text-sm font-bold text-[var(--theme-text)]">${escapeHtml(cm.title)}</h4>
+                  <p class="text-xs text-[var(--theme-text-muted)] mt-0.5">${escapeHtml(cm.message)}</p>
                 </div>
               </div>
-              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#242933]">
-                <button type="button" id="admin-confirm-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] hover:bg-[#1E232D] border border-[#242933] text-[#9CA3AF] text-xs font-semibold transition-colors">বাতিল</button>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--theme-border-subtle)]">
+                <button type="button" id="admin-confirm-cancel" class="px-4 py-2 rounded-xl bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] border border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-xs font-semibold transition-colors">বাতিল</button>
                 <button type="button" id="admin-confirm-proceed" ${state.adminSavingAction ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors disabled:opacity-60">
                   ${state.adminSavingAction ? 'মুছে ফেলা হচ্ছে...' : 'হ্যাঁ, স্থায়ীভাবে ডিলিট করুন'}
                 </button>
@@ -4510,44 +4782,44 @@ import { AuraSupabase } from './lib/supabase';
       if (state.adminOrderModal) {
         const d = state.adminOrderModal.draft;
         return `
-          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-sm overflow-y-auto">
-            <div class="w-full max-w-lg rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.25)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
-              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-lg rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border-subtle)]">
                 <div>
-                  <h4 class="text-sm font-bold text-[#F5F5F7]">অর্ডার তথ্য সম্পাদনা (${escapeHtml(d.orderNumber)})</h4>
-                  <p class="text-[11px] text-[#9CA3AF]">ফোনে গ্রাহকের অনুরোধ অনুযায়ী তথ্য আপডেট করুন</p>
+                  <h4 class="text-sm font-bold text-[var(--theme-text)]">অর্ডার তথ্য সম্পাদনা (${escapeHtml(d.orderNumber)})</h4>
+                  <p class="text-[11px] text-[var(--theme-text-muted)]">ফোনে গ্রাহকের অনুরোধ অনুযায়ী তথ্য আপডেট করুন</p>
                 </div>
-                <button type="button" id="admin-order-modal-close" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]">
+                <button type="button" id="admin-order-modal-close" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
               <form id="admin-order-edit-form" class="space-y-3 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="adm-ord-name" class="text-[#F5F5F7] font-semibold block mb-1">গ্রাহকের নাম</label>
-                    <input id="adm-ord-name" type="text" required value="${escapeHtml(d.customerName)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-ord-name" class="text-[var(--theme-text)] font-semibold block mb-1">গ্রাহকের নাম</label>
+                    <input id="adm-ord-name" type="text" required value="${escapeHtml(d.customerName)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-ord-phone" class="text-[#F5F5F7] font-semibold block mb-1">মোবাইল নম্বর</label>
-                    <input id="adm-ord-phone" type="text" required value="${escapeHtml(d.phone)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] font-mono focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-ord-phone" class="text-[var(--theme-text)] font-semibold block mb-1">মোবাইল নম্বর</label>
+                    <input id="adm-ord-phone" type="text" required value="${escapeHtml(d.phone)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] font-mono focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                 </div>
                 <div>
-                  <label for="adm-ord-address" class="text-[#F5F5F7] font-semibold block mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা</label>
-                  <textarea id="adm-ord-address" rows="2" required class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(d.address)}</textarea>
+                  <label for="adm-ord-address" class="text-[var(--theme-text)] font-semibold block mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা</label>
+                  <textarea id="adm-ord-address" rows="2" required class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(d.address)}</textarea>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label for="adm-ord-courier" class="text-[#F5F5F7] font-semibold block mb-1">কুরিয়ার পার্টনার</label>
-                    <input id="adm-ord-courier" type="text" required value="${escapeHtml(d.courierName)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-ord-courier" class="text-[var(--theme-text)] font-semibold block mb-1">কুরিয়ার পার্টনার</label>
+                    <input id="adm-ord-courier" type="text" required value="${escapeHtml(d.courierName)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-ord-total" class="text-[#F5F5F7] font-semibold block mb-1">সর্বমোট (৳ BDT)</label>
-                    <input id="adm-ord-total" type="number" min="0" required value="${Number(d.grandTotal) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#D4AF37] font-bold focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-ord-total" class="text-[var(--theme-text)] font-semibold block mb-1">সর্বমোট (৳ BDT)</label>
+                    <input id="adm-ord-total" type="number" min="0" required value="${Number(d.grandTotal) || 0}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-ord-status" class="text-[#F5F5F7] font-semibold block mb-1">ডেলিভারি স্ট্যাটাস</label>
-                    <select id="adm-ord-status" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
+                    <label for="adm-ord-status" class="text-[var(--theme-text)] font-semibold block mb-1">ডেলিভারি স্ট্যাটাস</label>
+                    <select id="adm-ord-status" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]">
                       ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
                         .map((s) => `<option value="${s}" ${d.status === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
                         .join('')}
@@ -4555,11 +4827,11 @@ import { AuraSupabase } from './lib/supabase';
                   </div>
                 </div>
                 <div>
-                  <label for="adm-ord-notes" class="text-[#F5F5F7] font-semibold block mb-1">বিশেষ নোট (Notes)</label>
-                  <input id="adm-ord-notes" type="text" value="${escapeHtml(d.notes || '')}" placeholder="ডেলিভারি সংক্রান্ত নোট..." class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  <label for="adm-ord-notes" class="text-[var(--theme-text)] font-semibold block mb-1">বিশেষ নোট (Notes)</label>
+                  <input id="adm-ord-notes" type="text" value="${escapeHtml(d.notes || '')}" placeholder="ডেলিভারি সংক্রান্ত নোট..." class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                 </div>
-                <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#242933]">
-                  <button type="button" id="admin-order-modal-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] border border-[#242933] text-[#9CA3AF] font-semibold hover:text-[#F5F5F7]">বাতিল</button>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-[var(--theme-border-subtle)]">
+                  <button type="button" id="admin-order-modal-cancel" class="px-4 py-2 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] font-semibold hover:text-[var(--theme-text)]">বাতিল</button>
                   <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
                     ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : 'অর্ডার আপডেট করুন'}
                   </button>
@@ -4575,20 +4847,20 @@ import { AuraSupabase } from './lib/supabase';
         const d = pm.draft;
         const discPct = calculateDiscountPercent(d.originalPrice, d.price);
         return `
-          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-start justify-center p-3 sm:p-6 bg-[#0A0B0E]/85 backdrop-blur-sm overflow-y-auto">
-            <div class="w-full max-w-3xl rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.25)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
-              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-start justify-center p-3 sm:p-6 bg-[var(--theme-backdrop)] backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-3xl rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border-subtle)]">
                 <div>
-                  <h4 class="text-sm sm:text-base font-bold text-[#F5F5F7]">
+                  <h4 class="text-sm sm:text-base font-bold text-[var(--theme-text)]">
                     ${pm.mode === 'edit' ? `ঘড়ি সম্পাদনা: ${escapeHtml(d.title)}` : 'লাইভ স্টোরে নতুন ঘড়ি যোগ করুন'}
                   </h4>
-                  <p class="text-[11px] text-[#9CA3AF]">সংরক্ষণের সাথে সাথে Supabase এবং স্টোরফ্রন্টে আপডেট হবে</p>
+                  <p class="text-[11px] text-[var(--theme-text-muted)]">সংরক্ষণের সাথে সাথে Supabase এবং স্টোরফ্রন্টে আপডেট হবে</p>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span id="adm-modal-discount-badge" class="px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">
+                  <span id="adm-modal-discount-badge" class="px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-500/40 text-[var(--theme-danger-text)] text-[10px] font-bold">
                     ${discPct > 0 ? `🔥 ${toBanglaDigits(discPct)}% ছাড়` : 'রেগুলার মূল্য'}
                   </span>
-                  <button type="button" id="admin-prod-modal-close" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]">
+                  <button type="button" id="admin-prod-modal-close" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]">
                     <i data-lucide="x" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -4597,12 +4869,12 @@ import { AuraSupabase } from './lib/supabase';
               <form id="admin-product-form" class="space-y-3.5 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
-                    <label for="adm-prod-title" class="text-[#F5F5F7] font-semibold block mb-1">ঘড়ির নাম (Title)</label>
-                    <input id="adm-prod-title" type="text" required value="${escapeHtml(d.title)}" placeholder="Aura Sapphire Chronograph" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-title" class="text-[var(--theme-text)] font-semibold block mb-1">ঘড়ির নাম (Title)</label>
+                    <input id="adm-prod-title" type="text" required value="${escapeHtml(d.title)}" placeholder="Aura Sapphire Chronograph" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-prod-category" class="text-[#F5F5F7] font-semibold block mb-1">ক্যাটাগরি (Category)</label>
-                    <select id="adm-prod-category" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
+                    <label for="adm-prod-category" class="text-[var(--theme-text)] font-semibold block mb-1">ক্যাটাগরি (Category)</label>
+                    <select id="adm-prod-category" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]">
                       <option value="chronograph" ${d.category === 'chronograph' ? 'selected' : ''}>ক্রোনোগ্রাফ (chronograph)</option>
                       <option value="automatic" ${d.category === 'automatic' ? 'selected' : ''}>অটোমেটিক (automatic)</option>
                       <option value="minimalist" ${d.category === 'minimalist' ? 'selected' : ''}>মিনিমালিস্ট (minimalist)</option>
@@ -4610,8 +4882,8 @@ import { AuraSupabase } from './lib/supabase';
                     </select>
                   </div>
                   <div>
-                    <label for="adm-prod-status" class="text-[#F5F5F7] font-semibold block mb-1">স্টক অবস্থা (Stock Status)</label>
-                    <select id="adm-prod-status" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]">
+                    <label for="adm-prod-status" class="text-[var(--theme-text)] font-semibold block mb-1">স্টক অবস্থা (Stock Status)</label>
+                    <select id="adm-prod-status" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]">
                       <option value="In Stock" ${d.stockStatus === 'In Stock' ? 'selected' : ''}>ইন স্টক (In Stock)</option>
                       <option value="Few Left" ${d.stockStatus === 'Few Left' ? 'selected' : ''}>স্টক সীমিত (Few Left)</option>
                       <option value="Limited Edition" ${d.stockStatus === 'Limited Edition' ? 'selected' : ''}>লিমিটেড এডিশন (Limited Edition)</option>
@@ -4620,56 +4892,56 @@ import { AuraSupabase } from './lib/supabase';
                   </div>
 
                   <div>
-                    <label for="adm-prod-original-price" class="text-[#F5F5F7] font-semibold block mb-1">রেগুলার মূল্য (Original Price ৳)</label>
-                    <input id="adm-prod-original-price" type="number" min="0" required value="${Number(d.originalPrice) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-original-price" class="text-[var(--theme-text)] font-semibold block mb-1">রেগুলার মূল্য (Original Price ৳)</label>
+                    <input id="adm-prod-original-price" type="number" min="0" required value="${Number(d.originalPrice) || 0}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-prod-price" class="text-[#F5F5F7] font-semibold block mb-1">বিক্রয় মূল্য (Sale Price ৳)</label>
-                    <input id="adm-prod-price" type="number" min="0" required value="${Number(d.price) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#D4AF37] rounded-xl text-[#D4AF37] font-bold focus:outline-none" />
+                    <label for="adm-prod-price" class="text-[var(--theme-text)] font-semibold block mb-1">বিক্রয় মূল্য (Sale Price ৳)</label>
+                    <input id="adm-prod-price" type="number" min="0" required value="${Number(d.price) || 0}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-accent)] rounded-xl text-[var(--theme-accent)] font-bold focus:outline-none" />
                   </div>
                   <div>
-                    <label for="adm-prod-stock" class="text-[#F5F5F7] font-semibold block mb-1">স্টকের পরিমাণ (Stock Count)</label>
-                    <input id="adm-prod-stock" type="number" min="0" required value="${Number(d.stockCount) || 0}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                  </div>
-
-                  <div>
-                    <label for="adm-prod-case" class="text-[#F5F5F7] font-semibold block mb-1">কেস ডায়ামিটার (Case Diameter)</label>
-                    <input id="adm-prod-case" type="text" value="${escapeHtml(d.caseDiameter)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                  </div>
-                  <div>
-                    <label for="adm-prod-strap" class="text-[#F5F5F7] font-semibold block mb-1">স্ট্র্যাপ উপাদান (Strap Material)</label>
-                    <input id="adm-prod-strap" type="text" value="${escapeHtml(d.strapMaterial)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
-                  </div>
-                  <div>
-                    <label for="adm-prod-glass" class="text-[#F5F5F7] font-semibold block mb-1">গ্লাস (Glass)</label>
-                    <input id="adm-prod-glass" type="text" value="${escapeHtml(d.glass)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-stock" class="text-[var(--theme-text)] font-semibold block mb-1">স্টকের পরিমাণ (Stock Count)</label>
+                    <input id="adm-prod-stock" type="number" min="0" required value="${Number(d.stockCount) || 0}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
 
                   <div>
-                    <label for="adm-prod-movement" class="text-[#F5F5F7] font-semibold block mb-1">মুভমেন্ট (Movement)</label>
-                    <input id="adm-prod-movement" type="text" value="${escapeHtml(d.movement)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-case" class="text-[var(--theme-text)] font-semibold block mb-1">কেস ডায়ামিটার (Case Diameter)</label>
+                    <input id="adm-prod-case" type="text" value="${escapeHtml(d.caseDiameter)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-prod-water" class="text-[#F5F5F7] font-semibold block mb-1">ওয়াটার রেজিস্ট্যান্স (Water Resistance)</label>
-                    <input id="adm-prod-water" type="text" value="${escapeHtml(d.waterResistance)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-strap" class="text-[var(--theme-text)] font-semibold block mb-1">স্ট্র্যাপ উপাদান (Strap Material)</label>
+                    <input id="adm-prod-strap" type="text" value="${escapeHtml(d.strapMaterial)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-prod-warranty" class="text-[#F5F5F7] font-semibold block mb-1">ওয়ারেন্টি (Warranty)</label>
-                    <input id="adm-prod-warranty" type="text" value="${escapeHtml(d.warranty)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-glass" class="text-[var(--theme-text)] font-semibold block mb-1">গ্লাস (Glass)</label>
+                    <input id="adm-prod-glass" type="text" value="${escapeHtml(d.glass)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+
+                  <div>
+                    <label for="adm-prod-movement" class="text-[var(--theme-text)] font-semibold block mb-1">মুভমেন্ট (Movement)</label>
+                    <input id="adm-prod-movement" type="text" value="${escapeHtml(d.movement)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-water" class="text-[var(--theme-text)] font-semibold block mb-1">ওয়াটার রেজিস্ট্যান্স (Water Resistance)</label>
+                    <input id="adm-prod-water" type="text" value="${escapeHtml(d.waterResistance)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+                  <div>
+                    <label for="adm-prod-warranty" class="text-[var(--theme-text)] font-semibold block mb-1">ওয়ারেন্টি (Warranty)</label>
+                    <input id="adm-prod-warranty" type="text" value="${escapeHtml(d.warranty)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                 </div>
 
-                <div class="p-3 rounded-xl bg-[#0A0B0E]/90 border border-[#242933] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div class="p-3 rounded-xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                   <div class="sm:col-span-2 flex justify-center">
-                    <img id="adm-prod-img-preview" src="${escapeHtml(d.image)}" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-[#242933] bg-[#13161C]" referrerpolicy="no-referrer" />
+                    <img id="adm-prod-img-preview" src="${escapeHtml(d.image)}" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-[var(--theme-border-subtle)] bg-[var(--theme-surface)]" referrerpolicy="no-referrer" />
                   </div>
                   <div class="sm:col-span-7">
-                    <label for="adm-prod-img" class="text-[#F5F5F7] font-semibold block mb-1">ছবির URL অথবা আপলোড করুন</label>
-                    <input id="adm-prod-img" type="text" required value="${escapeHtml(d.image)}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] text-[11px] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-prod-img" class="text-[var(--theme-text)] font-semibold block mb-1">ছবির URL অথবা আপলোড করুন</label>
+                    <input id="adm-prod-img" type="text" required value="${escapeHtml(d.image)}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] text-[11px] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div class="sm:col-span-3">
-                    <label for="adm-prod-img-file" class="text-[#9CA3AF] font-semibold block mb-1">ফাইল আপলোড (Base64)</label>
-                    <label class="w-full px-3 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] font-bold text-center cursor-pointer block transition-colors">
+                    <label for="adm-prod-img-file" class="text-[var(--theme-text-muted)] font-semibold block mb-1">ফাইল আপলোড (Base64)</label>
+                    <label class="w-full px-3 py-2 rounded-xl bg-[var(--theme-accent-15)] hover:bg-[var(--theme-accent-20)] border border-[var(--theme-accent-40)] text-[var(--theme-accent)] font-bold text-center cursor-pointer block transition-colors">
                       <span>ছবি নির্বাচন</span>
                       <input id="adm-prod-img-file" type="file" accept="image/*" class="hidden" />
                     </label>
@@ -4678,22 +4950,22 @@ import { AuraSupabase } from './lib/supabase';
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="adm-prod-highlights" class="text-[#F5F5F7] font-semibold block mb-1">হাইলাইটস (প্রতি লাইনে একটি করে লিখুন)</label>
-                    <textarea id="adm-prod-highlights" rows="3" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml((d.highlights || []).join('\n'))}</textarea>
+                    <label for="adm-prod-highlights" class="text-[var(--theme-text)] font-semibold block mb-1">হাইলাইটস (প্রতি লাইনে একটি করে লিখুন)</label>
+                    <textarea id="adm-prod-highlights" rows="3" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml((d.highlights || []).join('\n'))}</textarea>
                   </div>
                   <div>
-                    <label for="adm-prod-desc" class="text-[#F5F5F7] font-semibold block mb-1">বাংলা বিবরণ (Bengali Description)</label>
-                    <textarea id="adm-prod-desc" rows="3" required class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(d.descriptionBn || d.description || '')}</textarea>
+                    <label for="adm-prod-desc" class="text-[var(--theme-text)] font-semibold block mb-1">বাংলা বিবরণ (Bengali Description)</label>
+                    <textarea id="adm-prod-desc" rows="3" required class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(d.descriptionBn || d.description || '')}</textarea>
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#242933]">
-                  <label class="inline-flex items-center gap-2 cursor-pointer text-[#F5F5F7] font-semibold">
-                    <input id="adm-prod-featured" type="checkbox" ${d.featured ? 'checked' : ''} class="w-4 h-4 accent-[#D4AF37] rounded" />
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--theme-border-subtle)]">
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[var(--theme-text)] font-semibold">
+                    <input id="adm-prod-featured" type="checkbox" ${d.featured ? 'checked' : ''} class="w-4 h-4 accent-[var(--theme-accent)] rounded" />
                     <span>ফিচার্ড কালেকশনে রাখুন (Featured Watch)</span>
                   </label>
                   <div class="flex items-center gap-2">
-                    <button type="button" id="admin-prod-modal-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] border border-[#242933] text-[#9CA3AF] font-semibold hover:text-[#F5F5F7]">বাতিল</button>
+                    <button type="button" id="admin-prod-modal-cancel" class="px-4 py-2 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] font-semibold hover:text-[var(--theme-text)]">বাতিল</button>
                     <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
                       ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : pm.mode === 'edit' ? 'আপডেট সংরক্ষণ করুন' : 'লাইভ স্টোরে যোগ করুন'}
                     </button>
@@ -4709,57 +4981,57 @@ import { AuraSupabase } from './lib/supabase';
         const rm = state.adminReviewModal;
         const d = rm.draft;
         return `
-          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#0A0B0E]/85 backdrop-blur-sm overflow-y-auto">
-            <div class="w-full max-w-lg rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.25)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
-              <div class="flex items-center justify-between pb-3 border-b border-[#242933]">
-                <h4 class="text-sm font-bold text-[#F5F5F7]">
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-lg rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border-subtle)]">
+                <h4 class="text-sm font-bold text-[var(--theme-text)]">
                   ${rm.mode === 'edit' ? 'রিভিউ সম্পাদনা করুন' : 'নতুন অফিশিয়াল / ক্রেতা রিভিউ যোগ করুন'}
                 </h4>
-                <button type="button" id="admin-rev-modal-close" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]">
+                <button type="button" id="admin-rev-modal-close" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
               <form id="admin-review-form" class="space-y-3 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="adm-rev-name" class="text-[#F5F5F7] font-semibold block mb-1">ক্রেতার নাম</label>
-                    <input id="adm-rev-name" type="text" required value="${escapeHtml(d.name)}" placeholder="তানভীর আহমেদ" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-rev-name" class="text-[var(--theme-text)] font-semibold block mb-1">ক্রেতার নাম</label>
+                    <input id="adm-rev-name" type="text" required value="${escapeHtml(d.name)}" placeholder="তানভীর আহমেদ" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                   <div>
-                    <label for="adm-rev-city" class="text-[#F5F5F7] font-semibold block mb-1">শহর / এলাকা</label>
-                    <input id="adm-rev-city" type="text" value="${escapeHtml(d.city)}" placeholder="বনানী, ঢাকা" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-rev-city" class="text-[var(--theme-text)] font-semibold block mb-1">শহর / এলাকা</label>
+                    <input id="adm-rev-city" type="text" value="${escapeHtml(d.city)}" placeholder="বনানী, ঢাকা" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                   </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div class="sm:col-span-2">
-                    <label for="adm-rev-model" class="text-[#F5F5F7] font-semibold block mb-1">ঘড়ির মডেল</label>
-                    <input id="adm-rev-model" list="adm-watch-titles-list" type="text" required value="${escapeHtml(d.watchModel)}" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                    <label for="adm-rev-model" class="text-[var(--theme-text)] font-semibold block mb-1">ঘড়ির মডেল</label>
+                    <input id="adm-rev-model" list="adm-watch-titles-list" type="text" required value="${escapeHtml(d.watchModel)}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                     <datalist id="adm-watch-titles-list">
                       ${state.watches.map((w) => `<option value="${escapeHtml(w.title)}"></option>`).join('')}
                     </datalist>
                   </div>
                   <div>
-                    <label for="adm-rev-rating" class="text-[#F5F5F7] font-semibold block mb-1">স্টার রেটিং (১–৫)</label>
-                    <select id="adm-rev-rating" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#D4AF37] font-bold focus:outline-none focus:border-[#D4AF37]">
+                    <label for="adm-rev-rating" class="text-[var(--theme-text)] font-semibold block mb-1">স্টার রেটিং (১–৫)</label>
+                    <select id="adm-rev-rating" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] font-bold focus:outline-none focus:border-[var(--theme-accent)]">
                       ${[5, 4, 3, 2, 1].map((n) => `<option value="${n}" ${Number(d.rating) === n ? 'selected' : ''}>${toBanglaDigits(n)} স্টার (${n}★)</option>`).join('')}
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label for="adm-rev-date" class="text-[#F5F5F7] font-semibold block mb-1">তারিখ লেবেল (Review Date Label)</label>
-                  <input id="adm-rev-date" type="text" value="${escapeHtml(d.date)}" placeholder="এইমাত্র / ২ দিন আগে" class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                  <label for="adm-rev-date" class="text-[var(--theme-text)] font-semibold block mb-1">তারিখ লেবেল (Review Date Label)</label>
+                  <input id="adm-rev-date" type="text" value="${escapeHtml(d.date)}" placeholder="এইমাত্র / ২ দিন আগে" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                 </div>
                 <div>
-                  <label for="adm-rev-comment" class="text-[#F5F5F7] font-semibold block mb-1">মতামত / রিভিউ টেক্সট</label>
-                  <textarea id="adm-rev-comment" rows="3" required class="w-full px-3 py-2 bg-[#0A0B0E] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(d.comment)}</textarea>
+                  <label for="adm-rev-comment" class="text-[var(--theme-text)] font-semibold block mb-1">মতামত / রিভিউ টেক্সট</label>
+                  <textarea id="adm-rev-comment" rows="3" required class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(d.comment)}</textarea>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#242933]">
-                  <label class="inline-flex items-center gap-2 cursor-pointer text-[#F5F5F7] font-semibold">
-                    <input id="adm-rev-verified" type="checkbox" ${d.verified ? 'checked' : ''} class="w-4 h-4 accent-[#D4AF37] rounded" />
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--theme-border-subtle)]">
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[var(--theme-text)] font-semibold">
+                    <input id="adm-rev-verified" type="checkbox" ${d.verified ? 'checked' : ''} class="w-4 h-4 accent-[var(--theme-accent)] rounded" />
                     <span>ভেরিফাইড ক্রেতা ব্যাজ (Verified Buyer)</span>
                   </label>
                   <div class="flex items-center gap-2">
-                    <button type="button" id="admin-rev-modal-cancel" class="px-4 py-2 rounded-xl bg-[#0A0B0E] border border-[#242933] text-[#9CA3AF] font-semibold">বাতিল</button>
+                    <button type="button" id="admin-rev-modal-cancel" class="px-4 py-2 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] font-semibold">বাতিল</button>
                     <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
                       ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : rm.mode === 'edit' ? 'আপডেট করুন' : 'রিভিউ প্রকাশ করুন'}
                     </button>
@@ -4775,35 +5047,35 @@ import { AuraSupabase } from './lib/supabase';
     };
 
     root.innerHTML = `
-      <div id="admin-backdrop" class="fixed inset-0 z-[60] flex items-start justify-center p-2.5 sm:p-5 bg-[#0A0B0E]/85 backdrop-blur-md overflow-y-auto">
-        <div class="glass-panel relative w-full max-w-6xl rounded-3xl my-auto overflow-hidden flex flex-col max-h-[94vh] border border-[rgba(212,175,55,0.2)]">
-          <div class="p-3.5 sm:p-5 bg-[#13161C] border-b border-[#242933] flex items-start sm:items-center justify-between gap-2">
+      <div id="admin-backdrop" class="fixed inset-0 z-[60] flex items-start justify-center p-2.5 sm:p-5 bg-[var(--theme-backdrop)] backdrop-blur-md overflow-y-auto">
+        <div class="glass-panel relative w-full max-w-6xl rounded-3xl my-auto overflow-hidden flex flex-col max-h-[94vh] border border-[var(--theme-border)]">
+          <div class="p-3.5 sm:p-5 bg-[var(--theme-surface)] border-b border-[var(--theme-border-subtle)] flex items-start sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="p-2 rounded-xl bg-[#D4AF37]/10 border border-[#242933] text-[#D4AF37] shrink-0">
+              <div class="p-2 rounded-xl bg-[var(--theme-accent-10)] border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] shrink-0">
                 <i data-lucide="${state.adminAuthenticated ? 'unlock' : 'lock'}" class="w-4 h-4 sm:w-5 sm:h-5"></i>
               </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <h3 class="text-xs sm:text-base font-bold text-[#F5F5F7] uppercase tracking-wider font-['Outfit',sans-serif] leading-tight">Aura Timepiece Studio · Admin Dashboard</h3>
-                  ${state.adminAuthenticated ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">Live Supabase Sync</span>' : ''}
+                  <h3 class="text-xs sm:text-base font-bold text-[var(--theme-text)] uppercase tracking-wider font-['Outfit',sans-serif] leading-tight">Aura Timepiece Studio · Admin Dashboard</h3>
+                  ${state.adminAuthenticated ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-[var(--theme-success-text)] border border-emerald-500/40 whitespace-nowrap">Live Supabase Sync</span>' : ''}
                 </div>
-                <p class="text-[10px] sm:text-[11px] text-[#9CA3AF] mt-0.5">${state.adminAuthenticated && state.adminUserEmail ? `Signed in as ${escapeHtml(state.adminUserEmail)} · Full E-Commerce Control` : 'Authorized Personnel Only · Supabase Auth'}</p>
+                <p class="text-[10px] sm:text-[11px] text-[var(--theme-text-muted)] mt-0.5">${state.adminAuthenticated && state.adminUserEmail ? `Signed in as ${escapeHtml(state.adminUserEmail)} · Full E-Commerce Control` : 'Authorized Personnel Only · Supabase Auth'}</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               ${
                 state.adminAuthenticated
-                  ? `<button id="admin-refresh-cloud-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] text-[#D4AF37] text-xs font-semibold flex items-center gap-1.5 border border-[#242933] transition-colors" title="ডাটাবেস রিফ্রেশ করুন">
+                  ? `<button id="admin-refresh-cloud-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-accent)] text-xs font-semibold flex items-center gap-1.5 border border-[var(--theme-border-subtle)] transition-colors" title="ডাটাবেস রিফ্রেশ করুন">
                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                        <span class="hidden sm:inline">রিফ্রেশ</span>
                      </button>
-                     <button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] text-xs font-semibold flex items-center gap-1.5 border border-[#242933] transition-colors" title="সাইন আউট করুন">
-                       <i data-lucide="log-out" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                     <button id="admin-logout-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] text-xs font-semibold flex items-center gap-1.5 border border-[var(--theme-border-subtle)] transition-colors" title="সাইন আউট করুন">
+                       <i data-lucide="log-out" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                        <span class="hidden sm:inline">সাইন আউট</span>
                      </button>`
                   : ''
               }
-              <button id="admin-close-top" type="button" class="p-1.5 sm:p-2 rounded-lg text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E] transition-colors" aria-label="Close Admin Panel">
+              <button id="admin-close-top" type="button" class="p-1.5 sm:p-2 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)] transition-colors" aria-label="Close Admin Panel">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
             </div>
@@ -4813,28 +5085,28 @@ import { AuraSupabase } from './lib/supabase';
             !state.adminAuthenticated
               ? `
             <div class="p-8 sm:p-12 text-center max-w-md mx-auto my-auto space-y-6">
-              <div class="w-16 h-16 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] flex items-center justify-center text-[#D4AF37] mx-auto shadow-lg">
+              <div class="w-16 h-16 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] flex items-center justify-center text-[var(--theme-accent)] mx-auto shadow-lg">
                 <i data-lucide="shield-check" class="w-8 h-8"></i>
               </div>
               <div>
-                <h4 class="text-xl font-bold text-[#F5F5F7] font-['Outfit',sans-serif]">Admin Panel Login</h4>
-                <p class="text-xs text-[#9CA3AF] mt-1">
+                <h4 class="text-xl font-bold text-[var(--theme-text)] font-['Outfit',sans-serif]">Admin Panel Login</h4>
+                <p class="text-xs text-[var(--theme-text-muted)] mt-1">
                   অর্ডার ম্যানেজমেন্ট, ঘড়ির ইনভেন্টরি, কাস্টমার রিভিউ মডারেশন এবং ওয়েবসাইট সেটিংস নিয়ন্ত্রণ করতে আপনার Supabase অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।
                 </p>
               </div>
               ${
                 state.adminAuthError
-                  ? `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2 text-left"><i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.adminAuthError)}</span></div>`
+                  ? `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-[var(--theme-danger-text)] text-xs flex items-center gap-2 text-left"><i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.adminAuthError)}</span></div>`
                   : ''
               }
               <form id="admin-login-form" class="space-y-3.5 text-left">
                 <div>
-                  <label for="admin-email-input" class="text-[11px] font-semibold text-[#9CA3AF] block mb-1">অ্যাডমিন ইমেইল (Admin Email)</label>
-                  <input id="admin-email-input" type="email" required autocomplete="email" placeholder="admin@bdwatchshop.com" value="${escapeHtml(state.adminEmailInput)}" class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                  <label for="admin-email-input" class="text-[11px] font-semibold text-[var(--theme-text-muted)] block mb-1">অ্যাডমিন ইমেইল (Admin Email)</label>
+                  <input id="admin-email-input" type="email" required autocomplete="email" placeholder="admin@bdwatchshop.com" value="${escapeHtml(state.adminEmailInput)}" class="w-full px-4 py-3 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
                 </div>
                 <div>
-                  <label for="admin-password-input" class="text-[11px] font-semibold text-[#9CA3AF] block mb-1">পাসওয়ার্ড (Password)</label>
-                  <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন..." value="${escapeHtml(state.adminPasswordInput)}" class="w-full px-4 py-3 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-sm text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
+                  <label for="admin-password-input" class="text-[11px] font-semibold text-[var(--theme-text-muted)] block mb-1">পাসওয়ার্ড (Password)</label>
+                  <input id="admin-password-input" type="password" required autocomplete="current-password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন..." value="${escapeHtml(state.adminPasswordInput)}" class="w-full px-4 py-3 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-sm text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
                 </div>
                 <button type="submit" ${state.adminAuthLoading ? 'disabled' : ''} class="btn-champagne-gold w-full py-3 font-bold rounded-xl text-xs tracking-wide transition-all disabled:opacity-70">
                   ${state.adminAuthLoading ? 'যাচাই করা হচ্ছে...' : 'ম্যানেজমেন্ট কনসোল খুলুন'}
@@ -4846,62 +5118,62 @@ import { AuraSupabase } from './lib/supabase';
             <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
               <!-- Top Summary Analytics Cards -->
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
-                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                <div class="p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] space-y-1">
+                  <div class="flex items-center justify-between text-[var(--theme-text-muted)]">
                     <span class="text-[10px] font-semibold">মোট অর্ডার</span>
-                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                   </div>
-                  <span class="text-lg font-extrabold text-[#F5F5F7] block tabular-nums">${totalOrdersCount} টি</span>
+                  <span class="text-lg font-extrabold text-[var(--theme-text)] block tabular-nums">${totalOrdersCount} টি</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
-                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                <div class="p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] space-y-1">
+                  <div class="flex items-center justify-between text-[var(--theme-text-muted)]">
                     <span class="text-[10px] font-semibold">পেন্ডিং অর্ডার</span>
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-[var(--theme-warning-text)]"></i>
                   </div>
-                  <span class="text-lg font-extrabold text-amber-300 block tabular-nums">${pendingOrdersCount} টি</span>
+                  <span class="text-lg font-extrabold text-[var(--theme-warning-text)] block tabular-nums">${pendingOrdersCount} টি</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
-                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                <div class="p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] space-y-1">
+                  <div class="flex items-center justify-between text-[var(--theme-text-muted)]">
                     <span class="text-[10px] font-semibold">ডেলিভার্ড</span>
-                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[var(--theme-success-text)]"></i>
                   </div>
-                  <span class="text-lg font-extrabold text-emerald-400 block tabular-nums">${deliveredOrdersCount} টি</span>
+                  <span class="text-lg font-extrabold text-[var(--theme-success-text)] block tabular-nums">${deliveredOrdersCount} টি</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.2)] space-y-1">
-                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                <div class="p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] space-y-1">
+                  <div class="flex items-center justify-between text-[var(--theme-text-muted)]">
                     <span class="text-[10px] font-semibold">মোট রেভিনিউ</span>
-                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                   </div>
-                  <span class="text-lg font-extrabold text-[#D4AF37] block tabular-nums font-['Outfit',sans-serif] truncate">${formatBDT(totalRevenueBdt)}</span>
+                  <span class="text-lg font-extrabold text-[var(--theme-accent)] block tabular-nums font-['Outfit',sans-serif] truncate">${formatBDT(totalRevenueBdt)}</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
-                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                <div class="p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] space-y-1">
+                  <div class="flex items-center justify-between text-[var(--theme-text-muted)]">
                     <span class="text-[10px] font-semibold">মোট ঘড়ি</span>
-                    <i data-lucide="watch" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                    <i data-lucide="watch" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                   </div>
-                  <span class="text-lg font-extrabold text-[#F5F5F7] block tabular-nums">${totalProductsCount} টি</span>
+                  <span class="text-lg font-extrabold text-[var(--theme-text)] block tabular-nums">${totalProductsCount} টি</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#13161C] border border-[#242933] space-y-1">
-                  <div class="flex items-center justify-between text-[#9CA3AF]">
+                <div class="p-3 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] space-y-1">
+                  <div class="flex items-center justify-between text-[var(--theme-text-muted)]">
                     <span class="text-[10px] font-semibold">মোট রিভিউ</span>
-                    <i data-lucide="star" class="w-3.5 h-3.5 text-[#D4AF37]"></i>
+                    <i data-lucide="star" class="w-3.5 h-3.5 text-[var(--theme-accent)]"></i>
                   </div>
-                  <span class="text-lg font-extrabold text-[#F5F5F7] block tabular-nums">${totalReviewsCount} টি</span>
+                  <span class="text-lg font-extrabold text-[var(--theme-text)] block tabular-nums">${totalReviewsCount} টি</span>
                 </div>
               </div>
 
               <!-- Navigation Tabs -->
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-[#242933] pb-2.5 text-[11px] sm:text-xs">
-                <button type="button" data-admin-tab="orders" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'orders' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-[var(--theme-border-subtle)] pb-2.5 text-[11px] sm:text-xs">
+                <button type="button" data-admin-tab="orders" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'orders' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
                   <i data-lucide="truck" class="w-3.5 h-3.5"></i><span>অর্ডার (${totalOrdersCount})</span>
                 </button>
-                <button type="button" data-admin-tab="inventory" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'inventory' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                <button type="button" data-admin-tab="inventory" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'inventory' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
                   <i data-lucide="watch" class="w-3.5 h-3.5"></i><span>ঘড়ি ও ইনভেন্টরি (${totalProductsCount})</span>
                 </button>
-                <button type="button" data-admin-tab="reviews" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'reviews' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                <button type="button" data-admin-tab="reviews" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'reviews' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
                   <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>রিভিউ মডারেশন (${totalReviewsCount})</span>
                 </button>
-                <button type="button" data-admin-tab="settings" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'settings' ? 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[rgba(212,175,55,0.3)]' : 'text-[#9CA3AF] hover:text-[#F5F5F7] hover:bg-[#0A0B0E]'}">
+                <button type="button" data-admin-tab="settings" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'settings' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
                   <i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>ওয়েবসাইট সেটিংস &amp; SEO</span>
                 </button>
               </div>
@@ -4912,10 +5184,10 @@ import { AuraSupabase } from './lib/supabase';
                 <div class="space-y-3">
                   <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                     <div class="relative flex-1">
-                      <input id="admin-order-search" type="text" value="${escapeHtml(state.adminOrderSearch)}" placeholder="অর্ডার কোড, ক্রেতার নাম, ফোন, ঠিকানা বা ঘড়ির মডেল খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
-                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4AF37] absolute left-3 top-2.5 pointer-events-none"></i>
+                      <input id="admin-order-search" type="text" value="${escapeHtml(state.adminOrderSearch)}" placeholder="অর্ডার কোড, ক্রেতার নাম, ফোন, ঠিকানা বা ঘড়ির মডেল খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[var(--theme-accent)] absolute left-3 top-2.5 pointer-events-none"></i>
                     </div>
-                    <select id="admin-order-status-filter" class="px-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] font-semibold focus:outline-none focus:border-[#D4AF37]">
+                    <select id="admin-order-status-filter" class="px-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] font-semibold focus:outline-none focus:border-[var(--theme-accent)]">
                       <option value="all" ${state.adminOrderStatusFilter === 'all' ? 'selected' : ''}>সকল স্ট্যাটাস</option>
                       ${['Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered']
                         .map((s) => `<option value="${s}" ${state.adminOrderStatusFilter === s ? 'selected' : ''}>${escapeHtml(getStatusBn(s))}</option>`)
@@ -4923,10 +5195,10 @@ import { AuraSupabase } from './lib/supabase';
                     </select>
                   </div>
 
-                  <div class="overflow-x-auto rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">
+                  <div class="overflow-x-auto rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-90)]">
                     <table class="w-full text-left text-xs">
                       <thead>
-                        <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px] bg-[#13161C]">
+                        <tr class="border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-[11px] bg-[var(--theme-surface)]">
                           <th class="p-3.5">অর্ডার / সিরিয়াল / তারিখ</th>
                           <th class="p-3.5">গ্রাহক, ফোন ও ঠিকানা</th>
                           <th class="p-3.5">ঘড়ি ও পরিমাণ</th>
@@ -4935,7 +5207,7 @@ import { AuraSupabase } from './lib/supabase';
                           <th class="p-3.5 text-right">এডিট / ডিলিট</th>
                         </tr>
                       </thead>
-                      <tbody id="admin-orders-tbody" class="divide-y divide-[#242933] text-[#F5F5F7]">
+                      <tbody id="admin-orders-tbody" class="divide-y divide-[var(--theme-border-subtle)] text-[var(--theme-text)]">
                         ${renderOrdersRowsHtml()}
                       </tbody>
                     </table>
@@ -4947,11 +5219,11 @@ import { AuraSupabase } from './lib/supabase';
                 <div class="space-y-3">
                   <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                     <div class="relative flex-1">
-                      <input id="admin-product-search" type="text" value="${escapeHtml(state.adminProductSearch)}" placeholder="ঘড়ির নাম, ক্যাটাগরি বা মুভমেন্ট খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
-                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4AF37] absolute left-3 top-2.5 pointer-events-none"></i>
+                      <input id="admin-product-search" type="text" value="${escapeHtml(state.adminProductSearch)}" placeholder="ঘড়ির নাম, ক্যাটাগরি বা মুভমেন্ট খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[var(--theme-accent)] absolute left-3 top-2.5 pointer-events-none"></i>
                     </div>
                     <div class="flex items-center gap-2">
-                      <select id="admin-product-status-filter" class="px-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] font-semibold focus:outline-none focus:border-[#D4AF37]">
+                      <select id="admin-product-status-filter" class="px-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] font-semibold focus:outline-none focus:border-[var(--theme-accent)]">
                         <option value="all" ${state.adminProductStatusFilter === 'all' ? 'selected' : ''}>সকল স্টক অবস্থা</option>
                         <option value="In Stock" ${state.adminProductStatusFilter === 'In Stock' ? 'selected' : ''}>ইন স্টক</option>
                         <option value="Few Left" ${state.adminProductStatusFilter === 'Few Left' ? 'selected' : ''}>স্টক সীমিত</option>
@@ -4965,10 +5237,10 @@ import { AuraSupabase } from './lib/supabase';
                     </div>
                   </div>
 
-                  <div class="overflow-x-auto rounded-2xl border border-[#242933] bg-[#0A0B0E]/90">
+                  <div class="overflow-x-auto rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-90)]">
                     <table class="w-full text-left text-xs">
                       <thead>
-                        <tr class="border-b border-[#242933] text-[#9CA3AF] text-[11px] bg-[#13161C]">
+                        <tr class="border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-[11px] bg-[var(--theme-surface)]">
                           <th class="p-3.5">ঘড়ির মডেল ও বিবরণ</th>
                           <th class="p-3.5">ক্যাটাগরি</th>
                           <th class="p-3.5">মূল্য ও ডিসকাউন্ট</th>
@@ -4977,7 +5249,7 @@ import { AuraSupabase } from './lib/supabase';
                           <th class="p-3.5 text-right">এডিট / ডিলিট</th>
                         </tr>
                       </thead>
-                      <tbody id="admin-products-tbody" class="divide-y divide-[#242933] text-[#F5F5F7]">
+                      <tbody id="admin-products-tbody" class="divide-y divide-[var(--theme-border-subtle)] text-[var(--theme-text)]">
                         ${renderProductsRowsHtml()}
                       </tbody>
                     </table>
@@ -4989,11 +5261,11 @@ import { AuraSupabase } from './lib/supabase';
                 <div class="space-y-3">
                   <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                     <div class="relative flex-1">
-                      <input id="admin-review-search" type="text" value="${escapeHtml(state.adminReviewSearch)}" placeholder="ক্রেতার নাম, শহর, ঘড়ির মডেল বা মতামত খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] placeholder-[#9CA3AF]/70 focus:outline-none focus:border-[#D4AF37]" />
-                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#D4AF37] absolute left-3 top-2.5 pointer-events-none"></i>
+                      <input id="admin-review-search" type="text" value="${escapeHtml(state.adminReviewSearch)}" placeholder="ক্রেতার নাম, শহর, ঘড়ির মডেল বা মতামত খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[var(--theme-accent)] absolute left-3 top-2.5 pointer-events-none"></i>
                     </div>
                     <div class="flex items-center gap-2">
-                      <select id="admin-review-filter" class="px-3 py-2 bg-[#0A0B0E]/90 border border-[#242933] rounded-xl text-xs text-[#F5F5F7] font-semibold focus:outline-none focus:border-[#D4AF37]">
+                      <select id="admin-review-filter" class="px-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] font-semibold focus:outline-none focus:border-[var(--theme-accent)]">
                         <option value="all" ${state.adminReviewFilter === 'all' ? 'selected' : ''}>সকল রিভিউ</option>
                         <option value="verified" ${state.adminReviewFilter === 'verified' ? 'selected' : ''}>ভেরিফাইড ব্যাজ</option>
                         <option value="unverified" ${state.adminReviewFilter === 'unverified' ? 'selected' : ''}>অপেক্ষমাণ (Unverified)</option>
@@ -5011,133 +5283,197 @@ import { AuraSupabase } from './lib/supabase';
               `
                   : (() => {
                       const draft = state.adminSettingsDraft || { ...state.siteSettings };
+                      const activeThemeId = normalizeThemeId(draft.activeTheme || state.siteSettings.activeTheme);
+                      const activeThemeObj = getThemeDefinition(activeThemeId);
                       const health = evaluateSeoHealth(draft);
                       const kwList = parseKeywordsList(draft.keywords);
                       const titleBadgeCls =
                         health.titleStatus === 'optimal'
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                          ? 'theme-status-success'
+                          : 'theme-status-warning';
                       const descBadgeCls =
                         health.descriptionStatus === 'optimal'
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                          ? 'theme-status-success'
+                          : 'theme-status-warning';
                       const previewUrl = (window.location.origin + window.location.pathname).replace(/^https?:\/\//, '');
                       return `
-                        <form id="admin-settings-form" class="space-y-4 text-xs">
+                        <div class="space-y-4 text-xs">
                           ${
                             state.adminSeoFeedback
-                              ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.adminSeoFeedback)}</span></div>`
+                              ? `<div class="p-3 rounded-xl border theme-status-success text-xs flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(state.adminSeoFeedback)}</span></div>`
                               : ''
                           }
 
+                          <!-- Full-Website Multi-Color Theme Switcher (#1 to #10) -->
+                          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border)] space-y-3.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[var(--theme-border-subtle)]">
+                              <div>
+                                <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2">
+                                  <i data-lucide="palette" class="w-4 h-4 text-[var(--theme-accent)]"></i>
+                                  <span>সম্পূর্ণ ওয়েবসাইট কালার থিম সিস্টেম (#1 – #10)</span>
+                                </h4>
+                                <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">
+                                  যেকোনো থিমে ক্লিক করলে ব্যাকগ্রাউন্ড, কার্ড, হেডার, ফুটার, টেক্সট ও বাটনসহ পুরো ওয়েবসাইট লাইভ পরিবর্তিত হয়ে Supabase-এ সংরক্ষিত হবে।
+                                </p>
+                              </div>
+                              <span class="px-2.5 py-1 rounded-lg bg-[var(--theme-accent-15)] border border-[var(--theme-border)] text-[var(--theme-accent)] text-[11px] font-bold whitespace-nowrap self-start sm:self-center">
+                                সক্রিয়: ${escapeHtml(activeThemeObj.id)} · ${escapeHtml(activeThemeObj.name)}
+                              </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                              ${WEBSITE_THEMES.map((t) => {
+                                const isSel = t.id === activeThemeId;
+                                return `
+                                  <button
+                                    type="button"
+                                    data-admin-theme-pick="${escapeHtml(t.id)}"
+                                    class="group relative text-left p-2.5 rounded-xl border transition-all flex flex-col gap-2 cursor-pointer ${
+                                      isSel
+                                        ? 'border-[var(--theme-accent)] ring-2 ring-[var(--theme-accent)] bg-[var(--theme-surface-elevated)] shadow-md'
+                                        : 'border-[var(--theme-border-subtle)] bg-[var(--theme-surface)] hover:border-[var(--theme-accent)]'
+                                    }"
+                                    aria-label="থিম ${escapeHtml(t.id)} ${escapeHtml(t.name)} চালু করুন"
+                                  >
+                                    <div class="flex items-center justify-between gap-1.5">
+                                      <span class="px-1.5 py-0.5 rounded text-[11px] font-extrabold font-mono" style="background:${t.accent};color:${t.accentContrast};">
+                                        ${escapeHtml(t.id)}
+                                      </span>
+                                      ${
+                                        isSel
+                                          ? '<span class="text-[10px] font-bold text-[var(--theme-accent)] flex items-center gap-0.5"><i data-lucide="check" class="w-3 h-3"></i>সক্রিয়</span>'
+                                          : `<span class="text-[9px] font-semibold text-[var(--theme-text-muted)]">${t.mode === 'light' ? 'Light' : 'Dark'}</span>`
+                                      }
+                                    </div>
+                                    <div class="w-full h-9 rounded-lg overflow-hidden border flex flex-col justify-between p-1.5" style="background:${t.bg};border-color:${t.border};">
+                                      <div class="flex items-center justify-between gap-1">
+                                        <span class="h-1.5 w-8 rounded-full" style="background:${t.text};opacity:0.85;"></span>
+                                        <span class="h-2 w-4 rounded-sm" style="background:${t.accent};"></span>
+                                      </div>
+                                      <div class="rounded px-1.5 py-1 flex items-center justify-between" style="background:${t.surface};border:1px solid ${t.border};">
+                                        <span class="h-1 w-6 rounded-full" style="background:${t.textMuted};opacity:0.75;"></span>
+                                        <span class="w-2 h-2 rounded-full" style="background:${t.accent};"></span>
+                                      </div>
+                                    </div>
+                                    <div class="min-w-0">
+                                      <span class="text-[11px] font-bold text-[var(--theme-text)] block truncate">${escapeHtml(t.name)}</span>
+                                      <span class="text-[9px] text-[var(--theme-text-muted)] block truncate">${escapeHtml(t.nameBn)}</span>
+                                    </div>
+                                  </button>
+                                `;
+                              }).join('')}
+                            </div>
+                          </div>
+
+                        <form id="admin-settings-form" class="space-y-4 text-xs">
                           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                             <div class="lg:col-span-7 space-y-4">
                               <!-- Storefront Banner & Contact -->
-                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
-                                <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2 pb-2 border-b border-[#242933]">
-                                  <i data-lucide="megaphone" class="w-4 h-4 text-[#D4AF37]"></i>
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-3">
+                                <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2 pb-2 border-b border-[var(--theme-border-subtle)]">
+                                  <i data-lucide="megaphone" class="w-4 h-4 text-[var(--theme-accent)]"></i>
                                   <span>স্টোর অ্যানাউন্সমেন্ট, হটলাইন ও যোগাযোগ তথ্য</span>
                                 </h4>
                                 <div>
-                                  <label for="adm-set-announcement" class="text-[#F5F5F7] font-semibold block mb-1">টপ অ্যানাউন্সমেন্ট ব্যানার টেক্সট</label>
-                                  <input id="adm-set-announcement" type="text" required value="${escapeHtml(draft.announcementText)}" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                                  <label for="adm-set-announcement" class="text-[var(--theme-text)] font-semibold block mb-1">টপ অ্যানাউন্সমেন্ট ব্যানার টেক্সট</label>
+                                  <input id="adm-set-announcement" type="text" required value="${escapeHtml(draft.announcementText)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                   <div>
-                                    <label for="adm-set-hotline" class="text-[#F5F5F7] font-semibold block mb-1">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ</label>
-                                    <input id="adm-set-hotline" type="text" required value="${escapeHtml(draft.hotlinePhone)}" placeholder="+8801861321806" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#D4AF37] font-mono focus:outline-none focus:border-[#D4AF37]" />
+                                    <label for="adm-set-hotline" class="text-[var(--theme-text)] font-semibold block mb-1">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ</label>
+                                    <input id="adm-set-hotline" type="text" required value="${escapeHtml(draft.hotlinePhone)}" placeholder="+8801861321806" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] font-mono focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
-                                    <label for="adm-set-email" class="text-[#F5F5F7] font-semibold block mb-1">অফিসিয়াল কন্টাক্ট ইমেইল</label>
-                                    <input id="adm-set-email" type="email" required value="${escapeHtml(draft.contactEmail)}" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                                    <label for="adm-set-email" class="text-[var(--theme-text)] font-semibold block mb-1">অফিসিয়াল কন্টাক্ট ইমেইল</label>
+                                    <input id="adm-set-email" type="email" required value="${escapeHtml(draft.contactEmail)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                 </div>
                               </div>
 
                               <!-- Delivery & Promo Settings -->
-                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
-                                <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2 pb-2 border-b border-[#242933]">
-                                  <i data-lucide="truck" class="w-4 h-4 text-[#D4AF37]"></i>
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-3">
+                                <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2 pb-2 border-b border-[var(--theme-border-subtle)]">
+                                  <i data-lucide="truck" class="w-4 h-4 text-[var(--theme-accent)]"></i>
                                   <span>ডেলিভারি চার্জ ও প্রমো কোড সেটিংস</span>
                                 </h4>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                   <div>
-                                    <label for="adm-set-inside-fee" class="text-[#F5F5F7] font-semibold block mb-1">সিটির ভেতরে (৳)</label>
-                                    <input id="adm-set-inside-fee" type="number" min="0" required value="${Number(draft.insideCityFee) ?? 60}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                    <label for="adm-set-inside-fee" class="text-[var(--theme-text)] font-semibold block mb-1">সিটির ভেতরে (৳)</label>
+                                    <input id="adm-set-inside-fee" type="number" min="0" required value="${Number(draft.insideCityFee) ?? 60}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
-                                    <label for="adm-set-outside-fee" class="text-[#F5F5F7] font-semibold block mb-1">সিটির বাইরে (৳)</label>
-                                    <input id="adm-set-outside-fee" type="number" min="0" required value="${Number(draft.outsideCityFee) ?? 120}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                    <label for="adm-set-outside-fee" class="text-[var(--theme-text)] font-semibold block mb-1">সিটির বাইরে (৳)</label>
+                                    <input id="adm-set-outside-fee" type="number" min="0" required value="${Number(draft.outsideCityFee) ?? 120}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
-                                    <label for="adm-set-promo-code" class="text-[#F5F5F7] font-semibold block mb-1">সক্রিয় প্রমো কোড</label>
-                                    <input id="adm-set-promo-code" type="text" required value="${escapeHtml(draft.activePromoCode)}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#D4AF37] uppercase font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                    <label for="adm-set-promo-code" class="text-[var(--theme-text)] font-semibold block mb-1">সক্রিয় প্রমো কোড</label>
+                                    <input id="adm-set-promo-code" type="text" required value="${escapeHtml(draft.activePromoCode)}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] uppercase font-mono font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
-                                    <label for="adm-set-promo-pct" class="text-[#F5F5F7] font-semibold block mb-1">ডিসকাউন্ট (%)</label>
-                                    <input id="adm-set-promo-pct" type="number" min="0" max="90" required value="${Number(draft.promoDiscountPercent) ?? 10}" class="w-full px-3 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-emerald-400 font-bold focus:outline-none focus:border-[#D4AF37]" />
+                                    <label for="adm-set-promo-pct" class="text-[var(--theme-text)] font-semibold block mb-1">ডিসকাউন্ট (%)</label>
+                                    <input id="adm-set-promo-pct" type="number" min="0" max="90" required value="${Number(draft.promoDiscountPercent) ?? 10}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-success-text)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                 </div>
                               </div>
 
                               <!-- SEO Meta Tags -->
-                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-3">
-                                <div class="flex items-center justify-between pb-2 border-b border-[#242933]">
-                                  <h4 class="text-sm font-bold text-[#F5F5F7] flex items-center gap-2">
-                                    <i data-lucide="globe" class="w-4 h-4 text-[#D4AF37]"></i>
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-3">
+                                <div class="flex items-center justify-between pb-2 border-b border-[var(--theme-border-subtle)]">
+                                  <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2">
+                                    <i data-lucide="globe" class="w-4 h-4 text-[var(--theme-accent)]"></i>
                                     <span>সাইট-ওয়াইড SEO মেটা ট্যাগ</span>
                                   </h4>
-                                  <span class="px-2 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37] text-[10px] font-bold">Live &lt;head&gt; Sync</span>
+                                  <span class="px-2 py-0.5 rounded bg-[var(--theme-accent-15)] text-[var(--theme-accent)] text-[10px] font-bold">Live &lt;head&gt; Sync</span>
                                 </div>
                                 <div>
                                   <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="admin-seo-title" class="text-[#F5F5F7] font-semibold">পেইজ টাইটেল (SEO Title)</label>
+                                    <label for="admin-seo-title" class="text-[var(--theme-text)] font-semibold">পেইজ টাইটেল (SEO Title)</label>
                                     <span id="seo-title-counter" class="px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${titleBadgeCls}">${health.titleLength} অক্ষর</span>
                                   </div>
-                                  <input id="admin-seo-title" type="text" required value="${escapeHtml(draft.title)}" class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37]" />
+                                  <input id="admin-seo-title" type="text" required value="${escapeHtml(draft.title)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                                 </div>
                                 <div>
                                   <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="admin-seo-description" class="text-[#F5F5F7] font-semibold">মেটা বিবরণ (Meta Description)</label>
+                                    <label for="admin-seo-description" class="text-[var(--theme-text)] font-semibold">মেটা বিবরণ (Meta Description)</label>
                                     <span id="seo-desc-counter" class="px-2 py-0.5 rounded border text-[10px] font-semibold tabular-nums ${descBadgeCls}">${health.descriptionLength} অক্ষর</span>
                                   </div>
-                                  <textarea id="admin-seo-description" rows="2" required class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(draft.description)}</textarea>
+                                  <textarea id="admin-seo-description" rows="2" required class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(draft.description)}</textarea>
                                 </div>
                                 <div>
                                   <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="admin-seo-keywords" class="text-[#F5F5F7] font-semibold">সার্চ কিওয়ার্ডসমূহ (কমা দিয়ে আলাদা)</label>
-                                    <span id="seo-keywords-counter" class="px-2 py-0.5 rounded border border-[#242933] bg-[#D4AF37]/10 text-[#D4AF37] text-[10px] font-semibold tabular-nums">${health.keywordCount} টি কিওয়ার্ড</span>
+                                    <label for="admin-seo-keywords" class="text-[var(--theme-text)] font-semibold">সার্চ কিওয়ার্ডসমূহ (কমা দিয়ে আলাদা)</label>
+                                    <span id="seo-keywords-counter" class="px-2 py-0.5 rounded border border-[var(--theme-border-subtle)] bg-[var(--theme-accent-10)] text-[var(--theme-accent)] text-[10px] font-semibold tabular-nums">${health.keywordCount} টি কিওয়ার্ড</span>
                                   </div>
-                                  <textarea id="admin-seo-keywords" rows="2" required class="w-full px-3.5 py-2 bg-[#13161C] border border-[#242933] rounded-xl text-[#F5F5F7] focus:outline-none focus:border-[#D4AF37] resize-none">${escapeHtml(draft.keywords)}</textarea>
+                                  <textarea id="admin-seo-keywords" rows="2" required class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(draft.keywords)}</textarea>
                                 </div>
                               </div>
                             </div>
 
                             <div class="lg:col-span-5 space-y-4">
-                              <div class="p-4 sm:p-5 rounded-2xl bg-[#0A0B0E]/90 border border-[#242933] space-y-2.5">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37] block">Google Search Snippet Preview</span>
-                                <div class="p-3.5 rounded-xl bg-[#13161C] border border-[#242933] space-y-1.5">
-                                  <div class="flex items-center gap-2 text-[11px] text-[#9CA3AF]">
-                                    <span class="w-5 h-5 rounded-full bg-[#D4AF37]/20 border border-[#242933] flex items-center justify-center text-[#D4AF37] font-bold text-[10px] shrink-0">A</span>
+                              <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-2.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-accent)] block">Google Search Snippet Preview</span>
+                                <div class="p-3.5 rounded-xl bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] space-y-1.5">
+                                  <div class="flex items-center gap-2 text-[11px] text-[var(--theme-text-muted)]">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--theme-accent-20)] border border-[var(--theme-border-subtle)] flex items-center justify-center text-[var(--theme-accent)] font-bold text-[10px] shrink-0">A</span>
                                     <div class="min-w-0">
-                                      <span class="text-[#F5F5F7] font-medium block leading-tight">Aura Timepiece Studio</span>
-                                      <span class="text-[10px] text-[#9CA3AF] truncate block">${escapeHtml(previewUrl)}</span>
+                                      <span class="text-[var(--theme-text)] font-medium block leading-tight">Aura Timepiece Studio</span>
+                                      <span class="text-[10px] text-[var(--theme-text-muted)] truncate block">${escapeHtml(previewUrl)}</span>
                                     </div>
                                   </div>
-                                  <h5 id="seo-preview-title" class="text-sm font-semibold text-[#D4AF37] leading-snug break-words">${escapeHtml(draft.title)}</h5>
-                                  <p id="seo-preview-description" class="text-xs text-[#9CA3AF] leading-relaxed break-words">${escapeHtml(draft.description)}</p>
+                                  <h5 id="seo-preview-title" class="text-sm font-semibold text-[var(--theme-accent)] leading-snug break-words">${escapeHtml(draft.title)}</h5>
+                                  <p id="seo-preview-description" class="text-xs text-[var(--theme-text-muted)] leading-relaxed break-words">${escapeHtml(draft.description)}</p>
                                 </div>
                                 <div id="seo-preview-keywords" class="flex flex-wrap gap-1.5 pt-2">
-                                  ${kwList.map((kw) => `<span class="px-2 py-0.5 rounded-lg bg-[#13161C] border border-[#242933] text-[#D4AF37] text-[10px] font-medium">${escapeHtml(kw)}</span>`).join('')}
+                                  ${kwList.map((kw) => `<span class="px-2 py-0.5 rounded-lg bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] text-[10px] font-medium">${escapeHtml(kw)}</span>`).join('')}
                                 </div>
                               </div>
 
-                              <div class="p-4 rounded-2xl bg-[#13161C] border border-[rgba(212,175,55,0.2)] space-y-3">
-                                <p class="text-[11px] text-[#9CA3AF] leading-relaxed">
+                              <div class="p-4 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] space-y-3">
+                                <p class="text-[11px] text-[var(--theme-text-muted)] leading-relaxed">
                                   সেটিংস সংরক্ষণ করার সাথে সাথে স্টোরফ্রন্টের হেডার ব্যানার, হটলাইন, কন্টাক্ট ইমেইল, ডেলিভারি চার্জ (৳${toBanglaDigits(draft.insideCityFee)} / ৳${toBanglaDigits(draft.outsideCityFee)}), প্রমো কোড (${escapeHtml(draft.activePromoCode)}) এবং SEO মেটা ট্যাগ লাইভ আপডেট হবে।
                                 </p>
                                 <div class="flex flex-col sm:flex-row gap-2">
-                                  <button id="admin-seo-reset-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#0A0B0E] hover:bg-[#1E232D] text-[#9CA3AF] hover:text-[#F5F5F7] font-semibold border border-[#242933] flex items-center justify-center gap-1.5 transition-colors">
+                                  <button id="admin-seo-reset-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] font-semibold border border-[var(--theme-border-subtle)] flex items-center justify-center gap-1.5 transition-colors">
                                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                                     <span>ডিফল্ট রিসেট</span>
                                   </button>
@@ -5150,6 +5486,7 @@ import { AuraSupabase } from './lib/supabase';
                             </div>
                           </div>
                         </form>
+                        </div>
                       `;
                     })()
               }
@@ -5157,9 +5494,9 @@ import { AuraSupabase } from './lib/supabase';
           `
           }
 
-          <div class="p-3.5 sm:p-4 bg-[#13161C] border-t border-[#242933] flex items-center justify-between text-xs text-[#9CA3AF]">
+          <div class="p-3.5 sm:p-4 bg-[var(--theme-surface)] border-t border-[var(--theme-border-subtle)] flex items-center justify-between text-xs text-[var(--theme-text-muted)]">
             <span>Aura Timepiece Studio E-Commerce Console · Supabase Cloud Sync</span>
-            <button id="admin-exit-btn" type="button" class="px-4 py-1.5 rounded-lg bg-[#0A0B0E] hover:bg-[#1E232D] border border-[#242933] text-[#F5F5F7] text-xs font-semibold transition-colors">বন্ধ করুন</button>
+            <button id="admin-exit-btn" type="button" class="px-4 py-1.5 rounded-lg bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] border border-[var(--theme-border-subtle)] text-[var(--theme-text)] text-xs font-semibold transition-colors">বন্ধ করুন</button>
           </div>
         </div>
         ${renderSubModalsHtml()}
@@ -5813,7 +6150,7 @@ import { AuraSupabase } from './lib/supabase';
       const kwPrev = document.getElementById('seo-preview-keywords');
       if (kwPrev) {
         kwPrev.innerHTML = kwList
-          .map((kw) => `<span class="px-2 py-0.5 rounded-lg bg-[#13161C] border border-[#242933] text-[#D4AF37] text-[10px] font-medium">${escapeHtml(kw)}</span>`)
+          .map((kw) => `<span class="px-2 py-0.5 rounded-lg bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] text-[var(--theme-accent)] text-[10px] font-medium">${escapeHtml(kw)}</span>`)
           .join('');
       }
 
@@ -5881,13 +6218,71 @@ import { AuraSupabase } from './lib/supabase';
         state.cartAppliedCoupon = merged.activePromoCode;
         state.cartCouponInput = merged.activePromoCode;
       }
+      applyThemeToDocument(merged.activeTheme);
       applySeoMetaToDocument(state.seoSettings);
       renderHeader();
+      renderHero();
+      renderCatalog();
       renderDirectOrderForm();
+      renderParcelTracker();
+      renderReviews();
+      renderFaqSection();
       renderFooter();
+      renderChatbot();
       if (state.isCartOpen) renderCartDrawer();
       renderAdminModal();
     };
+
+    root.querySelectorAll('[data-admin-theme-pick]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (state.adminSavingAction) return;
+        const pickedId = normalizeThemeId(btn.getAttribute('data-admin-theme-pick'));
+        const themeObj = getThemeDefinition(pickedId);
+        const prevTheme = state.siteSettings.activeTheme || '#1';
+
+        // Apply immediately across entire website
+        state.siteSettings.activeTheme = pickedId;
+        ensureDraft().activeTheme = pickedId;
+        applyThemeToDocument(pickedId);
+        state.adminSeoFeedback = `থিম ${themeObj.id} (${themeObj.name}) লাইভ প্রয়োগ হয়েছে — Supabase-এ সংরক্ষণ হচ্ছে...`;
+        renderHeader();
+        renderHero();
+        renderCatalog();
+        renderDirectOrderForm();
+        renderParcelTracker();
+        renderReviews();
+        renderFaqSection();
+        renderFooter();
+        renderChatbot();
+        renderAdminModal();
+
+        state.adminSavingAction = true;
+        try {
+          const fullNormalized = normalizeSiteSettings(
+            { ...state.siteSettings, ...ensureDraft(), activeTheme: pickedId },
+            DEFAULT_SITE_SETTINGS
+          );
+          const persistedTheme = await AuraSupabase.saveActiveTheme(pickedId, fullNormalized);
+          state.siteSettings.activeTheme = normalizeThemeId(persistedTheme);
+          ensureDraft().activeTheme = state.siteSettings.activeTheme;
+          state.adminSeoFeedback = `থিম ${themeObj.id} (${themeObj.name}) সফলভাবে Supabase-এ সংরক্ষিত ও পুরো ওয়েবসাইটে প্রয়োগ হয়েছে!`;
+          showToast(`থিম ${themeObj.id} (${themeObj.name}) সক্রিয় করা হয়েছে!`);
+        } catch (err) {
+          state.siteSettings.activeTheme = prevTheme;
+          ensureDraft().activeTheme = prevTheme;
+          applyThemeToDocument(prevTheme);
+          const msg =
+            err?.code === '42703' || String(err?.message || '').includes('column')
+              ? 'active_theme কলামের জন্য অনুগ্রহ করে আপডেট করা supabase_schema.sql রান করুন।'
+              : 'থিম Supabase-এ সংরক্ষণ করা যায়নি।';
+          state.adminSeoFeedback = msg;
+          showToast(msg);
+        } finally {
+          state.adminSavingAction = false;
+          renderAdminModal();
+        }
+      });
+    });
 
     document.getElementById('admin-seo-reset-btn')?.addEventListener('click', async () => {
       if (state.adminSavingAction) return;
@@ -5895,7 +6290,7 @@ import { AuraSupabase } from './lib/supabase';
       renderAdminModal();
       try {
         const saved = await AuraSupabase.saveSiteSettings({ ...DEFAULT_SITE_SETTINGS });
-        applySavedSiteSettings(saved, 'ডিফল্ট ওয়েবসাইট সেটিংস ও SEO মেটা ট্যাগ পুনরুদ্ধার করা হয়েছে।');
+        applySavedSiteSettings(saved, 'ডিফল্ট ওয়েবসাইট সেটিংস, থিম (#1) ও SEO মেটা ট্যাগ পুনরুদ্ধার করা হয়েছে।');
         showToast('ডিফল্ট সেটিংস পুনরুদ্ধার করা হয়েছে');
       } catch (err) {
         const msg =
@@ -5919,7 +6314,7 @@ import { AuraSupabase } from './lib/supabase';
         const saved = await AuraSupabase.saveSiteSettings(normalized);
         applySavedSiteSettings(
           saved,
-          'ওয়েবসাইটের সকল সেটিংস, ডেলিভারি ফি, প্রমো কোড ও SEO মেটা ট্যাগ Supabase-এ সংরক্ষণ এবং লাইভ প্রয়োগ করা হয়েছে!'
+          'ওয়েবসাইটের সকল সেটিংস, থিম, ডেলিভারি ফি, প্রমো কোড ও SEO মেটা ট্যাগ Supabase-এ সংরক্ষণ এবং লাইভ প্রয়োগ করা হয়েছে!'
         );
         showToast('ওয়েবসাইট সেটিংস সফলভাবে আপডেট হয়েছে!');
       } catch (err) {
@@ -6001,10 +6396,17 @@ import { AuraSupabase } from './lib/supabase';
           type: 'success',
         };
       }
+      applyThemeToDocument(merged.activeTheme);
       applySeoMetaToDocument(state.seoSettings);
       renderHeader();
+      renderHero();
+      renderCatalog();
       renderDirectOrderForm();
+      renderParcelTracker();
+      renderReviews();
+      renderFaqSection();
       renderFooter();
+      renderChatbot();
       if (state.isCartOpen) renderCartDrawer();
       if (state.isAdminOpen) renderAdminModal();
     }
@@ -6019,6 +6421,10 @@ import { AuraSupabase } from './lib/supabase';
 
   function initApp() {
     clearLegacyCloudLocalStorage();
+    const initialTheme = getCachedThemeHint();
+    state.siteSettings.activeTheme = initialTheme;
+    state.adminSettingsDraft.activeTheme = initialTheme;
+    applyThemeToDocument(initialTheme);
     applySeoMetaToDocument(state.seoSettings);
     renderHeader();
     renderHero();

@@ -115,6 +115,7 @@ export interface SiteStoreSettings extends SiteSeoSettings {
   outsideCityFee: number;
   activePromoCode: string;
   promoDiscountPercent: number;
+  activeTheme?: string;
 }
 
 interface DbProductRow {
@@ -455,17 +456,53 @@ export const AuraSupabase = {
   },
 
   async fetchSiteSettings(): Promise<Partial<SiteStoreSettings> | null> {
-    const extendedCols =
+    const extendedColsWithTheme =
+      'seo_title, seo_description, seo_keywords, announcement_text, hotline_phone, contact_email, inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent, active_theme';
+    const extendedColsNoTheme =
       'seo_title, seo_description, seo_keywords, announcement_text, hotline_phone, contact_email, inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent';
+
+    const mapRow = (data: Record<string, unknown>): Partial<SiteStoreSettings> => ({
+      title: String(data.seo_title || ''),
+      description: String(data.seo_description || ''),
+      keywords: String(data.seo_keywords || ''),
+      announcementText:
+        typeof data.announcement_text === 'string' ? data.announcement_text : undefined,
+      hotlinePhone: typeof data.hotline_phone === 'string' ? data.hotline_phone : undefined,
+      contactEmail: typeof data.contact_email === 'string' ? data.contact_email : undefined,
+      insideCityFee:
+        data.inside_city_fee !== undefined && data.inside_city_fee !== null
+          ? Number(data.inside_city_fee)
+          : undefined,
+      outsideCityFee:
+        data.outside_city_fee !== undefined && data.outside_city_fee !== null
+          ? Number(data.outside_city_fee)
+          : undefined,
+      activePromoCode:
+        typeof data.active_promo_code === 'string' ? data.active_promo_code : undefined,
+      promoDiscountPercent:
+        data.promo_discount_percent !== undefined && data.promo_discount_percent !== null
+          ? Number(data.promo_discount_percent)
+          : undefined,
+      activeTheme: typeof data.active_theme === 'string' ? data.active_theme : undefined,
+    });
+
     const { data, error } = await supabase
       .from('site_settings')
-      .select(extendedCols)
+      .select(extendedColsWithTheme)
       .eq('id', 'default')
       .maybeSingle();
 
     if (error) {
-      // Fallback if DB hasn't run extended column migration yet
+      // Fallback if DB hasn't run active_theme or extended column migration yet
       if (error.code === '42703' || String(error.message || '').includes('column')) {
+        const mid = await supabase
+          .from('site_settings')
+          .select(extendedColsNoTheme)
+          .eq('id', 'default')
+          .maybeSingle();
+        if (!mid.error) {
+          return mid.data ? mapRow(mid.data as Record<string, unknown>) : null;
+        }
         const basic = await supabase
           .from('site_settings')
           .select('seo_title, seo_description, seo_keywords')
@@ -482,27 +519,7 @@ export const AuraSupabase = {
       throw error;
     }
     if (!data) return null;
-    return {
-      title: data.seo_title,
-      description: data.seo_description,
-      keywords: data.seo_keywords,
-      announcementText: data.announcement_text ?? undefined,
-      hotlinePhone: data.hotline_phone ?? undefined,
-      contactEmail: data.contact_email ?? undefined,
-      insideCityFee:
-        data.inside_city_fee !== undefined && data.inside_city_fee !== null
-          ? Number(data.inside_city_fee)
-          : undefined,
-      outsideCityFee:
-        data.outside_city_fee !== undefined && data.outside_city_fee !== null
-          ? Number(data.outside_city_fee)
-          : undefined,
-      activePromoCode: data.active_promo_code ?? undefined,
-      promoDiscountPercent:
-        data.promo_discount_percent !== undefined && data.promo_discount_percent !== null
-          ? Number(data.promo_discount_percent)
-          : undefined,
-    };
+    return mapRow(data as Record<string, unknown>);
   },
 
   async saveSiteSettings(
@@ -533,6 +550,8 @@ export const AuraSupabase = {
         90,
         Math.max(0, Number(settings.promoDiscountPercent) || 0)
       );
+    if (settings.activeTheme !== undefined)
+      payload.active_theme = String(settings.activeTheme).trim() || '#1';
 
     const { data, error } = await supabase
       .from('site_settings')
@@ -563,7 +582,43 @@ export const AuraSupabase = {
         data.promo_discount_percent !== undefined
           ? Number(data.promo_discount_percent)
           : settings.promoDiscountPercent,
+      activeTheme: data.active_theme ?? settings.activeTheme,
     };
+  },
+
+  async saveActiveTheme(
+    themeId: string,
+    fallbackSettings?: Partial<SiteStoreSettings> & SiteSeoSettings
+  ): Promise<string> {
+    const cleanTheme = String(themeId || '#1').trim() || '#1';
+    const { data, error } = await supabase
+      .from('site_settings')
+      .update({
+        active_theme: cleanTheme,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', 'default')
+      .select('active_theme')
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase saveActiveTheme error:', error);
+      throw error;
+    }
+
+    if (data && typeof data.active_theme === 'string') {
+      return data.active_theme;
+    }
+
+    if (fallbackSettings) {
+      const saved = await this.saveSiteSettings({
+        ...fallbackSettings,
+        activeTheme: cleanTheme,
+      });
+      return saved.activeTheme || cleanTheme;
+    }
+
+    return cleanTheme;
   },
 
   async createOrder(order: {

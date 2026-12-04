@@ -1,62 +1,62 @@
-import heroWatchImg from '../assets/images/hero_luxury_watch_1794224903208.jpg';
-import sapphireChronoImg from '../assets/images/watch_sapphire_chrono_1794224903453.jpg';
-import apexAutoImg from '../assets/images/watch_apex_automatic_1794224905196.jpg';
-import minimalistSilverImg from '../assets/images/watch_minimalist_silver_1794224905120.jpg';
-import vintageLeatherImg from '../assets/images/watch_vintage_leather_1794224905053.jpg';
-import executiveCyanImg from '../assets/images/watch_executive_cyan_1794224922281.jpg';
+import heroWatchImg from '../assets/images/hero_luxury_watch_1796360141150.jpg';
+import sapphireChronoImg from '../assets/images/watch_sapphire_chrono_1796360141761.jpg';
+import apexAutomaticImg from '../assets/images/watch_apex_automatic_1796360141375.jpg';
+import minimalistSilverImg from '../assets/images/watch_minimalist_silver_1796360142288.jpg';
+import vintageLeatherImg from '../assets/images/watch_vintage_leather_1796360142090.jpg';
+import executiveCyanImg from '../assets/images/watch_executive_cyan_1796360143101.jpg';
 
-const ASSET_IMAGE_MAP: Record<string, string> = {
-  'hero_luxury_watch_1794224903208.jpg': heroWatchImg,
-  'watch_sapphire_chrono_1794224903453.jpg': sapphireChronoImg,
-  'watch_apex_automatic_1794224905196.jpg': apexAutoImg,
-  'watch_minimalist_silver_1794224905120.jpg': minimalistSilverImg,
-  'watch_vintage_leather_1794224905053.jpg': vintageLeatherImg,
-  'watch_executive_cyan_1794224922281.jpg': executiveCyanImg,
+export const BUNDLED_WATCH_IMAGES = {
+  hero: heroWatchImg,
+  sapphireChrono: sapphireChronoImg,
+  apexAutomatic: apexAutomaticImg,
+  minimalistSilver: minimalistSilverImg,
+  vintageLeather: vintageLeatherImg,
+  executiveCyan: executiveCyanImg,
+} as const;
+
+const ID_IMAGE_MAP: Record<string, string> = {
+  'ats-watch-01': sapphireChronoImg,
+  'ats-watch-02': apexAutomaticImg,
+  'ats-watch-03': minimalistSilverImg,
+  'ats-watch-04': vintageLeatherImg,
+  'ats-watch-05': executiveCyanImg,
+  'ats-watch-06': heroWatchImg,
 };
 
-export const PRESET_WATCH_IMAGES = [
-  {
-    label: 'Sapphire Chronograph',
-    value: '/src/assets/images/watch_sapphire_chrono_1794224903453.jpg',
-    preview: sapphireChronoImg,
-  },
-  {
-    label: 'Apex Skeleton Automatic',
-    value: '/src/assets/images/watch_apex_automatic_1794224905196.jpg',
-    preview: apexAutoImg,
-  },
-  {
-    label: 'Minimalist Silver Royale',
-    value: '/src/assets/images/watch_minimalist_silver_1794224905120.jpg',
-    preview: minimalistSilverImg,
-  },
-  {
-    label: 'Vintage Leather Edition',
-    value: '/src/assets/images/watch_vintage_leather_1794224905053.jpg',
-    preview: vintageLeatherImg,
-  },
-  {
-    label: 'Executive Submariner Pro',
-    value: '/src/assets/images/watch_executive_cyan_1794224922281.jpg',
-    preview: executiveCyanImg,
-  },
-  {
-    label: 'Stealth Chrono Hero',
-    value: '/src/assets/images/hero_luxury_watch_1794224903208.jpg',
-    preview: heroWatchImg,
-  },
-];
+export function isSafeImageUrl(url?: string | null): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (/^(javascript|vbscript):/i.test(trimmed)) return false;
+  return (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('data:image/') ||
+    trimmed.startsWith('blob:')
+  );
+}
 
-export const HERO_RESOLVED_IMAGE = heroWatchImg;
+export function resolveProductImage(imagePath?: string | null, productId?: string | null): string {
+  const raw = (imagePath || '').trim();
 
-export function resolveWatchImage(url?: string | null): string {
-  const clean = String(url || '').trim();
-  if (!clean) return sapphireChronoImg;
+  // Match bundled keys or historical asset filenames cleanly
+  if (raw.includes('watch_sapphire_chrono')) return sapphireChronoImg;
+  if (raw.includes('watch_apex_automatic')) return apexAutomaticImg;
+  if (raw.includes('watch_minimalist_silver')) return minimalistSilverImg;
+  if (raw.includes('watch_vintage_leather')) return vintageLeatherImg;
+  if (raw.includes('watch_executive_cyan')) return executiveCyanImg;
+  if (raw.includes('hero_luxury_watch')) return heroWatchImg;
 
-  for (const [filename, bundledUrl] of Object.entries(ASSET_IMAGE_MAP)) {
-    if (clean.includes(filename)) {
-      return bundledUrl;
-    }
+  // Custom external HTTPS URL uploaded by admin
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('data:image/')) {
+    return raw;
   }
-  return clean;
+
+  // Fallback by product ID
+  if (productId && ID_IMAGE_MAP[productId]) {
+    return ID_IMAGE_MAP[productId];
+  }
+
+  return sapphireChronoImg;
 }

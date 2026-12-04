@@ -262,11 +262,6 @@ import { AuraSupabase } from './lib/supabase';
 
   const AI_KNOWLEDGE_BASE = [
     {
-      keywords: ['promo', 'coupon', 'code', 'discount', 'offer', 'ভাউচার', 'কুপন', 'প্রমো', 'কোড', 'ছাড়', 'ডিসকাউন্ট'],
-      reply:
-        'আমাদের সক্রিয় প্রমো কোডসমূহ:\n• AURA10 — ১০% তাৎক্ষণিক ডিসকাউন্ট\n• VIP20 — ২০% প্রিভিলেজ ডিসকাউন্ট\n• HOROLOGY — ১৫% এনথুসিয়াস্ট ডিসকাউন্ট\n\nঅর্ডার ফর্ম বা শপিং ব্যাগের "প্রমো কোড" বক্সে কোড লিখে "প্রয়োগ করুন" বাটনে ক্লিক করলেই মূল্যছাড় পাবেন!',
-    },
-    {
       keywords: ['delivery', 'charge', 'cost', 'fee', 'shipping', 'চার্জ', 'ডেলিভারি', 'শিপিং', 'প্যাকেট'],
       reply:
         'আমাদের ডেলিভারি চার্জ: ঢাকা সিটির ভেতরে মাত্র ৳৬০ (১২–২৪ ঘণ্টা এক্সপ্রেস) এবং ঢাকার বাইরে সমগ্র বাংলাদেশে ৳১২০ (৪৮–৭২ ঘণ্টা)। ডেলিভারিম্যানের সামনে প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারিতে পেমেন্ট করতে পারবেন।',
@@ -335,7 +330,6 @@ import { AuraSupabase } from './lib/supabase';
       '⌚ Seiko VK63 মেকা-কোয়ার্টজ এবং Automatic মুভমেন্টের পার্থক্য কী?',
       '🚚 সারা বাংলাদেশে ডেলিভারি ও প্যাকেট চেক করার নিয়ম কী?',
       '💧 ৩ATM, ৫ATM ও ২০ATM ওয়াটার রেজিস্ট্যান্সের পার্থক্য কী?',
-      '🎟️ বর্তমানে কোনো সক্রিয় প্রমো কোড বা মূল্যছাড় আছে?',
       '🔥 ২০২৬ সালে সবচেয়ে জনপ্রিয় টপ-সেলিং ঘড়ি কোনগুলো?',
     ],
   };
@@ -407,6 +401,120 @@ import { AuraSupabase } from './lib/supabase';
     return items.reduce((acc, item) => acc + item.price * Math.max(1, item.quantity), 0);
   }
 
+  function getStoreTitle() {
+    return (
+      String(state?.siteSettings?.storeTitle || 'Aura Timepiece Studio').trim() ||
+      'Aura Timepiece Studio'
+    );
+  }
+
+  function renderStoreBrandHtml(rawTitle) {
+    const title = String(rawTitle || 'Aura Timepiece Studio').trim() || 'Aura Timepiece Studio';
+    if (title.toLowerCase() === 'aura timepiece studio') {
+      return `Aura <span class="text-[var(--theme-accent)] font-light">Timepiece</span> <span class="block sm:inline">Studio</span>`;
+    }
+    return escapeHtml(title);
+  }
+
+  function isWatchOutOfStock(watch) {
+    if (!watch) return true;
+    return watch.stockStatus === 'Out of Stock' || (Number(watch.stockCount) || 0) <= 0;
+  }
+
+  function getOrCreateVisitorId() {
+    try {
+      let vid = localStorage.getItem('ats_visitor_id');
+      if (!vid) {
+        vid =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? `ats-v-${crypto.randomUUID()}`
+            : `ats-v-${Date.now()}-${Math.floor(100000 + Math.random() * 900000)}`;
+        localStorage.setItem('ats_visitor_id', vid);
+      }
+      return vid;
+    } catch {
+      return `ats-v-session-${Date.now()}`;
+    }
+  }
+
+  const lastWatchTouchAt = new Map();
+  function recordWatchTouch(watch) {
+    if (!watch || !watch.id) return;
+    const now = Date.now();
+    const prevTs = lastWatchTouchAt.get(watch.id) || 0;
+    if (now - prevTs < 1200) return;
+    lastWatchTouchAt.set(watch.id, now);
+
+    const visitorId = getOrCreateVisitorId();
+    let touchedIds = [];
+    try {
+      const raw = localStorage.getItem('ats_touched_watches');
+      touchedIds = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(touchedIds)) touchedIds = [];
+    } catch {
+      touchedIds = [];
+    }
+
+    const alreadyTouched = touchedIds.includes(watch.id);
+    const eventType = alreadyTouched ? 'revisit' : 'touch';
+    if (!alreadyTouched) {
+      touchedIds.push(watch.id);
+      try {
+        localStorage.setItem('ats_touched_watches', JSON.stringify(touchedIds));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    const localEntry = {
+      id: `local-${now}-${Math.floor(100 + Math.random() * 900)}`,
+      watchId: watch.id,
+      watchTitle: watch.title,
+      visitorId,
+      eventType,
+      createdAt: new Date(now).toISOString(),
+    };
+    if (state?.adminAuthenticated && Array.isArray(state.productInteractions)) {
+      state.productInteractions.unshift(localEntry);
+    }
+
+    AuraSupabase.recordProductInteraction({
+      watchId: watch.id,
+      watchTitle: watch.title,
+      visitorId,
+      eventType,
+    }).catch(() => {});
+  }
+
+  let sharedAudioCtx = null;
+  function playAdminAlertChime(forcePlay = false) {
+    if (!forcePlay && !state?.adminSoundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      const now = sharedAudioCtx.currentTime;
+      [880, 1174.66].forEach((freq, idx) => {
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.24);
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.26);
+      });
+    } catch {
+      // Ignore Web Audio API restrictions
+    }
+  }
+
   function getActivePromoConfig() {
     const code = String(state?.siteSettings?.activePromoCode || 'AURA10').trim().toUpperCase();
     const pct = Math.min(90, Math.max(0, Number(state?.siteSettings?.promoDiscountPercent ?? 10)));
@@ -418,7 +526,8 @@ import { AuraSupabase } from './lib/supabase';
   }
 
   function getWhatsAppDigits() {
-    const digits = getHotlineDisplay().replace(/\D/g, '');
+    const rawWa = String(state?.siteSettings?.whatsappNumber || getHotlineDisplay()).trim();
+    const digits = rawWa.replace(/\D/g, '');
     if (digits.length === 11 && digits.startsWith('01')) return '88' + digits;
     if (digits.length >= 10) return digits;
     return '8801861321806';
@@ -428,15 +537,49 @@ import { AuraSupabase } from './lib/supabase';
     return String(state?.siteSettings?.contactEmail || 'tanjimislam20267@gmail.com').trim() || 'tanjimislam20267@gmail.com';
   }
 
-  function calculateDiscount(subtotal, couponCode) {
-    if (!couponCode) return { discountAmount: 0, isValid: false, percentage: 0 };
+  function calculateDiscount(subtotal, couponCode, promoObj = null) {
+    if (!couponCode) return { discountAmount: 0, isValid: false, percentage: 0, label: '' };
     const cleanCode = couponCode.trim().toUpperCase();
+
+    const matchedPromo =
+      (promoObj && String(promoObj.code || '').toUpperCase() === cleanCode ? promoObj : null) ||
+      (Array.isArray(state?.promoCodes)
+        ? state.promoCodes.find((p) => p.active && String(p.code || '').toUpperCase() === cleanCode)
+        : null);
+
+    if (matchedPromo) {
+      if (subtotal > 0 && subtotal < (Number(matchedPromo.minOrderAmount) || 0)) {
+        return { discountAmount: 0, isValid: false, percentage: 0, label: '', minOrderNotMet: true, minOrderAmount: Number(matchedPromo.minOrderAmount) };
+      }
+      if (matchedPromo.usageLimit !== null && matchedPromo.usageLimit !== undefined && matchedPromo.usedCount >= matchedPromo.usageLimit) {
+        return { discountAmount: 0, isValid: false, percentage: 0, label: '', limitReached: true };
+      }
+      if (matchedPromo.discountType === 'fixed') {
+        const amt = Math.min(subtotal, Math.max(0, Math.round(Number(matchedPromo.discountValue) || 0)));
+        const pct = subtotal > 0 ? Math.round((amt / subtotal) * 100) : 0;
+        return {
+          discountAmount: amt,
+          isValid: true,
+          percentage: pct,
+          label: `${formatBDT(matchedPromo.discountValue)} ফ্ল্যাট ছাড়`,
+        };
+      }
+      const pct = Math.min(90, Math.max(0, Number(matchedPromo.discountValue) || 0));
+      return {
+        discountAmount: Math.round(subtotal * (pct / 100)),
+        isValid: true,
+        percentage: Math.round(pct),
+        label: `${Math.round(pct)}% মূল্যছাড়`,
+      };
+    }
+
     const activePromo = getActivePromoConfig();
     if (activePromo.code && cleanCode === activePromo.code && activePromo.pct > 0) {
       return {
         discountAmount: Math.round(subtotal * (activePromo.pct / 100)),
         isValid: true,
         percentage: Math.round(activePromo.pct),
+        label: `${Math.round(activePromo.pct)}% মূল্যছাড়`,
       };
     }
     const rate = VALID_COUPONS[cleanCode];
@@ -445,9 +588,10 @@ import { AuraSupabase } from './lib/supabase';
         discountAmount: Math.round(subtotal * rate),
         isValid: true,
         percentage: Math.round(rate * 100),
+        label: `${Math.round(rate * 100)}% মূল্যছাড়`,
       };
     }
-    return { discountAmount: 0, isValid: false, percentage: 0 };
+    return { discountAmount: 0, isValid: false, percentage: 0, label: '' };
   }
 
   function calculateShipping(location) {
@@ -851,9 +995,14 @@ import { AuraSupabase } from './lib/supabase';
 
   const DEFAULT_SITE_SETTINGS = {
     ...DEFAULT_SEO_SETTINGS,
+    storeTitle: 'Aura Timepiece Studio',
     announcementText:
       'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+    heroHeadline: 'সময়ের অমর আভিজাত্য ও নিখুঁত কারুকার্য — ১০০% অরিজিনাল লাক্সারি টাইমপিস',
+    heroSubheadline:
+      'খাঁটি স্যাফায়ার ক্রিস্টাল গ্লাস, সার্জিক্যাল-গ্রেড ৩১৬L স্টেইনলেস স্টিল এবং সার্টিফাইড সুইস ও জাপানিজ মেকানিক্যাল মুভমেন্টের রাজকীয় ঘড়ি। আমাদের ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি, এক্সপ্রেস হোম ডেলিভারি এবং সমগ্র বাংলাদেশে প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি সুবিধা।',
     hotlinePhone: '+8801861321806',
+    whatsappNumber: '+8801861321806',
     contactEmail: 'tanjimislam20267@gmail.com',
     insideCityFee: 60,
     outsideCityFee: 120,
@@ -865,14 +1014,30 @@ import { AuraSupabase } from './lib/supabase';
   function normalizeSiteSettings(input, fallback = DEFAULT_SITE_SETTINGS) {
     const safeInput = input && typeof input === 'object' ? input : {};
     const seo = normalizeSeoSettings(safeInput, fallback);
+    const storeTitle =
+      typeof safeInput.storeTitle === 'string' && safeInput.storeTitle.trim()
+        ? safeInput.storeTitle.trim()
+        : fallback.storeTitle;
     const announcementText =
       typeof safeInput.announcementText === 'string' && safeInput.announcementText.trim()
         ? safeInput.announcementText.trim()
         : fallback.announcementText;
+    const heroHeadline =
+      typeof safeInput.heroHeadline === 'string' && safeInput.heroHeadline.trim()
+        ? safeInput.heroHeadline.trim()
+        : fallback.heroHeadline;
+    const heroSubheadline =
+      typeof safeInput.heroSubheadline === 'string' && safeInput.heroSubheadline.trim()
+        ? safeInput.heroSubheadline.trim()
+        : fallback.heroSubheadline;
     const hotlinePhone =
       typeof safeInput.hotlinePhone === 'string' && safeInput.hotlinePhone.trim()
         ? safeInput.hotlinePhone.trim()
         : fallback.hotlinePhone;
+    const whatsappNumber =
+      typeof safeInput.whatsappNumber === 'string' && safeInput.whatsappNumber.trim()
+        ? safeInput.whatsappNumber.trim()
+        : hotlinePhone || fallback.whatsappNumber;
     const contactEmail =
       typeof safeInput.contactEmail === 'string' && safeInput.contactEmail.trim()
         ? safeInput.contactEmail.trim()
@@ -896,8 +1061,12 @@ import { AuraSupabase } from './lib/supabase';
     const activeTheme = normalizeThemeId(safeInput.activeTheme || fallback.activeTheme || '#1');
     return {
       ...seo,
+      storeTitle,
       announcementText,
+      heroHeadline,
+      heroSubheadline,
       hotlinePhone,
+      whatsappNumber,
       contactEmail,
       insideCityFee,
       outsideCityFee,
@@ -958,12 +1127,13 @@ import { AuraSupabase } from './lib/supabase';
 
   function applySeoMetaToDocument(seoSettings) {
     const seo = normalizeSeoSettings(seoSettings, DEFAULT_SEO_SETTINGS);
+    const brandName = getStoreTitle();
     document.title = seo.title;
     upsertMetaTag('name', 'description', seo.description);
     upsertMetaTag('name', 'keywords', seo.keywords);
     upsertMetaTag('property', 'og:title', seo.title);
     upsertMetaTag('property', 'og:description', seo.description);
-    upsertMetaTag('property', 'og:site_name', 'Aura Timepiece Studio');
+    upsertMetaTag('property', 'og:site_name', brandName);
     upsertMetaTag('name', 'twitter:title', seo.title);
     upsertMetaTag('name', 'twitter:description', seo.description);
 
@@ -983,7 +1153,7 @@ import { AuraSupabase } from './lib/supabase';
         {
           '@context': 'https://schema.org',
           '@type': 'Store',
-          name: 'Aura Timepiece Studio',
+          name: brandName,
           url: canonicalUrl,
           description: seo.description,
           keywords: seo.keywords,
@@ -1060,12 +1230,10 @@ import { AuraSupabase } from './lib/supabase';
 
     // Cart checkout state
     cartLocation: 'inside',
-    cartCouponInput: 'AURA10',
-    cartAppliedCoupon: 'AURA10',
-    cartCouponFeedback: {
-      message: "'AURA10' প্রমো কোড সফলভাবে যুক্ত হয়েছে! ১০% বিশেষ মূল্যছাড় প্রযোজ্য।",
-      type: 'success',
-    },
+    cartCouponInput: '',
+    cartAppliedCoupon: '',
+    cartAppliedPromoObj: null,
+    cartCouponFeedback: null,
 
     // Direct COD Order form state
     orderWatchId: INITIAL_WATCHES[0]?.id || '',
@@ -1077,6 +1245,7 @@ import { AuraSupabase } from './lib/supabase';
     orderNotes: '',
     orderCouponInput: '',
     orderAppliedCoupon: '',
+    orderAppliedPromoObj: null,
     orderCouponFeedback: null,
     orderPhoneError: '',
     orderFormError: '',
@@ -1119,12 +1288,24 @@ import { AuraSupabase } from './lib/supabase';
     adminProductStatusFilter: 'all',
     adminReviewSearch: '',
     adminReviewFilter: 'all',
+    adminPromoSearch: '',
     adminProductModal: null, // { mode: 'add' | 'edit', draft: {...} }
     adminOrderModal: null, // { draft: {...} }
     adminReviewModal: null, // { mode: 'add' | 'edit', draft: {...} }
-    adminConfirmModal: null, // { type: 'order' | 'product' | 'review', id: string, title: string, message: string }
+    adminPromoModal: null, // { mode: 'add' | 'edit', draft: {...} }
+    adminConfirmModal: null, // { type: 'order' | 'product' | 'review' | 'promo' | 'analytics', id: string, title: string, message: string }
     adminOrdersLoading: false,
     adminSavingAction: false,
+
+    // Multiple Promo Codes & Customer Engagement Analytics (Supabase-backed)
+    promoCodes: [],
+    productInteractions: [],
+
+    // Live Alert Badges & Notification Sound State
+    adminSoundEnabled: Boolean(loadStorage('ats_admin_sound', false)),
+    adminAlertsInitialized: false,
+    adminSeenOrderIds: new Set(),
+    adminSeenReviewIds: new Set(),
 
     // Site Settings & SEO state (loaded from Supabase site_settings)
     seoSettings: { ...DEFAULT_SEO_SETTINGS },
@@ -1176,7 +1357,7 @@ import { AuraSupabase } from './lib/supabase';
               </div>
               <div class="flex flex-col min-w-0">
                 <span class="text-[11px] sm:text-base xl:text-lg font-bold tracking-tight text-[var(--theme-text)] font-['Outfit','Noto_Sans_Bengali',sans-serif] uppercase leading-tight">
-                  Aura <span class="text-[var(--theme-accent)] font-light">Timepiece</span> <span class="block sm:inline">Studio</span>
+                  ${renderStoreBrandHtml(getStoreTitle())}
                 </span>
               </div>
             </a>
@@ -1264,16 +1445,34 @@ import { AuraSupabase } from './lib/supabase';
                 </span>
               </button>
 
-              <button
-                id="open-admin-btn"
-                type="button"
-                class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-elevated)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] text-[var(--theme-text)] hover:text-[var(--theme-accent-hover)] font-semibold rounded-xl text-[11px] sm:text-xs transition-all active:scale-95 whitespace-nowrap shrink-0 backdrop-blur-md"
-                aria-label="🔒 Admin"
-                title="🔒 Admin Panel"
-              >
-                <i data-lucide="${state.adminAuthenticated ? 'unlock' : 'lock'}" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
-                <span>Admin</span>
-              </button>
+              ${(() => {
+                const pendingOrdAlerts = state.adminAuthenticated
+                  ? state.orders.filter(
+                      (o) => String(o.status || '').trim().toLowerCase() === 'order placed'
+                    ).length
+                  : 0;
+                const unverifiedRevAlerts = state.adminAuthenticated
+                  ? state.reviews.filter((r) => !r.verified).length
+                  : 0;
+                const totalAdminAlerts = pendingOrdAlerts + unverifiedRevAlerts;
+                return `
+                  <button
+                    id="open-admin-btn"
+                    type="button"
+                    class="relative flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-elevated)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] text-[var(--theme-text)] hover:text-[var(--theme-accent-hover)] font-semibold rounded-xl text-[11px] sm:text-xs transition-all active:scale-95 whitespace-nowrap shrink-0 backdrop-blur-md"
+                    aria-label="🔒 Admin"
+                    title="🔒 Admin Panel"
+                  >
+                    <i data-lucide="${state.adminAuthenticated ? 'unlock' : 'lock'}" class="w-3.5 h-3.5 text-[var(--theme-accent)] shrink-0"></i>
+                    <span>Admin</span>
+                    ${
+                      totalAdminAlerts > 0
+                        ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shadow-sm animate-pulse">${totalAdminAlerts}</span>`
+                        : ''
+                    }
+                  </button>
+                `;
+              })()}
             </div>
           </div>
 
@@ -1372,7 +1571,9 @@ import { AuraSupabase } from './lib/supabase';
       state.adminSeoDraftKeywords = state.siteSettings.keywords;
       state.adminSeoFeedback = '';
       renderAdminModal();
-      if (!state.adminAuthenticated) {
+      if (state.adminAuthenticated) {
+        refreshAdminProtectedData();
+      } else {
         setTimeout(() => document.getElementById('admin-email-input')?.focus(), 100);
       }
     });
@@ -1428,6 +1629,14 @@ import { AuraSupabase } from './lib/supabase';
   function renderHero() {
     const root = document.getElementById('hero-root');
     if (!root) return;
+    const rawHeadline =
+      String(state.siteSettings.heroHeadline || DEFAULT_SITE_SETTINGS.heroHeadline).trim();
+    const headlineParts = rawHeadline.split(/\s*[—|]\s*/);
+    const headlinePrimary = headlineParts[0] || rawHeadline;
+    const headlineHighlight = headlineParts.slice(1).join(' — ');
+    const subheadline =
+      String(state.siteSettings.heroSubheadline || DEFAULT_SITE_SETTINGS.heroSubheadline).trim();
+
     root.innerHTML = `
       <section class="relative overflow-hidden pt-8 pb-16 lg:py-20 border-b border-[var(--theme-border-subtle)] bg-gradient-to-b from-[var(--theme-bg)] via-[var(--theme-surface-70)] to-[var(--theme-bg)]">
         <div class="absolute top-1/4 -left-40 w-96 h-96 bg-[var(--theme-accent-15)] rounded-full blur-[140px] pointer-events-none"></div>
@@ -1442,17 +1651,18 @@ import { AuraSupabase } from './lib/supabase';
               </div>
 
               <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.1rem] font-extrabold text-[var(--theme-text)] tracking-tight leading-[1.2] font-['Noto_Sans_Bengali','Outfit',sans-serif] text-balance">
-                সময়ের অমর আভিজাত্য ও নিখুঁত কারুকার্য
-                <span class="block mt-2 bg-gradient-to-r from-[var(--theme-text)] via-[var(--theme-accent)] to-[var(--theme-accent-hover)] bg-clip-text text-transparent">
-                  ১০০% অরিজিনাল লাক্সারি টাইমপিস
-                </span>
+                ${escapeHtml(headlinePrimary)}
+                ${
+                  headlineHighlight
+                    ? `<span class="block mt-2 bg-gradient-to-r from-[var(--theme-text)] via-[var(--theme-accent)] to-[var(--theme-accent-hover)] bg-clip-text text-transparent">
+                         ${escapeHtml(headlineHighlight)}
+                       </span>`
+                    : ''
+                }
               </h1>
 
               <p class="text-base sm:text-lg text-[var(--theme-text-muted)] leading-relaxed max-w-2xl font-normal">
-                খাঁটি স্যাফায়ার ক্রিস্টাল গ্লাস, সার্জিক্যাল-গ্রেড ৩১৬L স্টেইনলেস স্টিল এবং সার্টিফাইড সুইস ও জাপানিজ মেকানিক্যাল মুভমেন্টের রাজকীয় ঘড়ি। আমাদের
-                <strong class="text-[var(--theme-accent)] font-medium">২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি</strong>,
-                <strong class="text-[var(--theme-accent)] font-medium">এক্সপ্রেস হোম ডেলিভারি</strong> এবং সমগ্র বাংলাদেশে
-                <strong class="text-[var(--theme-accent)] font-medium">প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি</strong> সুবিধা।
+                ${escapeHtml(subheadline)}
               </p>
 
               <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -1676,23 +1886,25 @@ import { AuraSupabase } from './lib/supabase';
             ${watches
               .map((w) => {
                 const isWishlisted = state.wishlistIds.has(w.id);
-                const stockBadgeLabel = getStockStatusBn(w.stockStatus);
+                const isOos = isWatchOutOfStock(w);
+                const effectiveStockStatus = isOos ? 'Out of Stock' : w.stockStatus;
+                const stockBadgeLabel = getStockStatusBn(effectiveStockStatus);
                 const discountPct = calculateDiscountPercent(w.originalPrice, w.price);
                 const highlights = getWatchHighlights(w).slice(0, 4);
                 const descText = w.descriptionBn || w.description || '';
                 const badgeCls =
-                  w.stockStatus === 'Limited Edition'
+                  effectiveStockStatus === 'Limited Edition'
                     ? 'bg-[var(--theme-surface-95)] text-[var(--theme-accent)] border border-[var(--theme-border)]'
-                    : w.stockStatus === 'Few Left'
+                    : effectiveStockStatus === 'Few Left'
                     ? 'bg-[var(--theme-surface-95)] text-[var(--theme-danger-text)] border border-[var(--theme-danger-border)]'
-                    : w.stockStatus === 'Out of Stock'
-                    ? 'bg-[var(--theme-surface-95)] text-[var(--theme-text-muted)] border border-[var(--theme-border-subtle)]'
+                    : effectiveStockStatus === 'Out of Stock'
+                    ? 'bg-[var(--theme-surface-95)] text-[var(--theme-danger-text)] border border-rose-500/40'
                     : 'bg-[var(--theme-surface-95)] text-[var(--theme-success-text)] border border-[var(--theme-success-border)]';
 
                 return `
                   <article
                     data-card-quickview="${escapeHtml(w.id)}"
-                    class="glass-panel glass-panel-hover ${w.featured ? "border-[var(--theme-border)]" : ""} group relative flex flex-col rounded-2xl cursor-pointer overflow-hidden"
+                    class="glass-panel glass-panel-hover ${w.featured ? "border-[var(--theme-border)]" : ""} group relative flex flex-col rounded-2xl cursor-pointer overflow-hidden ${isOos ? 'opacity-90' : ''}"
                   >
                     <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-start justify-between pointer-events-none gap-2">
                       <div class="flex flex-col gap-1.5 items-start">
@@ -1724,7 +1936,7 @@ import { AuraSupabase } from './lib/supabase';
                       <img
                         src="${escapeHtml(w.image)}"
                         alt="${escapeHtml(w.title)}"
-                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ${isOos ? 'grayscale-[35%]' : ''}"
                         referrerpolicy="no-referrer"
                         loading="lazy"
                       />
@@ -1789,28 +2001,47 @@ import { AuraSupabase } from './lib/supabase';
                             ক্যাশ অন ডেলিভারি · দ্রুত হোম ডেলিভারি
                           </span>
                         </div>
-                        <span class="text-[11px] text-[var(--theme-text-muted)] shrink-0">
-                          স্টক: <strong class="text-[var(--theme-text)]">${w.stockCount}</strong> টি
-                        </span>
+                        ${
+                          isOos
+                            ? `<span class="text-[11px] font-bold text-[var(--theme-danger-text)] shrink-0">স্টক শেষ</span>`
+                            : `<span class="text-[11px] text-[var(--theme-text-muted)] shrink-0">স্টক: <strong class="text-[var(--theme-text)]">${w.stockCount}</strong> টি</span>`
+                        }
                       </div>
 
-                      <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button
-                          type="button"
-                          data-add-cart="${escapeHtml(w.id)}"
-                          class="btn-champagne-gold w-full py-2.5 px-2 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95"
-                        >
-                          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 shrink-0"></i>
-                          <span class="truncate">কার্টে যোগ করুন</span>
-                        </button>
-                        <button
-                          type="button"
-                          data-direct-order="${escapeHtml(w.id)}"
-                          class="w-full py-2.5 px-2 rounded-xl text-xs font-bold text-[var(--theme-accent)] bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] tracking-wider transition-all duration-200 truncate"
-                        >
-                          এখনই অর্ডার করুন
-                        </button>
-                      </div>
+                      ${
+                        isOos
+                          ? `
+                        <div class="pt-1">
+                          <button
+                            type="button"
+                            disabled
+                            class="w-full py-2.5 px-3 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-1.5 bg-rose-500/15 text-[var(--theme-danger-text)] border border-rose-500/35 cursor-not-allowed opacity-85"
+                          >
+                            <i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>স্টক শেষ / Out of Stock</span>
+                          </button>
+                        </div>
+                      `
+                          : `
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                          <button
+                            type="button"
+                            data-add-cart="${escapeHtml(w.id)}"
+                            class="btn-champagne-gold w-full py-2.5 px-2 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                          >
+                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="truncate">কার্টে যোগ করুন</span>
+                          </button>
+                          <button
+                            type="button"
+                            data-direct-order="${escapeHtml(w.id)}"
+                            class="w-full py-2.5 px-2 rounded-xl text-xs font-bold text-[var(--theme-accent)] bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] tracking-wider transition-all duration-200 truncate"
+                          >
+                            এখনই অর্ডার করুন
+                          </button>
+                        </div>
+                      `
+                      }
                     </div>
                   </article>
                 `;
@@ -1856,7 +2087,10 @@ import { AuraSupabase } from './lib/supabase';
 
     root.querySelectorAll('[data-card-quickview]').forEach((card) => {
       card.addEventListener('click', () => {
-        state.quickViewWatchId = card.getAttribute('data-card-quickview');
+        const watchId = card.getAttribute('data-card-quickview');
+        const watch = state.watches.find((w) => w.id === watchId);
+        if (watch) recordWatchTouch(watch);
+        state.quickViewWatchId = watchId;
         state.quickViewQty = 1;
         state.quickViewAdded = false;
         renderQuickViewModal();
@@ -1876,7 +2110,8 @@ import { AuraSupabase } from './lib/supabase';
         e.stopPropagation();
         const id = btn.getAttribute('data-add-cart');
         const watch = state.watches.find((w) => w.id === id);
-        if (watch) {
+        if (watch && !isWatchOutOfStock(watch)) {
+          recordWatchTouch(watch);
           addToCart(watch, 1);
           btn.className =
             'w-full py-2.5 px-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all bg-emerald-500 text-[var(--theme-accent-contrast)] shadow-[0_0_15px_rgba(16,185,129,0.5)]';
@@ -1940,10 +2175,18 @@ import { AuraSupabase } from './lib/supabase';
   }
 
   function preselectOrderWatch(watchId) {
-    state.orderWatchId = watchId;
     const w = state.watches.find((x) => x.id === watchId);
+    if (w) recordWatchTouch(w);
+    if (w && isWatchOutOfStock(w)) {
+      showToast('দুঃখিত, এই ঘড়িটি বর্তমানে স্টক শেষ (Out of Stock)।');
+      return;
+    }
+    state.orderWatchId = watchId;
+    state.orderQuantity = 1;
     const select = document.getElementById('orderProductSelect');
     if (select && w) select.value = w.title;
+    const qEl = document.getElementById('order-qty-val');
+    if (qEl) qEl.textContent = '1';
     updateOrderPricingUI();
     document.getElementById('direct-order-section')?.scrollIntoView({ behavior: 'smooth' });
   }
@@ -1957,7 +2200,8 @@ import { AuraSupabase } from './lib/supabase';
       return;
     }
     const isWishlisted = state.wishlistIds.has(watch.id);
-    const stockLabel = getStockStatusBn(watch.stockStatus);
+    const isOos = isWatchOutOfStock(watch);
+    const stockLabel = getStockStatusBn(isOos ? 'Out of Stock' : watch.stockStatus);
     const discountPct = calculateDiscountPercent(watch.originalPrice, watch.price);
     const savingsAmount =
       watch.originalPrice && watch.originalPrice > watch.price ? watch.originalPrice - watch.price : 0;
@@ -1975,7 +2219,7 @@ import { AuraSupabase } from './lib/supabase';
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
               <div class="space-y-4">
                 <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)]">
-                  <img src="${escapeHtml(watch.image)}" alt="${escapeHtml(watch.title)}" class="w-full h-full object-cover object-center" referrerpolicy="no-referrer" />
+                  <img src="${escapeHtml(watch.image)}" alt="${escapeHtml(watch.title)}" class="w-full h-full object-cover object-center ${isOos ? 'grayscale-[35%]' : ''}" referrerpolicy="no-referrer" />
                   ${
                     discountPct > 0
                       ? `<div class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-gradient-to-r from-rose-600 to-orange-500 text-white text-xs font-extrabold shadow-lg border border-rose-300/40">
@@ -1983,8 +2227,8 @@ import { AuraSupabase } from './lib/supabase';
                          </div>`
                       : ''
                   }
-                  <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] text-[11px] font-semibold text-[var(--theme-accent)]">
-                    ${stockLabel} (${watch.stockCount} টি অবশিষ্ট)
+                  <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-[var(--theme-bg-90)] border ${isOos ? 'border-rose-500/40 text-[var(--theme-danger-text)]' : 'border-[var(--theme-border-subtle)] text-[var(--theme-accent)]'} text-[11px] font-semibold">
+                    ${isOos ? 'স্টক শেষ / Out of Stock' : `${stockLabel} (${watch.stockCount} টি অবশিষ্ট)`}
                   </div>
                 </div>
 
@@ -2011,7 +2255,7 @@ import { AuraSupabase } from './lib/supabase';
               <div class="space-y-4">
                 <div>
                   <span class="text-[11px] font-bold text-[var(--theme-accent)] tracking-wider block mb-1">
-                    অরা হরোলজি অ্যাটেলিয়ার · এক্সক্লুসিভ কালেকশন
+                    ${escapeHtml(getStoreTitle())} · এক্সক্লুসিভ কালেকশন
                   </span>
                   <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--theme-text)] font-['Outfit',sans-serif]">${escapeHtml(watch.title)}</h2>
                   <div class="flex flex-wrap items-baseline gap-2.5 mt-2">
@@ -2054,22 +2298,35 @@ import { AuraSupabase } from './lib/supabase';
                   <div class="flex items-center gap-3">
                     <span class="text-xs text-[var(--theme-text-muted)]">পরিমাণ:</span>
                     <div class="flex items-center border border-[var(--theme-border-subtle)] rounded-xl overflow-hidden bg-[var(--theme-bg)]">
-                      <button type="button" id="qv-qty-dec" class="px-3 py-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="পরিমাণ কমান">-</button>
-                      <span class="px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] tabular-nums">${state.quickViewQty}</span>
-                      <button type="button" id="qv-qty-inc" class="px-3 py-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors" aria-label="পরিমাণ বাড়ান">+</button>
+                      <button type="button" id="qv-qty-dec" ${isOos ? 'disabled' : ''} class="px-3 py-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors disabled:opacity-40" aria-label="পরিমাণ কমান">-</button>
+                      <span class="px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] tabular-nums">${isOos ? 0 : state.quickViewQty}</span>
+                      <button type="button" id="qv-qty-inc" ${isOos ? 'disabled' : ''} class="px-3 py-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface-elevated)] transition-colors disabled:opacity-40" aria-label="পরিমাণ বাড়ান">+</button>
                     </div>
                     <button type="button" id="qv-wish-btn" class="ml-auto p-2.5 rounded-xl border transition-all ${isWishlisted ? 'bg-rose-500 text-white border-rose-500' : 'border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-danger-text)] hover:bg-[var(--theme-bg)]'}" aria-label="${isWishlisted ? 'উইশলিস্ট থেকে সরান' : 'উইশলিস্টে যোগ করুন'}">
                       <i data-lucide="heart" class="w-4 h-4 ${isWishlisted ? 'fill-current' : ''}"></i>
                     </button>
                   </div>
-                  <div class="grid grid-cols-2 gap-3 pt-1">
-                    <button type="button" id="qv-add-cart" class="w-full py-3 px-4 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all ${state.quickViewAdded ? 'bg-emerald-500 text-[var(--theme-accent-contrast)]' : 'btn-champagne-gold'}">
-                      ${state.quickViewAdded ? '<i data-lucide="check" class="w-4 h-4"></i><span>কার্টে যোগ হয়েছে</span>' : '<i data-lucide="shopping-bag" class="w-4 h-4"></i><span>কার্টে যোগ করুন</span>'}
-                    </button>
-                    <button type="button" id="qv-direct-order" class="w-full py-3 px-4 rounded-xl text-xs font-bold text-[var(--theme-accent)] bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] tracking-wider transition-all duration-200">
-                      সরাসরি অর্ডার করুন
-                    </button>
-                  </div>
+                  ${
+                    isOos
+                      ? `
+                    <div class="pt-1">
+                      <button type="button" disabled class="w-full py-3 px-4 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-2 bg-rose-500/15 text-[var(--theme-danger-text)] border border-rose-500/35 cursor-not-allowed">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        <span>স্টক শেষ / Out of Stock</span>
+                      </button>
+                    </div>
+                  `
+                      : `
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                      <button type="button" id="qv-add-cart" class="w-full py-3 px-4 rounded-xl text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all ${state.quickViewAdded ? 'bg-emerald-500 text-[var(--theme-accent-contrast)]' : 'btn-champagne-gold'}">
+                        ${state.quickViewAdded ? '<i data-lucide="check" class="w-4 h-4"></i><span>কার্টে যোগ হয়েছে</span>' : '<i data-lucide="shopping-bag" class="w-4 h-4"></i><span>কার্টে যোগ করুন</span>'}
+                      </button>
+                      <button type="button" id="qv-direct-order" class="w-full py-3 px-4 rounded-xl text-xs font-bold text-[var(--theme-accent)] bg-[var(--theme-bg)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] border border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)] tracking-wider transition-all duration-200">
+                        সরাসরি অর্ডার করুন
+                      </button>
+                    </div>
+                  `
+                  }
                 </div>
               </div>
             </div>
@@ -2089,15 +2346,18 @@ import { AuraSupabase } from './lib/supabase';
       renderQuickViewModal();
     });
     document.getElementById('qv-qty-dec')?.addEventListener('click', () => {
+      if (isOos) return;
       state.quickViewQty = Math.max(1, state.quickViewQty - 1);
       renderQuickViewModal();
     });
     document.getElementById('qv-qty-inc')?.addEventListener('click', () => {
+      if (isOos) return;
       state.quickViewQty = Math.min(watch.stockCount || 10, state.quickViewQty + 1);
       renderQuickViewModal();
     });
     document.getElementById('qv-wish-btn')?.addEventListener('click', () => toggleWishlist(watch.id));
     document.getElementById('qv-add-cart')?.addEventListener('click', () => {
+      if (isOos) return;
       addToCart(watch, state.quickViewQty);
       state.quickViewAdded = true;
       renderQuickViewModal();
@@ -2107,6 +2367,7 @@ import { AuraSupabase } from './lib/supabase';
       }, 1500);
     });
     document.getElementById('qv-direct-order')?.addEventListener('click', () => {
+      if (isOos) return;
       state.quickViewWatchId = null;
       renderQuickViewModal();
       preselectOrderWatch(watch.id);
@@ -2131,8 +2392,8 @@ import { AuraSupabase } from './lib/supabase';
       }))
     );
     const discountInfo = state.cartAppliedCoupon
-      ? calculateDiscount(subtotal, state.cartAppliedCoupon)
-      : { discountAmount: 0, isValid: false, percentage: 0 };
+      ? calculateDiscount(subtotal, state.cartAppliedCoupon, state.cartAppliedPromoObj)
+      : { discountAmount: 0, isValid: false, percentage: 0, label: '' };
     const shippingFee = state.cartItems.length > 0 ? calculateShipping(state.cartLocation) : 0;
     const grandTotal =
       state.cartItems.length > 0
@@ -2243,21 +2504,6 @@ import { AuraSupabase } from './lib/supabase';
                     }
                   </div>
 
-                  <div class="flex items-center gap-1.5 pt-0.5">
-                    <span class="text-[10px] text-[var(--theme-text-muted)]">কুপন:</span>
-                    ${(() => {
-                      const ap = getActivePromoConfig();
-                      return ap.code
-                        ? `<button type="button" data-cart-chip="${escapeHtml(ap.code)}" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === ap.code ? 'bg-emerald-500/20 text-[var(--theme-success-text)] border-emerald-500/50' : 'bg-[var(--theme-bg)] text-[var(--theme-accent)] border-[var(--theme-border-subtle)]'}">
-                             <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>${escapeHtml(ap.code)} (-${toBanglaDigits(ap.pct)}%)</span>
-                           </button>`
-                        : '';
-                    })()}
-                    <button type="button" data-cart-chip="VIP20" class="text-[10px] px-2 py-0.5 rounded border font-mono transition-colors flex items-center gap-1 ${state.cartAppliedCoupon === 'VIP20' ? 'bg-emerald-500/20 text-[var(--theme-success-text)] border-emerald-500/50' : 'bg-[var(--theme-bg)] text-[var(--theme-accent)] border-[var(--theme-border-subtle)]'}">
-                      <i data-lucide="sparkles" class="w-2.5 h-2.5"></i><span>VIP20 (-২০%)</span>
-                    </button>
-                  </div>
-
                   ${
                     state.cartCouponFeedback
                       ? `<p class="text-[11px] font-medium flex items-center gap-1 ${state.cartCouponFeedback.type === 'success' ? 'text-[var(--theme-success-text)]' : 'text-[var(--theme-danger-text)]'}">
@@ -2276,7 +2522,7 @@ import { AuraSupabase } from './lib/supabase';
                   ${
                     discountInfo.discountAmount > 0
                       ? `<div class="flex justify-between text-[var(--theme-success-text)]">
-                           <span>প্রমো কোড ছাড় (${escapeHtml(state.cartAppliedCoupon)} - ${discountInfo.percentage}%)</span>
+                           <span>প্রমো কোড ছাড় (${escapeHtml(state.cartAppliedCoupon)}${discountInfo.label ? ' · ' + escapeHtml(discountInfo.label) : ` - ${discountInfo.percentage}%`})</span>
                            <span class="font-medium tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
                          </div>`
                       : ''
@@ -2347,7 +2593,8 @@ import { AuraSupabase } from './lib/supabase';
         const id = btn.getAttribute('data-cart-inc');
         const item = state.cartItems.find((c) => c.watch.id === id);
         if (item) {
-          item.quantity += 1;
+          const maxQty = Math.max(1, Number(item.watch?.stockCount) || 10);
+          item.quantity = Math.min(maxQty, item.quantity + 1);
           saveState();
           updateHeaderCounts();
           renderCartDrawer();
@@ -2366,27 +2613,62 @@ import { AuraSupabase } from './lib/supabase';
       state.cartCouponInput = e.target.value;
     });
 
-    function applyCartCoupon(code) {
+    async function applyCartCoupon(code) {
       const targetCode = (code !== undefined ? code : state.cartCouponInput).trim().toUpperCase();
       if (!targetCode) {
         state.cartAppliedCoupon = '';
+        state.cartAppliedPromoObj = null;
         state.cartCouponFeedback = null;
         renderCartDrawer();
         return;
       }
-      const check = calculateDiscount(1000, targetCode);
-      if (check.isValid) {
-        state.cartAppliedCoupon = targetCode;
-        state.cartCouponInput = targetCode;
+
+      let res = null;
+      try {
+        res = await AuraSupabase.validatePromoCode(targetCode, subtotal);
+      } catch {
+        const fallbackCheck = calculateDiscount(subtotal, targetCode);
+        res = {
+          isValid: fallbackCheck.isValid,
+          reason: fallbackCheck.minOrderNotMet
+            ? 'min_order'
+            : fallbackCheck.limitReached
+            ? 'limit_reached'
+            : fallbackCheck.isValid
+            ? 'ok'
+            : 'not_found',
+          code: targetCode,
+          discountType: 'percent',
+          discountValue: fallbackCheck.percentage,
+          minOrderAmount: fallbackCheck.minOrderAmount || 0,
+        };
+      }
+
+      if (res && res.isValid) {
+        state.cartAppliedCoupon = res.code;
+        state.cartAppliedPromoObj = res;
+        state.cartCouponInput = res.code;
+        const discLabel =
+          res.discountType === 'fixed'
+            ? `${formatBDT(res.discountValue)} ফ্ল্যাট ছাড়`
+            : `${toBanglaDigits(res.discountValue)}% মূল্যছাড়`;
         state.cartCouponFeedback = {
-          message: `প্রমো কোড '${targetCode}' প্রয়োগ হয়েছে! ${check.percentage}% মূল্যছাড় উপভোগ করুন।`,
+          message: `প্রমো কোড '${res.code}' প্রয়োগ হয়েছে! ${discLabel} উপভোগ করুন।`,
           type: 'success',
         };
       } else {
-        const ap = getActivePromoConfig();
         state.cartAppliedCoupon = '';
+        state.cartAppliedPromoObj = null;
+        let errMsg = 'প্রমো কোডটি সঠিক নয়।';
+        if (res?.reason === 'min_order') {
+          errMsg = `ন্যূনতম ${formatBDT(res.minOrderAmount || 0)} টাকার অর্ডারে এই কোডটি প্রযোজ্য।`;
+        } else if (res?.reason === 'limit_reached') {
+          errMsg = 'দুঃখিত, এই প্রমো কোডটির ব্যবহারের সীমা শেষ হয়ে গেছে।';
+        } else if (res?.reason === 'inactive') {
+          errMsg = 'এই প্রমো কোডটি বর্তমানে নিষ্ক্রিয় রয়েছে।';
+        }
         state.cartCouponFeedback = {
-          message: `প্রমো কোডটি সঠিক নয়। ${toBanglaDigits(ap.pct)}% ছাড়ের জন্য '${ap.code}' বা ২০% ছাড়ের জন্য 'VIP20' দিন।`,
+          message: errMsg,
           type: 'error',
         };
       }
@@ -2396,12 +2678,10 @@ import { AuraSupabase } from './lib/supabase';
     document.getElementById('cart-apply-coupon')?.addEventListener('click', () => applyCartCoupon());
     document.getElementById('cart-remove-coupon')?.addEventListener('click', () => {
       state.cartAppliedCoupon = '';
+      state.cartAppliedPromoObj = null;
       state.cartCouponInput = '';
       state.cartCouponFeedback = null;
       renderCartDrawer();
-    });
-    root.querySelectorAll('[data-cart-chip]').forEach((btn) => {
-      btn.addEventListener('click', () => applyCartCoupon(btn.getAttribute('data-cart-chip')));
     });
 
     document.getElementById('cart-checkout-btn')?.addEventListener('click', () => {
@@ -2411,15 +2691,23 @@ import { AuraSupabase } from './lib/supabase';
         state.orderLocation = state.cartLocation;
         if (state.cartAppliedCoupon) {
           state.orderAppliedCoupon = state.cartAppliedCoupon;
+          state.orderAppliedPromoObj = state.cartAppliedPromoObj
+            ? { ...state.cartAppliedPromoObj }
+            : null;
           state.orderCouponInput = state.cartAppliedCoupon;
-          const check = calculateDiscount(1000, state.cartAppliedCoupon);
+          const check = calculateDiscount(
+            state.cartItems[0].watch.price * state.cartItems[0].quantity,
+            state.cartAppliedCoupon,
+            state.orderAppliedPromoObj
+          );
           if (check.isValid) {
             state.orderCouponFeedback = {
-              message: `প্রমো কোড '${state.cartAppliedCoupon}' সফলভাবে প্রয়োগ হয়েছে! ${check.percentage}% মূল্যছাড় উপভোগ করুন।`,
+              message: `প্রমো কোড '${state.cartAppliedCoupon}' সফলভাবে প্রয়োগ হয়েছে! ${check.label || `${check.percentage}% মূল্যছাড়`} উপভোগ করুন।`,
               type: 'success',
             };
           }
         }
+        recordWatchTouch(state.cartItems[0].watch);
         renderDirectOrderForm();
       }
       state.isCartOpen = false;
@@ -2553,8 +2841,8 @@ import { AuraSupabase } from './lib/supabase';
     const itemPrice = selectedWatch ? selectedWatch.price : 0;
     const subtotal = itemPrice * state.orderQuantity;
     const discountInfo = state.orderAppliedCoupon
-      ? calculateDiscount(subtotal, state.orderAppliedCoupon)
-      : { discountAmount: 0, isValid: false, percentage: 0 };
+      ? calculateDiscount(subtotal, state.orderAppliedCoupon, state.orderAppliedPromoObj)
+      : { discountAmount: 0, isValid: false, percentage: 0, label: '' };
     const shippingFee = calculateShipping(state.orderLocation);
     const grandTotal = calculateGrandTotal(subtotal, discountInfo.discountAmount, shippingFee);
     return { selectedWatch, subtotal, discountInfo, shippingFee, grandTotal };
@@ -2566,6 +2854,7 @@ import { AuraSupabase } from './lib/supabase';
     const { selectedWatch, subtotal, discountInfo, shippingFee, grandTotal } = getOrderCalculation();
     const previewOrder = state.orderSuccessOrder;
     const isSubmitting = Boolean(state.orderSubmitting);
+    const isOos = isWatchOutOfStock(selectedWatch);
 
     summaryEl.innerHTML = `
       <h3 class="text-sm font-bold text-[var(--theme-text)] tracking-wider pb-3 border-b border-[var(--theme-border-subtle)] flex items-center justify-between gap-2">
@@ -2585,7 +2874,9 @@ import { AuraSupabase } from './lib/supabase';
           <div class="min-w-0">
             <h4 class="text-xs font-bold text-[var(--theme-text)] truncate">${escapeHtml(selectedWatch.title)}</h4>
             <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5 truncate">${escapeHtml(selectedWatch.caseDiameter)} · ${escapeHtml(selectedWatch.movement)}</p>
-            <span class="text-xs font-bold text-[var(--theme-accent)] mt-1 block tabular-nums">${formatBDT(selectedWatch.price)} × ${state.orderQuantity}</span>
+            <span class="text-xs font-bold ${isOos ? 'text-[var(--theme-danger-text)]' : 'text-[var(--theme-accent)]'} mt-1 block tabular-nums">
+              ${isOos ? 'স্টক শেষ / Out of Stock' : `${formatBDT(selectedWatch.price)} × ${state.orderQuantity}`}
+            </span>
           </div>
         </div>
       `
@@ -2602,7 +2893,7 @@ import { AuraSupabase } from './lib/supabase';
               <span class="text-xs font-bold text-[var(--theme-text)] block">
                 প্রমো কোড: <strong class="font-mono text-[var(--theme-success-text)]">${escapeHtml(state.orderAppliedCoupon)}</strong>
               </span>
-              <span class="text-[10px] text-[var(--theme-success-text)]">${discountInfo.percentage}% বিশেষ মূল্যছাড় প্রযোজ্য</span>
+              <span class="text-[10px] text-[var(--theme-success-text)]">${escapeHtml(discountInfo.label || `${discountInfo.percentage}% বিশেষ মূল্যছাড় প্রযোজ্য`)}</span>
             </div>
           </div>
           <span class="text-xs font-bold text-[var(--theme-success-text)] tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
@@ -2619,7 +2910,7 @@ import { AuraSupabase } from './lib/supabase';
         ${
           discountInfo.discountAmount > 0
             ? `<div class="flex justify-between text-[var(--theme-success-text)]">
-                 <span>প্রমো কোড ছাড় (${discountInfo.percentage}% Discount)</span>
+                 <span>প্রমো কোড ছাড় (${escapeHtml(discountInfo.label || `${discountInfo.percentage}% Discount`)})</span>
                  <span class="font-semibold tabular-nums">-${formatBDT(discountInfo.discountAmount)}</span>
                </div>`
             : ''
@@ -2641,11 +2932,18 @@ import { AuraSupabase } from './lib/supabase';
         <button
           id="confirm-order-btn"
           type="submit"
-          ${isSubmitting ? 'disabled' : ''}
-          class="btn-champagne-gold w-full py-4 px-5 disabled:opacity-75 disabled:cursor-wait font-extrabold rounded-xl text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all transform active:scale-95"
+          ${isSubmitting || isOos ? 'disabled' : ''}
+          class="${
+            isOos
+              ? 'w-full py-4 px-5 bg-rose-500/15 text-[var(--theme-danger-text)] border border-rose-500/40 font-extrabold rounded-xl text-sm tracking-wide flex items-center justify-center gap-2.5 cursor-not-allowed'
+              : 'btn-champagne-gold w-full py-4 px-5 disabled:opacity-75 disabled:cursor-wait font-extrabold rounded-xl text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all transform active:scale-95'
+          }"
         >
           ${
-            isSubmitting
+            isOos
+              ? `<i data-lucide="x-circle" class="w-5 h-5"></i>
+                 <span>স্টক শেষ / Out of Stock</span>`
+              : isSubmitting
               ? `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
                  <span>অর্ডার প্রসেসিং হচ্ছে...</span>`
               : `<i data-lucide="check-circle-2" class="w-5 h-5"></i>
@@ -2802,7 +3100,7 @@ import { AuraSupabase } from './lib/supabase';
                     .map(
                       (w) => `
                     <option value="${escapeHtml(w.title)}" data-watch-id="${escapeHtml(w.id)}" class="bg-[var(--theme-bg)] text-[var(--theme-text)]" ${w.id === state.orderWatchId ? 'selected' : ''}>
-                      ${escapeHtml(w.title)} — ${formatBDT(w.price)} (${escapeHtml(w.caseDiameter)} | ${escapeHtml(w.strapMaterial)})
+                      ${escapeHtml(w.title)} — ${formatBDT(w.price)} (${escapeHtml(w.caseDiameter)} | ${escapeHtml(w.strapMaterial)})${isWatchOutOfStock(w) ? ' [স্টক শেষ / Out of Stock]' : ''}
                     </option>
                   `
                     )
@@ -2849,7 +3147,7 @@ import { AuraSupabase } from './lib/supabase';
                     <input
                       id="promo-code-input"
                       type="text"
-                      placeholder="প্রমো কোড লিখুন (যেমন: ${escapeHtml(getActivePromoConfig().code)})"
+                      placeholder="প্রমো কোড লিখুন"
                       value="${escapeHtml(state.orderCouponInput)}"
                       class="w-full px-3.5 py-2.5 bg-[var(--theme-backdrop)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] uppercase font-mono focus:outline-none focus:border-[var(--theme-accent)]"
                     />
@@ -2971,6 +3269,16 @@ import { AuraSupabase } from './lib/supabase';
         const matched = state.watches.find((w) => w.title === e.target.value);
         if (matched) state.orderWatchId = matched.id;
       }
+      const selectedW = state.watches.find((x) => x.id === state.orderWatchId);
+      if (selectedW) {
+        recordWatchTouch(selectedW);
+        const maxQty = Math.max(1, Number(selectedW.stockCount) || 1);
+        if (state.orderQuantity > maxQty) {
+          state.orderQuantity = maxQty;
+          const qEl = document.getElementById('order-qty-val');
+          if (qEl) qEl.textContent = String(state.orderQuantity);
+        }
+      }
       updateOrderPricingUI();
     });
 
@@ -2983,7 +3291,7 @@ import { AuraSupabase } from './lib/supabase';
 
     document.getElementById('order-qty-inc')?.addEventListener('click', () => {
       const w = state.watches.find((x) => x.id === state.orderWatchId);
-      state.orderQuantity = Math.min(w?.stockCount || 10, state.orderQuantity + 1);
+      state.orderQuantity = Math.min(Math.max(1, Number(w?.stockCount) || 10), state.orderQuantity + 1);
       const qEl = document.getElementById('order-qty-val');
       if (qEl) qEl.textContent = String(state.orderQuantity);
       updateOrderPricingUI();
@@ -3000,13 +3308,14 @@ import { AuraSupabase } from './lib/supabase';
       state.orderCouponInput = e.target.value;
     });
 
-    document.getElementById('order-promo-action-btn')?.addEventListener('click', () => {
+    document.getElementById('order-promo-action-btn')?.addEventListener('click', async () => {
       const btn = document.getElementById('order-promo-action-btn');
       const fb = document.getElementById('order-coupon-feedback');
       const input = document.getElementById('promo-code-input');
 
       if (state.orderAppliedCoupon) {
         state.orderAppliedCoupon = '';
+        state.orderAppliedPromoObj = null;
         state.orderCouponInput = '';
         state.orderCouponFeedback = null;
         if (input) input.value = '';
@@ -3014,7 +3323,7 @@ import { AuraSupabase } from './lib/supabase';
         if (btn) {
           btn.textContent = 'প্রয়োগ করুন';
           btn.className =
-            'btn-champagne-gold px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all';
+            'btn-champagne-gold px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider transition-all';
         }
         updateOrderPricingUI();
         return;
@@ -3022,25 +3331,60 @@ import { AuraSupabase } from './lib/supabase';
 
       const targetCode = state.orderCouponInput.trim().toUpperCase();
       if (!targetCode) return;
-      const check = calculateDiscount(1000, targetCode);
-      if (check.isValid) {
-        state.orderAppliedCoupon = targetCode;
-        state.orderCouponInput = targetCode;
-        if (input) input.value = targetCode;
+
+      const currentSub = getOrderCalculation().subtotal;
+      let res = null;
+      try {
+        res = await AuraSupabase.validatePromoCode(targetCode, currentSub);
+      } catch {
+        const fallbackCheck = calculateDiscount(currentSub, targetCode);
+        res = {
+          isValid: fallbackCheck.isValid,
+          reason: fallbackCheck.minOrderNotMet
+            ? 'min_order'
+            : fallbackCheck.limitReached
+            ? 'limit_reached'
+            : fallbackCheck.isValid
+            ? 'ok'
+            : 'not_found',
+          code: targetCode,
+          discountType: 'percent',
+          discountValue: fallbackCheck.percentage,
+          minOrderAmount: fallbackCheck.minOrderAmount || 0,
+        };
+      }
+
+      if (res && res.isValid) {
+        state.orderAppliedCoupon = res.code;
+        state.orderAppliedPromoObj = res;
+        state.orderCouponInput = res.code;
+        if (input) input.value = res.code;
+        const discLabel =
+          res.discountType === 'fixed'
+            ? `${formatBDT(res.discountValue)} ফ্ল্যাট ছাড়`
+            : `${toBanglaDigits(res.discountValue)}% মূল্যছাড়`;
         state.orderCouponFeedback = {
-          message: `প্রমো কোড '${targetCode}' সফলভাবে প্রয়োগ হয়েছে! ${check.percentage}% মূল্যছাড় উপভোগ করুন।`,
+          message: `প্রমো কোড '${res.code}' সফলভাবে প্রয়োগ হয়েছে! ${discLabel} উপভোগ করুন।`,
           type: 'success',
         };
         if (btn) {
           btn.textContent = 'মুছে ফেলুন';
           btn.className =
-            'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-[var(--theme-danger-text)] border border-rose-500/40 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors';
+            'px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-[var(--theme-danger-text)] border border-rose-500/40 rounded-xl text-xs font-bold tracking-wider transition-colors';
         }
       } else {
-        const ap = getActivePromoConfig();
         state.orderAppliedCoupon = '';
+        state.orderAppliedPromoObj = null;
+        let errMsg = 'দুঃখিত, প্রমো কোডটি সঠিক নয়।';
+        if (res?.reason === 'min_order') {
+          errMsg = `এই প্রমো কোডটি ব্যবহার করতে ন্যূনতম ${formatBDT(res.minOrderAmount || 0)} টাকার অর্ডার প্রয়োজন।`;
+        } else if (res?.reason === 'limit_reached') {
+          errMsg = 'দুঃখিত, এই প্রমো কোডটির ব্যবহারের সীমা শেষ হয়ে গেছে।';
+        } else if (res?.reason === 'inactive') {
+          errMsg = 'দুঃখিত, এই প্রমো কোডটি বর্তমানে নিষ্ক্রিয় রয়েছে।';
+        }
         state.orderCouponFeedback = {
-          message: `দুঃখিত, প্রমো কোডটি সঠিক নয়। ${toBanglaDigits(ap.pct)}% ছাড়ের জন্য '${ap.code}' বা ২০% ছাড়ের জন্য 'VIP20' কোডটি ব্যবহার করুন।`,
+          message: errMsg,
           type: 'error',
         };
       }
@@ -3136,6 +3480,13 @@ import { AuraSupabase } from './lib/supabase';
       if (!selectedWatch) {
         return setFormErr('অনুগ্রহ করে একটি ঘড়ি নির্বাচন করুন। (Please select a watch.)');
       }
+      if (isWatchOutOfStock(selectedWatch)) {
+        return setFormErr('দুঃখিত, নির্বাচিত ঘড়িটির স্টক শেষ (Out of Stock)। অনুগ্রহ করে অন্য ঘড়ি নির্বাচন করুন।');
+      }
+      const orderQty = Math.max(1, Math.round(Number(state.orderQuantity) || 1));
+      if ((Number(selectedWatch.stockCount) || 0) < orderQty) {
+        return setFormErr(`দুঃখিত, বর্তমানে এই ঘড়ির মাত্র ${selectedWatch.stockCount} টি স্টকে রয়েছে।`);
+      }
 
       formErrEl?.classList.add('hidden');
       const orderIdNum = Math.floor(1000 + Math.random() * 9000);
@@ -3156,7 +3507,7 @@ import { AuraSupabase } from './lib/supabase';
         address: state.orderAddress.trim(),
         watchTitle: selectedWatch.title,
         watchId: selectedWatch.id,
-        quantity: Math.max(1, Math.round(Number(state.orderQuantity) || 1)),
+        quantity: orderQty,
         location: state.orderLocation,
         shippingFee,
         subtotal,
@@ -3167,6 +3518,7 @@ import { AuraSupabase } from './lib/supabase';
         orderDate: currentDate,
         warrantySerial,
         status: 'Order Placed',
+        stockDeducted: false,
         notes: state.orderNotes.trim(),
       };
 
@@ -3190,6 +3542,11 @@ import { AuraSupabase } from './lib/supabase';
       state.orderQuantity = 1;
       state.orderCouponInput = '';
       state.orderAppliedCoupon = '';
+      state.orderAppliedPromoObj = null;
+      state.cartAppliedCoupon = '';
+      state.cartAppliedPromoObj = null;
+      state.cartCouponInput = '';
+      state.cartCouponFeedback = null;
       state.orderCouponFeedback = null;
       state.orderPhoneError = '';
       state.orderFormError = '';
@@ -3208,16 +3565,58 @@ import { AuraSupabase } from './lib/supabase';
       updateOrderPricingUI();
 
       try {
+        // Re-validate applied promo against Supabase limits & minimum order before final submission
+        if (newOrder.couponCode) {
+          const recheck = await AuraSupabase.validatePromoCode(newOrder.couponCode, newOrder.subtotal);
+          if (!recheck || !recheck.isValid) {
+            state.orderAppliedCoupon = '';
+            state.orderAppliedPromoObj = null;
+            state.orderSubmitting = false;
+            state.orderFormError =
+              recheck?.reason === 'min_order'
+                ? `প্রমো কোড '${newOrder.couponCode}' ব্যবহারের জন্য ন্যূনতম ${formatBDT(recheck.minOrderAmount || 0)} টাকার অর্ডার প্রয়োজন।`
+                : 'প্রযোজ্য প্রমো কোডটির মেয়াদ বা সীমা শেষ হয়ে গেছে। অনুগ্রহ করে কোডটি মুছে আবার চেষ্টা করুন।';
+            renderDirectOrderForm();
+            return;
+          }
+          newOrder.discount = recheck.discountAmount;
+          newOrder.grandTotal = calculateGrandTotal(newOrder.subtotal, recheck.discountAmount, newOrder.shippingFee);
+        }
+
+        // Atomically deduct product stock via Supabase RPC
+        const stockRes = await AuraSupabase.decrementProductStock(newOrder.watchId, newOrder.quantity);
+        if (stockRes) {
+          newOrder.stockDeducted = true;
+          const targetWatch = state.watches.find((w) => w.id === stockRes.id);
+          if (targetWatch) {
+            targetWatch.stockCount = stockRes.stockCount;
+            targetWatch.stockStatus = stockRes.stockStatus;
+          }
+        }
+
         const created = await AuraSupabase.createOrder(newOrder);
         if (created?.orderNumber) {
           newOrder.orderNumber = created.orderNumber;
         }
+
+        if (newOrder.couponCode) {
+          AuraSupabase.incrementPromoUsage(newOrder.couponCode)
+            .then((nextUsed) => {
+              const p = state.promoCodes.find(
+                (x) => String(x.code || '').toUpperCase() === String(newOrder.couponCode || '').toUpperCase()
+              );
+              if (p && nextUsed > 0) p.usedCount = nextUsed;
+            })
+            .catch(() => {});
+        }
+
         // Keep optional Google Sheet webhook backup without blocking cloud checkout
         submitOrderToGoogleSheet(orderData).catch(() => {});
 
         state.sessionOrders.unshift(newOrder);
         if (state.adminAuthenticated) {
           state.orders.unshift(newOrder);
+          state.adminSeenOrderIds.add(newOrder.id);
         }
         state.cartItems = [];
         state.trackerFoundOrder = newOrder;
@@ -3229,6 +3628,7 @@ import { AuraSupabase } from './lib/supabase';
 
         saveState();
         updateHeaderCounts();
+        renderCatalog();
         renderDirectOrderForm();
         renderCashMemoModal();
         renderParcelTracker();
@@ -3325,7 +3725,7 @@ import { AuraSupabase } from './lib/supabase';
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-[var(--theme-border-subtle)]">
               <div>
                 <div class="flex items-center gap-2 text-[var(--theme-text)] font-['Outfit',sans-serif] text-xl font-extrabold uppercase">
-                  <span class="text-[var(--theme-accent)]">Aura</span> Timepiece Studio
+                  ${renderStoreBrandHtml(getStoreTitle())}
                 </div>
                 <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">অরা টাইমপিস স্টুডিও · লাক্সারি হরোলজি অ্যাটেলিয়ার, ঢাকা, বাংলাদেশ</p>
                 <p class="text-[11px] text-[var(--theme-text-muted)]">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ: <span class="text-[var(--theme-accent)] font-mono">${escapeHtml(getHotlineDisplay())}</span></p>
@@ -4105,7 +4505,7 @@ import { AuraSupabase } from './lib/supabase';
                   <i data-lucide="crown" class="w-5 h-5"></i>
                 </div>
                 <span class="text-lg font-bold text-[var(--theme-text)] uppercase tracking-tight font-['Outfit',sans-serif]">
-                  Aura <span class="text-[var(--theme-accent)] font-light">Timepiece</span> Studio
+                  ${renderStoreBrandHtml(getStoreTitle())}
                 </span>
               </div>
               <p class="text-xs text-[var(--theme-text-muted)] leading-relaxed">
@@ -4169,7 +4569,7 @@ import { AuraSupabase } from './lib/supabase';
           </div>
 
           <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[var(--theme-text-muted)]">
-            <p>© ২০২৬ অরা টাইমপিস স্টুডিও (Aura Timepiece Studio)। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p>© ২০২৬ ${escapeHtml(getStoreTitle())}। সর্বস্বত্ব সংরক্ষিত।</p>
             <div class="flex items-center gap-4">
               <span class="text-[var(--theme-text-muted)]">সারা বাংলাদেশে ক্যাশ অন ডেলিভারি ও ওপেন বক্স ভেরিফিকেশন প্রযোজ্য</span>
             </div>
@@ -4484,6 +4884,7 @@ import { AuraSupabase } from './lib/supabase';
     const pendingOrdersCount = state.orders.filter(
       (o) => String(o.status || '').trim().toLowerCase() === 'order placed'
     ).length;
+    const unverifiedReviewsCount = state.reviews.filter((r) => !r.verified).length;
     const deliveredOrdersCount = state.orders.filter(
       (o) => String(o.status || '').trim().toLowerCase() === 'delivered'
     ).length;
@@ -4493,6 +4894,8 @@ import { AuraSupabase } from './lib/supabase';
     );
     const totalProductsCount = state.watches.length;
     const totalReviewsCount = state.reviews.length;
+    const activePromosCount = state.promoCodes.filter((p) => p.active).length;
+    const totalTouchesCount = state.productInteractions.length;
 
     const catBnMap = {
       automatic: 'অটোমেটিক',
@@ -4610,6 +5013,7 @@ import { AuraSupabase } from './lib/supabase';
                 <span class="text-[var(--theme-text)] font-medium block">${escapeHtml(ord.watchTitle)}</span>
                 <span class="text-[10px] text-[var(--theme-text-muted)] block mt-0.5">পরিমাণ: <strong class="text-[var(--theme-text)]">${ord.quantity} টি</strong> · ${ord.location === 'inside' ? 'ঢাকা সিটি' : 'ঢাকার বাইরে'}</span>
                 <span class="text-[10px] text-[var(--theme-text-muted)] block mt-0.5">${escapeHtml(ord.courierName || '')}</span>
+                ${ord.stockDeducted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[var(--theme-success-text)] border border-emerald-500/30 text-[9px] font-semibold inline-block mt-1">স্টক আপডেট হয়েছে</span>' : ''}
               </td>
               <td class="p-3.5 whitespace-nowrap">
                 <span class="font-bold text-[var(--theme-accent)] tabular-nums block">${formatBDT(ord.grandTotal)}</span>
@@ -4751,6 +5155,117 @@ import { AuraSupabase } from './lib/supabase';
             .join('')}
         </div>
       `;
+    };
+
+    const getFilteredPromos = () => {
+      const q = String(state.adminPromoSearch || '').trim().toLowerCase();
+      return state.promoCodes.filter((p) => {
+        if (!q) return true;
+        return String(p.code || '').toLowerCase().includes(q);
+      });
+    };
+
+    const renderPromosRowsHtml = () => {
+      const list = getFilteredPromos();
+      if (list.length === 0) {
+        return `<tr><td colspan="6" class="p-8 text-center text-[var(--theme-text-muted)] text-xs">${
+          state.promoCodes.length === 0
+            ? 'এখনও কোনো প্রমো কোড যুক্ত করা হয়নি। উপরে "+ নতুন প্রমো কোড" বাটনে ক্লিক করে কোড তৈরি করুন।'
+            : 'সার্চ অনুযায়ী কোনো প্রমো কোড পাওয়া যায়নি।'
+        }</td></tr>`;
+      }
+      return list
+        .map((p) => {
+          const discTxt =
+            p.discountType === 'fixed'
+              ? `${formatBDT(p.discountValue)} ফ্ল্যাট ছাড়`
+              : `${toBanglaDigits(p.discountValue)}% ছাড়`;
+          const limitTxt =
+            p.usageLimit !== null && p.usageLimit !== undefined
+              ? `${p.usedCount} / ${p.usageLimit}`
+              : `${p.usedCount} / ∞`;
+          return `
+            <tr class="hover:bg-[var(--theme-surface-elevated)] transition-colors">
+              <td class="p-3.5 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-lg bg-[var(--theme-accent-15)] border border-[var(--theme-border)] text-[var(--theme-accent)] font-mono font-extrabold text-xs tracking-wider">${escapeHtml(p.code)}</span>
+              </td>
+              <td class="p-3.5 whitespace-nowrap font-bold text-[var(--theme-text)]">${escapeHtml(discTxt)}</td>
+              <td class="p-3.5 whitespace-nowrap text-[var(--theme-text-muted)]">
+                ${p.minOrderAmount > 0 ? `${formatBDT(p.minOrderAmount)}+` : 'কোনো শর্ত নেই'}
+              </td>
+              <td class="p-3.5 whitespace-nowrap font-mono text-[var(--theme-text)]">${escapeHtml(limitTxt)}</td>
+              <td class="p-3.5 whitespace-nowrap">
+                <button
+                  type="button"
+                  data-admin-promo-toggle="${escapeHtml(p.id)}"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                    p.active
+                      ? 'bg-emerald-500/15 text-[var(--theme-success-text)] border-emerald-500/40 hover:bg-emerald-500/25'
+                      : 'bg-[var(--theme-surface)] text-[var(--theme-text-muted)] border-[var(--theme-border-subtle)] hover:border-[var(--theme-accent)]'
+                  }"
+                >
+                  ${p.active ? 'সক্রিয় (Active)' : 'নিষ্ক্রিয় (Paused)'}
+                </button>
+              </td>
+              <td class="p-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-admin-promo-edit="${escapeHtml(p.id)}" class="p-1.5 rounded-lg bg-[var(--theme-surface)] text-[var(--theme-accent)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-accent-contrast)] transition-colors border border-[var(--theme-border-subtle)]" title="প্রমো কোড এডিট করুন"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" data-admin-promo-del="${escapeHtml(p.id)}" class="p-1.5 rounded-lg bg-rose-500/15 text-[var(--theme-danger-text)] hover:bg-rose-500 hover:text-[var(--theme-text)] transition-colors border border-rose-500/30" title="প্রমো কোড ডিলিট করুন"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    };
+
+    const buildWatchAnalytics = () => {
+      const map = new Map();
+      state.watches.forEach((w) => {
+        map.set(w.id, {
+          watchId: w.id,
+          watchTitle: w.title,
+          totalTouches: 0,
+          revisits: 0,
+          visitors: new Set(),
+        });
+      });
+      state.productInteractions.forEach((ev) => {
+        const key = ev.watchId || ev.watchTitle;
+        if (!key) return;
+        if (!map.has(key)) {
+          map.set(key, {
+            watchId: ev.watchId || key,
+            watchTitle: ev.watchTitle || 'Unknown Watch',
+            totalTouches: 0,
+            revisits: 0,
+            visitors: new Set(),
+          });
+        }
+        const entry = map.get(key);
+        entry.totalTouches += 1;
+        if (ev.eventType === 'revisit') entry.revisits += 1;
+        if (ev.visitorId) entry.visitors.add(ev.visitorId);
+      });
+      const rows = Array.from(map.values())
+        .map((r) => ({
+          watchId: r.watchId,
+          watchTitle: r.watchTitle,
+          totalTouches: r.totalTouches,
+          revisits: r.revisits,
+          uniqueVisitors: r.visitors.size,
+        }))
+        .sort((a, b) => b.totalTouches - a.totalTouches || b.revisits - a.revisits);
+
+      const topTouched = rows.find((r) => r.totalTouches > 0) || null;
+      const topReturned =
+        [...rows].sort((a, b) => b.revisits - a.revisits || b.totalTouches - a.totalTouches).find((r) => r.revisits > 0) ||
+        null;
+      const totalUniqueVisitors = new Set(
+        state.productInteractions.map((e) => e.visitorId).filter(Boolean)
+      ).size;
+
+      return { rows, topTouched, topReturned, totalUniqueVisitors };
     };
 
     const renderSubModalsHtml = () => {
@@ -5043,6 +5558,69 @@ import { AuraSupabase } from './lib/supabase';
         `;
       }
 
+      if (state.adminPromoModal) {
+        const pm = state.adminPromoModal;
+        const d = pm.draft;
+        return `
+          <div id="admin-submodal-backdrop" class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[var(--theme-backdrop)] backdrop-blur-sm overflow-y-auto">
+            <div class="w-full max-w-lg rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+              <div class="flex items-center justify-between pb-3 border-b border-[var(--theme-border-subtle)]">
+                <div>
+                  <h4 class="text-sm font-bold text-[var(--theme-text)]">
+                    ${pm.mode === 'edit' ? `প্রমো কোড এডিট: ${escapeHtml(d.code)}` : 'নতুন প্রমো কোড তৈরি করুন'}
+                  </h4>
+                  <p class="text-[11px] text-[var(--theme-text-muted)]">চেকআউটে কাস্টমার এই কোড ব্যবহার করলে তাৎক্ষণিক ডিসকাউন্ট পাবে</p>
+                </div>
+                <button type="button" id="admin-promo-modal-close" class="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <form id="admin-promo-form" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-promo-code" class="text-[var(--theme-text)] font-semibold block mb-1">প্রমো কোড নাম (Code)</label>
+                    <input id="adm-promo-code" type="text" required value="${escapeHtml(d.code)}" placeholder="EID20 / VIP500" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] font-mono uppercase font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+                  <div>
+                    <label for="adm-promo-type" class="text-[var(--theme-text)] font-semibold block mb-1">ডিসকাউন্ট ধরন (Type)</label>
+                    <select id="adm-promo-type" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]">
+                      <option value="percent" ${d.discountType === 'percent' ? 'selected' : ''}>শতাংশ (% Percent)</option>
+                      <option value="fixed" ${d.discountType === 'fixed' ? 'selected' : ''}>নির্দিষ্ট টাকা (৳ BDT Fixed)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="adm-promo-value" class="text-[var(--theme-text)] font-semibold block mb-1">ডিসকাউন্ট পরিমাণ</label>
+                    <input id="adm-promo-value" type="number" min="1" required value="${Number(d.discountValue) || 10}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-success-text)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+                  <div>
+                    <label for="adm-promo-min" class="text-[var(--theme-text)] font-semibold block mb-1">ন্যূনতম অর্ডার (৳)</label>
+                    <input id="adm-promo-min" type="number" min="0" value="${Number(d.minOrderAmount) || 0}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+                  <div>
+                    <label for="adm-promo-limit" class="text-[var(--theme-text)] font-semibold block mb-1">ব্যবহারের সীমা (ঐচ্ছিক)</label>
+                    <input id="adm-promo-limit" type="number" min="1" placeholder="সীমাহীন" value="${d.usageLimit !== null && d.usageLimit !== undefined ? Number(d.usageLimit) : ''}" class="w-full px-3 py-2 bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--theme-border-subtle)]">
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[var(--theme-text)] font-semibold">
+                    <input id="adm-promo-active" type="checkbox" ${d.active ? 'checked' : ''} class="w-4 h-4 accent-[var(--theme-accent)] rounded" />
+                    <span>কোডটি সক্রিয় রাখুন (Active)</span>
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="admin-promo-modal-cancel" class="px-4 py-2 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] font-semibold">বাতিল</button>
+                    <button type="submit" ${state.adminSavingAction ? 'disabled' : ''} class="btn-champagne-gold px-5 py-2 rounded-xl font-bold disabled:opacity-60">
+                      ${state.adminSavingAction ? 'সংরক্ষণ হচ্ছে...' : pm.mode === 'edit' ? 'আপডেট করুন' : 'কোড সংরক্ষণ করুন'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
       return '';
     };
 
@@ -5056,8 +5634,24 @@ import { AuraSupabase } from './lib/supabase';
               </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <h3 class="text-xs sm:text-base font-bold text-[var(--theme-text)] uppercase tracking-wider font-['Outfit',sans-serif] leading-tight">Aura Timepiece Studio · Admin Dashboard</h3>
+                  <h3 class="text-xs sm:text-base font-bold text-[var(--theme-text)] uppercase tracking-wider font-['Outfit',sans-serif] leading-tight">${escapeHtml(getStoreTitle())} · Admin Dashboard</h3>
                   ${state.adminAuthenticated ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-[var(--theme-success-text)] border border-emerald-500/40 whitespace-nowrap">Live Supabase Sync</span>' : ''}
+                  ${
+                    state.adminAuthenticated && pendingOrdersCount > 0
+                      ? `<button type="button" data-jump-alert="orders" class="px-2 py-0.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold flex items-center gap-1 shadow animate-pulse whitespace-nowrap">
+                           <i data-lucide="bell" class="w-3 h-3"></i>
+                           <span>${toBanglaDigits(pendingOrdersCount)} পেন্ডিং অর্ডার</span>
+                         </button>`
+                      : ''
+                  }
+                  ${
+                    state.adminAuthenticated && unverifiedReviewsCount > 0
+                      ? `<button type="button" data-jump-alert="reviews" class="px-2 py-0.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold flex items-center gap-1 shadow whitespace-nowrap">
+                           <i data-lucide="message-square" class="w-3 h-3"></i>
+                           <span>${toBanglaDigits(unverifiedReviewsCount)} নতুন রিভিউ</span>
+                         </button>`
+                      : ''
+                  }
                 </div>
                 <p class="text-[10px] sm:text-[11px] text-[var(--theme-text-muted)] mt-0.5">${state.adminAuthenticated && state.adminUserEmail ? `Signed in as ${escapeHtml(state.adminUserEmail)} · Full E-Commerce Control` : 'Authorized Personnel Only · Supabase Auth'}</p>
               </div>
@@ -5065,7 +5659,15 @@ import { AuraSupabase } from './lib/supabase';
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               ${
                 state.adminAuthenticated
-                  ? `<button id="admin-refresh-cloud-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-accent)] text-xs font-semibold flex items-center gap-1.5 border border-[var(--theme-border-subtle)] transition-colors" title="ডাটাবেস রিফ্রেশ করুন">
+                  ? `<button id="admin-sound-toggle-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
+                       state.adminSoundEnabled
+                         ? 'bg-emerald-500/15 border-emerald-500/40 text-[var(--theme-success-text)]'
+                         : 'bg-[var(--theme-bg)] border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
+                     }" title="নতুন অর্ডার ও রিভিউর অ্যালার্ট সাউন্ড">
+                       <i data-lucide="${state.adminSoundEnabled ? 'volume-2' : 'volume-x'}" class="w-3.5 h-3.5"></i>
+                       <span class="hidden sm:inline">${state.adminSoundEnabled ? 'Sound ON' : 'Sound OFF'}</span>
+                     </button>
+                     <button id="admin-refresh-cloud-btn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--theme-bg)] hover:bg-[var(--theme-surface-elevated)] text-[var(--theme-accent)] text-xs font-semibold flex items-center gap-1.5 border border-[var(--theme-border-subtle)] transition-colors" title="ডাটাবেস রিফ্রেশ করুন">
                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                        <span class="hidden sm:inline">রিফ্রেশ</span>
                      </button>
@@ -5165,13 +5767,23 @@ import { AuraSupabase } from './lib/supabase';
               <!-- Navigation Tabs -->
               <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-[var(--theme-border-subtle)] pb-2.5 text-[11px] sm:text-xs">
                 <button type="button" data-admin-tab="orders" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'orders' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
-                  <i data-lucide="truck" class="w-3.5 h-3.5"></i><span>অর্ডার (${totalOrdersCount})</span>
+                  <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                  <span>অর্ডার (${totalOrdersCount})</span>
+                  ${pendingOrdersCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none">${pendingOrdersCount}</span>` : ''}
                 </button>
                 <button type="button" data-admin-tab="inventory" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'inventory' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
                   <i data-lucide="watch" class="w-3.5 h-3.5"></i><span>ঘড়ি ও ইনভেন্টরি (${totalProductsCount})</span>
                 </button>
                 <button type="button" data-admin-tab="reviews" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'reviews' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
-                  <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>রিভিউ মডারেশন (${totalReviewsCount})</span>
+                  <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                  <span>রিভিউ মডারেশন (${totalReviewsCount})</span>
+                  ${unverifiedReviewsCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none">${unverifiedReviewsCount}</span>` : ''}
+                </button>
+                <button type="button" data-admin-tab="promos" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'promos' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
+                  <i data-lucide="tag" class="w-3.5 h-3.5"></i><span>প্রমো কোড (${activePromosCount}/${state.promoCodes.length})</span>
+                </button>
+                <button type="button" data-admin-tab="analytics" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'analytics' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
+                  <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>টাচ অ্যানালিটিক্স (${totalTouchesCount})</span>
                 </button>
                 <button type="button" data-admin-tab="settings" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${state.adminActiveTab === 'settings' ? 'bg-[var(--theme-accent-15)] text-[var(--theme-accent)] border border-[var(--theme-border)]' : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-bg)]'}">
                   <i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>ওয়েবসাইট সেটিংস &amp; SEO</span>
@@ -5281,6 +5893,114 @@ import { AuraSupabase } from './lib/supabase';
                   </div>
                 </div>
               `
+                  : state.adminActiveTab === 'promos'
+                  ? `
+                <div class="space-y-3">
+                  <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                    <div class="relative flex-1">
+                      <input id="admin-promo-search" type="text" value="${escapeHtml(state.adminPromoSearch)}" placeholder="প্রমো কোড সার্চ করুন (যেমন: AURA10, EID20)..." class="w-full pl-9 pr-3 py-2 bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] rounded-xl text-xs text-[var(--theme-text)] placeholder-[var(--theme-text-muted)] focus:outline-none focus:border-[var(--theme-accent)] uppercase font-mono" />
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[var(--theme-accent)] absolute left-3 top-2.5 pointer-events-none"></i>
+                    </div>
+                    <button type="button" id="admin-open-add-promo-btn" class="btn-champagne-gold px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span>নতুন প্রমো কোড যোগ করুন</span>
+                    </button>
+                  </div>
+
+                  <div class="overflow-x-auto rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-90)]">
+                    <table class="w-full text-left text-xs">
+                      <thead>
+                        <tr class="border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-[11px] bg-[var(--theme-surface)]">
+                          <th class="p-3.5">কোড নাম</th>
+                          <th class="p-3.5">ডিসকাউন্ট ধরন ও মান</th>
+                          <th class="p-3.5">ন্যূনতম অর্ডার</th>
+                          <th class="p-3.5">ব্যবহার / সীমা</th>
+                          <th class="p-3.5">স্ট্যাটাস</th>
+                          <th class="p-3.5 text-right">এডিট / ডিলিট</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-promos-tbody" class="divide-y divide-[var(--theme-border-subtle)] text-[var(--theme-text)]">
+                        ${renderPromosRowsHtml()}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `
+                  : state.adminActiveTab === 'analytics'
+                  ? (() => {
+                      const stats = buildWatchAnalytics();
+                      return `
+                        <div class="space-y-4">
+                          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                              <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-[var(--theme-accent)]"></i>
+                                <span>গ্রাহক টাচ ও রিপিট-ভিজিট অ্যানালিটিক্স</span>
+                              </h4>
+                              <p class="text-[11px] text-[var(--theme-text-muted)] mt-0.5">কোন ঘড়িতে ক্রেতারা সবচেয়ে বেশি ক্লিক করেছেন ও কতবার ফিরে এসেছেন (মোট ${toBanglaDigits(stats.totalUniqueVisitors)} ইউনিক ভিজিটর)</p>
+                            </div>
+                            <button type="button" id="admin-clear-analytics-btn" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 hover:text-white text-[var(--theme-danger-text)] border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors self-start sm:self-center">
+                              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                              <span>অ্যানালিটিক্স লগ রিসেট করুন</span>
+                            </button>
+                          </div>
+
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div class="p-4 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] space-y-1.5">
+                              <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-accent)] flex items-center gap-1.5">
+                                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                                <span>#1 সর্বাধিক টাচ করা ঘড়ি (Most Touched Watch)</span>
+                              </span>
+                              ${
+                                stats.topTouched
+                                  ? `<p class="text-sm font-extrabold text-[var(--theme-text)]">${escapeHtml(stats.topTouched.watchTitle)}</p>
+                                     <p class="text-xs text-[var(--theme-text-muted)]">মোট টাচ: <strong class="text-[var(--theme-accent)]">${toBanglaDigits(stats.topTouched.totalTouches)}</strong> · ইউনিক ভিজিটর: <strong>${toBanglaDigits(stats.topTouched.uniqueVisitors)}</strong></p>`
+                                  : `<p class="text-xs text-[var(--theme-text-muted)]">এখনও কোনো প্রোডাক্ট টাচ রেকর্ড হয়নি।</p>`
+                              }
+                            </div>
+                            <div class="p-4 rounded-2xl bg-[var(--theme-surface)] border border-[var(--theme-border)] space-y-1.5">
+                              <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-success-text)] flex items-center gap-1.5">
+                                <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                                <span>#1 সর্বাধিক ফিরে আসা ঘড়ি (Most Returned-To Watch)</span>
+                              </span>
+                              ${
+                                stats.topReturned
+                                  ? `<p class="text-sm font-extrabold text-[var(--theme-text)]">${escapeHtml(stats.topReturned.watchTitle)}</p>
+                                     <p class="text-xs text-[var(--theme-text-muted)]">পুনরায় ফিরে আসা (Repeat Returns): <strong class="text-[var(--theme-success-text)]">${toBanglaDigits(stats.topReturned.revisits)}</strong> · মোট টাচ: <strong>${toBanglaDigits(stats.topReturned.totalTouches)}</strong></p>`
+                                  : `<p class="text-xs text-[var(--theme-text-muted)]">এখনও কোনো রিপিট-ভিজিট রেকর্ড হয়নি।</p>`
+                              }
+                            </div>
+                          </div>
+
+                          <div class="overflow-x-auto rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-90)]">
+                            <table class="w-full text-left text-xs">
+                              <thead>
+                                <tr class="border-b border-[var(--theme-border-subtle)] text-[var(--theme-text-muted)] text-[11px] bg-[var(--theme-surface)]">
+                                  <th class="p-3.5">ঘড়ির মডেল</th>
+                                  <th class="p-3.5 text-center">মোট টাচ / ক্লিক (Total Touches)</th>
+                                  <th class="p-3.5 text-center">পুনরায় ফিরে আসা (Repeat Returns)</th>
+                                  <th class="p-3.5 text-center">ইউনিক ভিজিটর (Unique Visitors)</th>
+                                </tr>
+                              </thead>
+                              <tbody class="divide-y divide-[var(--theme-border-subtle)] text-[var(--theme-text)]">
+                                ${stats.rows
+                                  .map(
+                                    (r) => `
+                                  <tr class="hover:bg-[var(--theme-surface-elevated)] transition-colors">
+                                    <td class="p-3.5 font-bold">${escapeHtml(r.watchTitle)}</td>
+                                    <td class="p-3.5 text-center font-extrabold text-[var(--theme-accent)] tabular-nums">${toBanglaDigits(r.totalTouches)}</td>
+                                    <td class="p-3.5 text-center font-bold text-[var(--theme-success-text)] tabular-nums">${toBanglaDigits(r.revisits)}</td>
+                                    <td class="p-3.5 text-center font-semibold tabular-nums">${toBanglaDigits(r.uniqueVisitors)}</td>
+                                  </tr>
+                                `
+                                  )
+                                  .join('')}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      `;
+                    })()
                   : (() => {
                       const draft = state.adminSettingsDraft || { ...state.siteSettings };
                       const activeThemeId = normalizeThemeId(draft.activeTheme || state.siteSettings.activeTheme);
@@ -5368,23 +6088,39 @@ import { AuraSupabase } from './lib/supabase';
                         <form id="admin-settings-form" class="space-y-4 text-xs">
                           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                             <div class="lg:col-span-7 space-y-4">
-                              <!-- Storefront Banner & Contact -->
+                              <!-- Storefront Identity, Hero & Contact -->
                               <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-3">
                                 <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2 pb-2 border-b border-[var(--theme-border-subtle)]">
                                   <i data-lucide="megaphone" class="w-4 h-4 text-[var(--theme-accent)]"></i>
-                                  <span>স্টোর অ্যানাউন্সমেন্ট, হটলাইন ও যোগাযোগ তথ্য</span>
+                                  <span>স্টোরের নাম, হিরো সেকশন ও যোগাযোগ তথ্য</span>
                                 </h4>
+                                <div>
+                                  <label for="adm-set-store-title" class="text-[var(--theme-text)] font-semibold block mb-1">স্টোর ব্র্যান্ড নাম (Store Title)</label>
+                                  <input id="adm-set-store-title" type="text" required value="${escapeHtml(draft.storeTitle || DEFAULT_SITE_SETTINGS.storeTitle)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
+                                </div>
                                 <div>
                                   <label for="adm-set-announcement" class="text-[var(--theme-text)] font-semibold block mb-1">টপ অ্যানাউন্সমেন্ট ব্যানার টেক্সট</label>
                                   <input id="adm-set-announcement" type="text" required value="${escapeHtml(draft.announcementText)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label for="adm-set-hero-headline" class="text-[var(--theme-text)] font-semibold block mb-1">হিরো হেডলাইন (Hero Headline)</label>
+                                  <input id="adm-set-hero-headline" type="text" required value="${escapeHtml(draft.heroHeadline || DEFAULT_SITE_SETTINGS.heroHeadline)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
+                                </div>
+                                <div>
+                                  <label for="adm-set-hero-subheadline" class="text-[var(--theme-text)] font-semibold block mb-1">হিরো সাব-হেডলাইন (Hero Subheadline)</label>
+                                  <textarea id="adm-set-hero-subheadline" rows="2" required class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)] resize-none">${escapeHtml(draft.heroSubheadline || DEFAULT_SITE_SETTINGS.heroSubheadline)}</textarea>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                   <div>
-                                    <label for="adm-set-hotline" class="text-[var(--theme-text)] font-semibold block mb-1">অফিসিয়াল হটলাইন ও হোয়াটসঅ্যাপ</label>
+                                    <label for="adm-set-hotline" class="text-[var(--theme-text)] font-semibold block mb-1">হটলাইন ফোন</label>
                                     <input id="adm-set-hotline" type="text" required value="${escapeHtml(draft.hotlinePhone)}" placeholder="+8801861321806" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] font-mono focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
-                                    <label for="adm-set-email" class="text-[var(--theme-text)] font-semibold block mb-1">অফিসিয়াল কন্টাক্ট ইমেইল</label>
+                                    <label for="adm-set-whatsapp" class="text-[var(--theme-text)] font-semibold block mb-1">হোয়াটসঅ্যাপ নম্বর</label>
+                                    <input id="adm-set-whatsapp" type="text" required value="${escapeHtml(draft.whatsappNumber || draft.hotlinePhone)}" placeholder="+8801861321806" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-success-text)] font-mono focus:outline-none focus:border-[var(--theme-accent)]" />
+                                  </div>
+                                  <div>
+                                    <label for="adm-set-email" class="text-[var(--theme-text)] font-semibold block mb-1">কন্টাক্ট ইমেইল</label>
                                     <input id="adm-set-email" type="email" required value="${escapeHtml(draft.contactEmail)}" class="w-full px-3.5 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                 </div>
@@ -5392,10 +6128,13 @@ import { AuraSupabase } from './lib/supabase';
 
                               <!-- Delivery & Promo Settings -->
                               <div class="p-4 sm:p-5 rounded-2xl bg-[var(--theme-bg-90)] border border-[var(--theme-border-subtle)] space-y-3">
-                                <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2 pb-2 border-b border-[var(--theme-border-subtle)]">
-                                  <i data-lucide="truck" class="w-4 h-4 text-[var(--theme-accent)]"></i>
-                                  <span>ডেলিভারি চার্জ ও প্রমো কোড সেটিংস</span>
-                                </h4>
+                                <div class="flex items-center justify-between pb-2 border-b border-[var(--theme-border-subtle)]">
+                                  <h4 class="text-sm font-bold text-[var(--theme-text)] flex items-center gap-2">
+                                    <i data-lucide="truck" class="w-4 h-4 text-[var(--theme-accent)]"></i>
+                                    <span>ডেলিভারি চার্জ ও ডিফল্ট প্রমো সেটিংস</span>
+                                  </h4>
+                                  <button type="button" data-admin-tab="promos" class="text-[11px] font-bold text-[var(--theme-accent)] hover:underline">মাল্টি-প্রমো ম্যানেজার →</button>
+                                </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                   <div>
                                     <label for="adm-set-inside-fee" class="text-[var(--theme-text)] font-semibold block mb-1">সিটির ভেতরে (৳)</label>
@@ -5406,7 +6145,7 @@ import { AuraSupabase } from './lib/supabase';
                                     <input id="adm-set-outside-fee" type="number" min="0" required value="${Number(draft.outsideCityFee) ?? 120}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-text)] font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
-                                    <label for="adm-set-promo-code" class="text-[var(--theme-text)] font-semibold block mb-1">সক্রিয় প্রমো কোড</label>
+                                    <label for="adm-set-promo-code" class="text-[var(--theme-text)] font-semibold block mb-1">ফলব্যাক কোড</label>
                                     <input id="adm-set-promo-code" type="text" required value="${escapeHtml(draft.activePromoCode)}" class="w-full px-3 py-2 bg-[var(--theme-surface)] border border-[var(--theme-border-subtle)] rounded-xl text-[var(--theme-accent)] uppercase font-mono font-bold focus:outline-none focus:border-[var(--theme-accent)]" />
                                   </div>
                                   <div>
@@ -5509,6 +6248,7 @@ import { AuraSupabase } from './lib/supabase';
       state.adminProductModal = null;
       state.adminOrderModal = null;
       state.adminReviewModal = null;
+      state.adminPromoModal = null;
       state.adminConfirmModal = null;
       renderAdminModal();
     };
@@ -5517,6 +6257,36 @@ import { AuraSupabase } from './lib/supabase';
     });
     document.getElementById('admin-close-top')?.addEventListener('click', closeAdmin);
     document.getElementById('admin-exit-btn')?.addEventListener('click', closeAdmin);
+
+    root.querySelectorAll('[data-jump-alert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-jump-alert');
+        if (target === 'orders') {
+          state.adminActiveTab = 'orders';
+          state.adminOrderStatusFilter = 'Order Placed';
+        } else if (target === 'reviews') {
+          state.adminActiveTab = 'reviews';
+          state.adminReviewFilter = 'unverified';
+        }
+        renderAdminModal();
+      });
+    });
+
+    document.getElementById('admin-sound-toggle-btn')?.addEventListener('click', () => {
+      state.adminSoundEnabled = !state.adminSoundEnabled;
+      try {
+        localStorage.setItem('ats_admin_sound', JSON.stringify(state.adminSoundEnabled));
+      } catch {
+        // Ignore storage errors
+      }
+      if (state.adminSoundEnabled) {
+        playAdminAlertChime(true);
+        showToast('অ্যালার্ট সাউন্ড চালু করা হয়েছে।');
+      } else {
+        showToast('অ্যালার্ট সাউন্ড বন্ধ করা হয়েছে।');
+      }
+      renderAdminModal();
+    });
 
     document.getElementById('admin-refresh-cloud-btn')?.addEventListener('click', async () => {
       showToast('Supabase থেকে সর্বশেষ তথ্য লোড হচ্ছে...');
@@ -5531,13 +6301,19 @@ import { AuraSupabase } from './lib/supabase';
       } catch {
         // Ignore offline signout error
       }
+      stopAdminLiveSync();
       state.adminAuthenticated = false;
       state.adminUserEmail = '';
       state.adminPasswordInput = '';
       state.orders = [];
+      state.productInteractions = [];
+      state.adminAlertsInitialized = false;
+      state.adminSeenOrderIds.clear();
+      state.adminSeenReviewIds.clear();
       state.adminProductModal = null;
       state.adminOrderModal = null;
       state.adminReviewModal = null;
+      state.adminPromoModal = null;
       state.adminConfirmModal = null;
       renderHeader();
       renderAdminModal();
@@ -5575,6 +6351,7 @@ import { AuraSupabase } from './lib/supabase';
         renderAdminModal();
 
         await refreshAdminProtectedData();
+        startAdminLiveSync();
         showToast('অ্যাডমিন প্যানেলে সফলভাবে লগইন হয়েছে!');
       } catch {
         state.adminAuthenticated = false;
@@ -5623,12 +6400,29 @@ import { AuraSupabase } from './lib/supabase';
           if (!ord) return;
           const prevStatus = ord.status;
           try {
-            await AuraSupabase.updateOrderStatus(id, nextStatus);
+            let nextDeducted = Boolean(ord.stockDeducted);
+            if (nextStatus === 'Verified' && !ord.stockDeducted && ord.watchId) {
+              const stockRes = await AuraSupabase.decrementProductStock(ord.watchId, ord.quantity);
+              if (stockRes) {
+                nextDeducted = true;
+                const w = state.watches.find((x) => x.id === stockRes.id);
+                if (w) {
+                  w.stockCount = stockRes.stockCount;
+                  w.stockStatus = stockRes.stockStatus;
+                }
+                renderCatalog();
+                renderDirectOrderForm();
+                if (state.quickViewWatchId) renderQuickViewModal();
+              }
+            }
+            await AuraSupabase.updateOrderStatus(id, nextStatus, nextDeducted);
             ord.status = nextStatus;
+            ord.stockDeducted = nextDeducted;
             if (state.trackerFoundOrder && state.trackerFoundOrder.orderNumber === ord.orderNumber) {
               state.trackerFoundOrder.status = nextStatus;
               renderParcelTracker();
             }
+            renderHeader();
             renderAdminModal();
             showToast(`অর্ডার #${ord.orderNumber} স্ট্যাটাস "${getStatusBn(ord.status)}" করা হয়েছে`);
           } catch {
@@ -5874,13 +6668,106 @@ import { AuraSupabase } from './lib/supabase';
     });
     bindReviewCardListeners();
 
-    // ----- Sub-Modal Handlers (Confirm, Order Edit, Product Add/Edit, Review Add/Edit) -----
+    // ----- Promo Codes Tab Listeners -----
+    const bindPromoRowListeners = () => {
+      const tbody = document.getElementById('admin-promos-tbody');
+      if (!tbody) return;
+
+      tbody.querySelectorAll('[data-admin-promo-toggle]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (state.adminSavingAction) return;
+          const id = btn.getAttribute('data-admin-promo-toggle');
+          const promo = state.promoCodes.find((p) => p.id === id);
+          if (!promo) return;
+          state.adminSavingAction = true;
+          try {
+            const updated = await AuraSupabase.togglePromoCode(id, !promo.active);
+            const idx = state.promoCodes.findIndex((p) => p.id === id);
+            if (idx >= 0) state.promoCodes[idx] = updated;
+            showToast(`প্রমো কোড '${updated.code}' ${updated.active ? 'সক্রিয়' : 'নিষ্ক্রিয়'} করা হয়েছে।`);
+          } catch {
+            showToast('প্রমো কোড স্ট্যাটাস পরিবর্তন করা যায়নি।');
+          } finally {
+            state.adminSavingAction = false;
+            renderAdminModal();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('[data-admin-promo-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-promo-edit');
+          const promo = state.promoCodes.find((p) => p.id === id);
+          if (promo) {
+            state.adminPromoModal = { mode: 'edit', draft: { ...promo } };
+            renderAdminModal();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('[data-admin-promo-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-admin-promo-del');
+          const promo = state.promoCodes.find((p) => p.id === id);
+          if (promo) {
+            state.adminConfirmModal = {
+              type: 'promo',
+              id: promo.id,
+              title: `প্রমো কোড '${promo.code}' ডিলিট`,
+              message: 'আপনি কি নিশ্চিতভাবে এই প্রমো কোডটি ডিলিট করতে চান?',
+            };
+            renderAdminModal();
+          }
+        });
+      });
+    };
+
+    document.getElementById('admin-promo-search')?.addEventListener('input', (e) => {
+      state.adminPromoSearch = e.target.value;
+      const tbody = document.getElementById('admin-promos-tbody');
+      if (tbody) {
+        tbody.innerHTML = renderPromosRowsHtml();
+        bindPromoRowListeners();
+        refreshIcons();
+      }
+    });
+    document.getElementById('admin-open-add-promo-btn')?.addEventListener('click', () => {
+      state.adminPromoModal = {
+        mode: 'add',
+        draft: {
+          id: `promo-${Date.now()}`,
+          code: '',
+          discountType: 'percent',
+          discountValue: 15,
+          minOrderAmount: 0,
+          usageLimit: null,
+          usedCount: 0,
+          active: true,
+        },
+      };
+      renderAdminModal();
+    });
+    bindPromoRowListeners();
+
+    // ----- Analytics Tab Clear Button -----
+    document.getElementById('admin-clear-analytics-btn')?.addEventListener('click', () => {
+      state.adminConfirmModal = {
+        type: 'analytics',
+        id: 'all',
+        title: 'টাচ ও ভিজিট অ্যানালিটিক্স রিসেট',
+        message: 'আপনি কি নিশ্চিতভাবে সকল ঘড়ির টাচ ও রিপিট-ভিজিট লগ স্থায়ীভাবে মুছে ফেলতে চান?',
+      };
+      renderAdminModal();
+    });
+
+    // ----- Sub-Modal Handlers (Confirm, Order Edit, Product Add/Edit, Review Add/Edit, Promo Add/Edit) -----
     document.getElementById('admin-submodal-backdrop')?.addEventListener('click', (e) => {
       if (e.target.id === 'admin-submodal-backdrop') {
         state.adminConfirmModal = null;
         state.adminOrderModal = null;
         state.adminProductModal = null;
         state.adminReviewModal = null;
+        state.adminPromoModal = null;
         renderAdminModal();
       }
     });
@@ -5899,6 +6786,7 @@ import { AuraSupabase } from './lib/supabase';
           await AuraSupabase.deleteOrder(cm.id);
           state.orders = state.orders.filter((o) => o.id !== cm.id);
           state.sessionOrders = state.sessionOrders.filter((o) => o.id !== cm.id);
+          renderHeader();
           showToast('অর্ডারটি স্থায়ীভাবে ডিলিট করা হয়েছে।');
         } else if (cm.type === 'product') {
           await AuraSupabase.deleteProduct(cm.id);
@@ -5921,12 +6809,74 @@ import { AuraSupabase } from './lib/supabase';
         } else if (cm.type === 'review') {
           await AuraSupabase.deleteReview(cm.id);
           state.reviews = state.reviews.filter((r) => r.id !== cm.id);
+          renderHeader();
           renderReviews();
           showToast('রিভিউটি স্থায়ীভাবে ডিলিট করা হয়েছে।');
+        } else if (cm.type === 'promo') {
+          await AuraSupabase.deletePromoCode(cm.id);
+          state.promoCodes = state.promoCodes.filter((p) => p.id !== cm.id);
+          showToast('প্রমো কোডটি ডিলিট করা হয়েছে।');
+        } else if (cm.type === 'analytics') {
+          await AuraSupabase.clearProductInteractions();
+          state.productInteractions = [];
+          try {
+            localStorage.removeItem('ats_touched_watches');
+          } catch {
+            // Ignore storage errors
+          }
+          showToast('সকল টাচ ও ভিজিট অ্যানালিটিক্স লগ রিসেট করা হয়েছে।');
         }
         state.adminConfirmModal = null;
       } catch {
         showToast('ডিলিট করা যায়নি। অনুগ্রহ করে অ্যাডমিন সেশন ও ডাটাবেস পারমিশন চেক করুন।');
+      } finally {
+        state.adminSavingAction = false;
+        renderAdminModal();
+      }
+    });
+
+    const closePromoModal = () => {
+      state.adminPromoModal = null;
+      renderAdminModal();
+    };
+    document.getElementById('admin-promo-modal-close')?.addEventListener('click', closePromoModal);
+    document.getElementById('admin-promo-modal-cancel')?.addEventListener('click', closePromoModal);
+    document.getElementById('admin-promo-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.adminPromoModal || state.adminSavingAction) return;
+      const pm = state.adminPromoModal;
+      const cleanCode = (document.getElementById('adm-promo-code')?.value || '').trim().toUpperCase();
+      if (!cleanCode) return;
+      const limitRaw = (document.getElementById('adm-promo-limit')?.value || '').trim();
+      const payload = {
+        id: pm.mode === 'edit' ? pm.draft.id : `promo-${cleanCode.toLowerCase().replace(/[^a-z0-9]/g, '')}-${Date.now()}`,
+        code: cleanCode,
+        discountType: document.getElementById('adm-promo-type')?.value === 'fixed' ? 'fixed' : 'percent',
+        discountValue: Math.max(1, Number(document.getElementById('adm-promo-value')?.value || 10)),
+        minOrderAmount: Math.max(0, Number(document.getElementById('adm-promo-min')?.value || 0)),
+        usageLimit: limitRaw ? Math.max(1, Math.round(Number(limitRaw))) : null,
+        usedCount: pm.mode === 'edit' ? Number(pm.draft.usedCount) || 0 : 0,
+        active: Boolean(document.getElementById('adm-promo-active')?.checked),
+      };
+
+      state.adminSavingAction = true;
+      renderAdminModal();
+      try {
+        const saved = await AuraSupabase.upsertPromoCode(payload);
+        const idx = state.promoCodes.findIndex((p) => p.id === saved.id);
+        if (idx >= 0) {
+          state.promoCodes[idx] = saved;
+        } else {
+          state.promoCodes.unshift(saved);
+        }
+        state.adminPromoModal = null;
+        showToast(`প্রমো কোড '${saved.code}' সফলভাবে সংরক্ষিত হয়েছে।`);
+      } catch (err) {
+        showToast(
+          String(err?.code || '') === '23505'
+            ? 'এই প্রমো কোডটি ইতোমধ্যে রয়েছে। অন্য একটি নাম দিন।'
+            : 'প্রমো কোড সংরক্ষণ করা যায়নি।'
+        );
       } finally {
         state.adminSavingAction = false;
         renderAdminModal();
@@ -5943,13 +6893,15 @@ import { AuraSupabase } from './lib/supabase';
       e.preventDefault();
       if (!state.adminOrderModal || state.adminSavingAction) return;
       const ordId = state.adminOrderModal.draft.id;
+      const existingOrd = state.orders.find((o) => o.id === ordId);
+      const nextStatus = document.getElementById('adm-ord-status')?.value || 'Order Placed';
       const patch = {
         customerName: document.getElementById('adm-ord-name')?.value?.trim() || '',
         phone: document.getElementById('adm-ord-phone')?.value?.trim() || '',
         address: document.getElementById('adm-ord-address')?.value?.trim() || '',
         courierName: document.getElementById('adm-ord-courier')?.value?.trim() || '',
         grandTotal: Math.max(0, Number(document.getElementById('adm-ord-total')?.value || 0)),
-        status: document.getElementById('adm-ord-status')?.value || 'Order Placed',
+        status: nextStatus,
         notes: document.getElementById('adm-ord-notes')?.value?.trim() || '',
       };
       if (!patch.customerName || !patch.phone || !patch.address) return;
@@ -5957,6 +6909,23 @@ import { AuraSupabase } from './lib/supabase';
       state.adminSavingAction = true;
       renderAdminModal();
       try {
+        if (nextStatus === 'Verified' && existingOrd && !existingOrd.stockDeducted && existingOrd.watchId) {
+          const stockRes = await AuraSupabase.decrementProductStock(
+            existingOrd.watchId,
+            existingOrd.quantity
+          );
+          if (stockRes) {
+            patch.stockDeducted = true;
+            const w = state.watches.find((x) => x.id === stockRes.id);
+            if (w) {
+              w.stockCount = stockRes.stockCount;
+              w.stockStatus = stockRes.stockStatus;
+            }
+            renderCatalog();
+            renderDirectOrderForm();
+            if (state.quickViewWatchId) renderQuickViewModal();
+          }
+        }
         const updated = await AuraSupabase.updateOrder(ordId, patch);
         const idx = state.orders.findIndex((o) => o.id === ordId);
         if (idx >= 0) state.orders[idx] = updated;
@@ -5966,6 +6935,7 @@ import { AuraSupabase } from './lib/supabase';
           renderParcelTracker();
         }
         state.adminOrderModal = null;
+        renderHeader();
         showToast(`অর্ডার #${updated.orderNumber} সফলভাবে আপডেট করা হয়েছে।`);
       } catch {
         showToast('অর্ডার আপডেট সংরক্ষণ করা যায়নি।');
@@ -6167,11 +7137,23 @@ import { AuraSupabase } from './lib/supabase';
       return state.adminSettingsDraft;
     };
 
+    document.getElementById('adm-set-store-title')?.addEventListener('input', (e) => {
+      ensureDraft().storeTitle = e.target.value;
+    });
     document.getElementById('adm-set-announcement')?.addEventListener('input', (e) => {
       ensureDraft().announcementText = e.target.value;
     });
+    document.getElementById('adm-set-hero-headline')?.addEventListener('input', (e) => {
+      ensureDraft().heroHeadline = e.target.value;
+    });
+    document.getElementById('adm-set-hero-subheadline')?.addEventListener('input', (e) => {
+      ensureDraft().heroSubheadline = e.target.value;
+    });
     document.getElementById('adm-set-hotline')?.addEventListener('input', (e) => {
       ensureDraft().hotlinePhone = e.target.value;
+    });
+    document.getElementById('adm-set-whatsapp')?.addEventListener('input', (e) => {
+      ensureDraft().whatsappNumber = e.target.value;
     });
     document.getElementById('adm-set-email')?.addEventListener('input', (e) => {
       ensureDraft().contactEmail = e.target.value;
@@ -6333,23 +7315,234 @@ import { AuraSupabase } from './lib/supabase';
   }
 
   // ==========================================
-  // 9. CLOUD SYNC & INITIALIZATION
+  // 9. CLOUD SYNC, REALTIME ALERTS & INITIALIZATION
   // ==========================================
-  async function refreshAdminProtectedData() {
-    try {
-      const orders = await AuraSupabase.fetchAdminOrders();
-      state.orders = orders;
-    } catch {
-      state.orders = [];
+  let adminRealtimeUnsub = null;
+  let adminPollTimer = null;
+
+  function canSafelyRerenderAdminModal() {
+    if (!state.isAdminOpen) return false;
+    if (
+      state.adminProductModal ||
+      state.adminOrderModal ||
+      state.adminReviewModal ||
+      state.adminPromoModal ||
+      state.adminConfirmModal
+    ) {
+      return false;
     }
-    if (state.isAdminOpen) renderAdminModal();
+    const activeEl = document.activeElement;
+    const modalRoot = document.getElementById('admin-modal-root');
+    if (
+      activeEl &&
+      modalRoot &&
+      modalRoot.contains(activeEl) &&
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName)
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  function stopAdminLiveSync() {
+    if (typeof adminRealtimeUnsub === 'function') {
+      try {
+        adminRealtimeUnsub();
+      } catch {
+        // Ignore cleanup errors
+      }
+      adminRealtimeUnsub = null;
+    }
+    if (adminPollTimer) {
+      clearInterval(adminPollTimer);
+      adminPollTimer = null;
+    }
+  }
+
+  function startAdminLiveSync() {
+    stopAdminLiveSync();
+    if (!state.adminAuthenticated) return;
+
+    adminRealtimeUnsub = AuraSupabase.subscribeAdminRealtime({
+      onNewOrder: (ord) => {
+        if (!ord || !ord.id) return;
+        const alreadyHave = state.orders.some((o) => o.id === ord.id);
+        if (!alreadyHave) {
+          state.orders.unshift(ord);
+        }
+        const isUnseen = !state.adminSeenOrderIds.has(ord.id);
+        state.adminSeenOrderIds.add(ord.id);
+        if (isUnseen && String(ord.status || '').trim().toLowerCase() === 'order placed') {
+          playAdminAlertChime();
+          showToast(`🔔 নতুন অর্ডার #${ord.orderNumber} (${ord.customerName}) এসেছে!`);
+        }
+        renderHeader();
+        if (canSafelyRerenderAdminModal()) renderAdminModal();
+      },
+      onOrderUpdate: (ord) => {
+        if (!ord || !ord.id) return;
+        const idx = state.orders.findIndex((o) => o.id === ord.id);
+        if (idx >= 0) {
+          state.orders[idx] = ord;
+        }
+        renderHeader();
+        if (canSafelyRerenderAdminModal()) renderAdminModal();
+      },
+      onNewReview: (rev) => {
+        if (!rev || !rev.id) return;
+        const idx = state.reviews.findIndex((r) => r.id === rev.id);
+        if (idx >= 0) {
+          state.reviews[idx] = rev;
+        } else {
+          state.reviews.unshift(rev);
+        }
+        const isUnseen = !state.adminSeenReviewIds.has(rev.id);
+        state.adminSeenReviewIds.add(rev.id);
+        if (isUnseen && !rev.verified) {
+          playAdminAlertChime();
+          showToast(`💬 ক্রেতা "${rev.name}" এর নতুন রিভিউ জমা হয়েছে!`);
+        }
+        renderReviews();
+        renderHeader();
+        if (canSafelyRerenderAdminModal()) renderAdminModal();
+      },
+      onReviewUpdate: (rev) => {
+        if (!rev || !rev.id) return;
+        const idx = state.reviews.findIndex((r) => r.id === rev.id);
+        if (idx >= 0) {
+          state.reviews[idx] = rev;
+        }
+        renderReviews();
+        renderHeader();
+        if (canSafelyRerenderAdminModal()) renderAdminModal();
+      },
+      onProductsChange: async () => {
+        try {
+          const prods = await AuraSupabase.fetchProducts();
+          if (Array.isArray(prods) && prods.length > 0) {
+            state.watches = prods;
+            renderCatalog();
+            renderDirectOrderForm();
+            if (canSafelyRerenderAdminModal()) renderAdminModal();
+          }
+        } catch {
+          // Ignore background refresh error
+        }
+      },
+      onSiteSettingsChange: async () => {
+        try {
+          const latest = await AuraSupabase.fetchSiteSettings();
+          if (latest) {
+            const merged = normalizeSiteSettings(latest, DEFAULT_SITE_SETTINGS);
+            state.siteSettings = merged;
+            applyThemeToDocument(merged.activeTheme);
+            applySeoMetaToDocument(merged);
+            renderHeader();
+            renderHero();
+            renderFooter();
+          }
+        } catch {
+          // Ignore background refresh error
+        }
+      },
+      onInteractionsChange: async () => {
+        if (!state.adminAuthenticated) return;
+        try {
+          state.productInteractions = await AuraSupabase.fetchProductInteractions();
+          if (state.adminActiveTab === 'analytics' && canSafelyRerenderAdminModal()) {
+            renderAdminModal();
+          }
+        } catch {
+          // Ignore background refresh error
+        }
+      },
+    });
+
+    // Periodic fallback polling while admin session is active
+    adminPollTimer = setInterval(() => {
+      if (state.adminAuthenticated) {
+        refreshAdminProtectedData({ detectAlerts: true });
+      }
+    }, 15000);
+  }
+
+  async function refreshAdminProtectedData(options = {}) {
+    const detectAlerts = Boolean(options?.detectAlerts);
+    const [ordersRes, revsRes, promosRes, interRes] = await Promise.allSettled([
+      AuraSupabase.fetchAdminOrders(),
+      AuraSupabase.fetchReviews(),
+      AuraSupabase.fetchPromoCodes(),
+      AuraSupabase.fetchProductInteractions(),
+    ]);
+
+    let hasNewPendingOrder = false;
+    let latestOrderNum = '';
+    let hasNewUnverifiedReview = false;
+
+    if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
+      const nextOrders = ordersRes.value;
+      if (state.adminAlertsInitialized && detectAlerts) {
+        nextOrders.forEach((o) => {
+          if (
+            !state.adminSeenOrderIds.has(o.id) &&
+            String(o.status || '').trim().toLowerCase() === 'order placed'
+          ) {
+            hasNewPendingOrder = true;
+            if (!latestOrderNum) latestOrderNum = o.orderNumber;
+          }
+          state.adminSeenOrderIds.add(o.id);
+        });
+      } else {
+        nextOrders.forEach((o) => state.adminSeenOrderIds.add(o.id));
+      }
+      state.orders = nextOrders;
+    }
+
+    if (revsRes.status === 'fulfilled' && Array.isArray(revsRes.value)) {
+      const nextRevs = revsRes.value;
+      if (state.adminAlertsInitialized && detectAlerts) {
+        nextRevs.forEach((r) => {
+          if (!state.adminSeenReviewIds.has(r.id) && !r.verified) {
+            hasNewUnverifiedReview = true;
+          }
+          state.adminSeenReviewIds.add(r.id);
+        });
+      } else {
+        nextRevs.forEach((r) => state.adminSeenReviewIds.add(r.id));
+      }
+      state.reviews = nextRevs;
+      renderReviews();
+    }
+
+    if (promosRes.status === 'fulfilled' && Array.isArray(promosRes.value)) {
+      state.promoCodes = promosRes.value;
+    }
+
+    if (interRes.status === 'fulfilled' && Array.isArray(interRes.value)) {
+      state.productInteractions = interRes.value;
+    }
+
+    if (!state.adminAlertsInitialized) {
+      state.adminAlertsInitialized = true;
+    } else if (detectAlerts && (hasNewPendingOrder || hasNewUnverifiedReview)) {
+      playAdminAlertChime();
+      if (hasNewPendingOrder) {
+        showToast(`🔔 নতুন অর্ডার #${latestOrderNum || 'নতুন'} এসেছে!`);
+      } else if (hasNewUnverifiedReview) {
+        showToast('💬 ক্রেতার নতুন রিভিউ জমা হয়েছে!');
+      }
+    }
+
+    renderHeader();
+    if (canSafelyRerenderAdminModal()) renderAdminModal();
   }
 
   async function loadCloudStoreData() {
-    const [prodRes, revRes, seoRes, sessionRes] = await Promise.allSettled([
+    const [prodRes, revRes, seoRes, promoRes, sessionRes] = await Promise.allSettled([
       AuraSupabase.fetchProducts(),
       AuraSupabase.fetchReviews(),
       AuraSupabase.fetchSiteSettings(),
+      AuraSupabase.fetchPromoCodes(),
       AuraSupabase.getSession(),
     ]);
 
@@ -6376,6 +7569,10 @@ import { AuraSupabase } from './lib/supabase';
       renderReviews();
     }
 
+    if (promoRes.status === 'fulfilled' && Array.isArray(promoRes.value)) {
+      state.promoCodes = promoRes.value;
+    }
+
     if (seoRes.status === 'fulfilled' && seoRes.value) {
       const merged = normalizeSiteSettings(seoRes.value, DEFAULT_SITE_SETTINGS);
       state.siteSettings = merged;
@@ -6388,14 +7585,6 @@ import { AuraSupabase } from './lib/supabase';
       state.adminSeoDraftTitle = merged.title;
       state.adminSeoDraftDescription = merged.description;
       state.adminSeoDraftKeywords = merged.keywords;
-      if (state.cartAppliedCoupon === 'AURA10' && merged.activePromoCode) {
-        state.cartAppliedCoupon = merged.activePromoCode;
-        state.cartCouponInput = merged.activePromoCode;
-        state.cartCouponFeedback = {
-          message: `'${merged.activePromoCode}' প্রমো কোড সফলভাবে যুক্ত হয়েছে! ${toBanglaDigits(merged.promoDiscountPercent)}% বিশেষ মূল্যছাড় প্রযোজ্য।`,
-          type: 'success',
-        };
-      }
       applyThemeToDocument(merged.activeTheme);
       applySeoMetaToDocument(state.seoSettings);
       renderHeader();
@@ -6415,6 +7604,7 @@ import { AuraSupabase } from './lib/supabase';
       state.adminAuthenticated = true;
       state.adminUserEmail = sessionRes.value.user?.email || '';
       await refreshAdminProtectedData();
+      startAdminLiveSync();
       renderHeader();
     }
   }
@@ -6442,10 +7632,16 @@ import { AuraSupabase } from './lib/supabase';
         state.adminAuthenticated = true;
         state.adminUserEmail = session.user?.email || '';
         await refreshAdminProtectedData();
+        startAdminLiveSync();
       } else {
+        stopAdminLiveSync();
         state.adminAuthenticated = false;
         state.adminUserEmail = '';
         state.orders = [];
+        state.productInteractions = [];
+        state.adminAlertsInitialized = false;
+        state.adminSeenOrderIds.clear();
+        state.adminSeenReviewIds.clear();
       }
       renderHeader();
       if (state.isAdminOpen) renderAdminModal();

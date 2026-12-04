@@ -99,12 +99,6 @@ KEY POLICIES & CUSTOMER ASSURANCES:
 - ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি: লেজার খোদাইকৃত সিরিয়াল নম্বর ও প্রিন্টেবল ডিজিটাল ওয়ারেন্টি কার্ড।
 - ৭ দিনের এক্সচেঞ্জ সুবিধা: কোনো উৎপাদন ত্রুটি বা অপছন্দে সহজ রিপ্লেসমেন্ট।
 
-PROMO CODES & OFFERS:
-- 'AURA10' — ১০% ইনস্ট্যান্ট ডিসকাউন্ট
-- 'VIP20' — ২০% প্রিভিলেজ ডিসকাউন্ট
-- 'HOROLOGY' — ১৫% এনথুসিয়াস্ট ডিসকাউন্ট
-- গ্রাহকদের জানান যে পেজের অর্ডার ফর্ম বা শপিং ব্যাগের "প্রমো কোড" বক্সে কোডটি লিখে "প্রয়োগ করুন" বাটনে ক্লিক করলেই মূল্যছাড় পাওয়া যাবে।
-
 RESPONSE GUIDELINES:
 - উত্তরগুলো স্পষ্ট, মার্জিত ও পয়েন্ট আকারে সাজিয়ে বাংলায় লিখুন।
 - কিনতে আগ্রহী হলে পেজের "সরাসরি ক্যাশ অন ডেলিভারি" ফর্ম পূরণ করতে অথবা হোয়াটসঅ্যাপ হটলাইনে (+8801861321806) যোগাযোগ করতে আমন্ত্রণ জানান।
@@ -155,16 +149,6 @@ interface ClientMessage {
 // Knowledge engine for instant, contextual Bengali responses when offline or API key is pending
 function generateLocalHorologyResponse(userQuery: string, taskType?: string): string {
   const query = userQuery.toLowerCase();
-
-  // Promo codes
-  if (query.includes('প্রমো') || query.includes('promo') || query.includes('discount') || query.includes('ছাড়') || query.includes('coupon') || query.includes('কুপন')) {
-    return `আমাদের সক্রিয় প্রমো কোডসমূহ:
-১. 'AURA10' — যেকোনো ঘড়িতে ১০% তাৎক্ষণিক ডিসকাউন্ট
-২. 'VIP20' — প্রিভিলেজ কালেক্টরদের জন্য ২০% মেগা ডিসকাউন্ট
-৩. 'HOROLOGY' — ওয়াচ এনথুসিয়াস্টদের জন্য ১৫% বিশেষ ছাড়
-
-আবেদনের নিয়ম: অর্ডার ফর্ম বা শপিং ব্যাগের 'প্রমো কোড' বক্সে কোডটি লিখে 'প্রয়োগ করুন' বাটনে ক্লিক করলেই মোট মূল্য স্বয়ংক্রিয়ভাবে কমে যাবে!`;
-  }
 
   // Delivery & COD
   if (query.includes('ডেলিভারি') || query.includes('delivery') || query.includes('ক্যাশ অন') || query.includes('cod') || query.includes('shipping') || query.includes('প্যাকেট') || query.includes('চেক')) {

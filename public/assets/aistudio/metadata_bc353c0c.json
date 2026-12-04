@@ -1,0 +1,6 @@
+{
+  "name": "Aura Timepiece Studio",
+  "description": "Premium luxury timepiece boutique offering authentic automatic, chronograph, and minimalist watches with 2-year international warranty, cash on delivery, and instant WhatsApp ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

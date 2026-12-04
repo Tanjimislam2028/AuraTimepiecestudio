@@ -74,6 +74,7 @@ export interface StoreOrder {
   orderDate: string;
   warrantySerial: string;
   status: string;
+  stockDeducted?: boolean;
   notes?: string;
   isFullReceipt?: boolean;
 }
@@ -101,6 +102,39 @@ export interface CustomerReview {
   verified: boolean;
 }
 
+export interface PromoCode {
+  id: string;
+  code: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  minOrderAmount: number;
+  usageLimit: number | null;
+  usedCount: number;
+  active: boolean;
+  createdAt?: string;
+}
+
+export interface PromoValidationResult {
+  isValid: boolean;
+  reason: 'ok' | 'empty' | 'not_found' | 'inactive' | 'limit_reached' | 'min_order';
+  code: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  minOrderAmount: number;
+  usageLimit: number | null;
+  usedCount: number;
+  discountAmount: number;
+}
+
+export interface ProductInteraction {
+  id: string;
+  watchId: string;
+  watchTitle: string;
+  visitorId: string;
+  eventType: 'touch' | 'revisit';
+  createdAt: string;
+}
+
 export interface SiteSeoSettings {
   title: string;
   description: string;
@@ -108,8 +142,12 @@ export interface SiteSeoSettings {
 }
 
 export interface SiteStoreSettings extends SiteSeoSettings {
+  storeTitle: string;
   announcementText: string;
+  heroHeadline: string;
+  heroSubheadline: string;
   hotlinePhone: string;
+  whatsappNumber: string;
   contactEmail: string;
   insideCityFee: number;
   outsideCityFee: number;
@@ -160,6 +198,7 @@ interface DbOrderRow {
   payment_method: string;
   warranty_serial: string;
   status: string;
+  stock_deducted?: boolean;
   notes: string | null;
   created_at: string;
 }
@@ -173,6 +212,27 @@ interface DbReviewRow {
   comment: string;
   review_date: string;
   verified: boolean;
+}
+
+interface DbPromoRow {
+  id: string;
+  code: string;
+  discount_type: string;
+  discount_value: number | string;
+  min_order_amount: number | string;
+  usage_limit: number | null;
+  used_count: number;
+  active: boolean;
+  created_at?: string;
+}
+
+interface DbInteractionRow {
+  id: string;
+  watch_id: string;
+  watch_title: string;
+  visitor_id: string;
+  event_type: string;
+  created_at: string;
 }
 
 function mapProductFromDb(row: DbProductRow): WatchProduct {
@@ -249,6 +309,7 @@ function mapOrderFromDb(row: DbOrderRow): StoreOrder {
     orderDate: row.created_at ? row.created_at.replace('T', ' ').slice(0, 16) : '',
     warrantySerial: row.warranty_serial,
     status: row.status,
+    stockDeducted: Boolean(row.stock_deducted),
     notes: row.notes || '',
     isFullReceipt: true,
   };
@@ -264,6 +325,34 @@ function mapReviewFromDb(row: DbReviewRow): CustomerReview {
     comment: row.comment,
     date: row.review_date || 'এইমাত্র',
     verified: Boolean(row.verified),
+  };
+}
+
+function mapPromoFromDb(row: DbPromoRow): PromoCode {
+  return {
+    id: row.id,
+    code: String(row.code || '').trim().toUpperCase(),
+    discountType: row.discount_type === 'fixed' ? 'fixed' : 'percent',
+    discountValue: Number(row.discount_value) || 0,
+    minOrderAmount: Number(row.min_order_amount) || 0,
+    usageLimit:
+      row.usage_limit !== null && row.usage_limit !== undefined
+        ? Number(row.usage_limit)
+        : null,
+    usedCount: Number(row.used_count) || 0,
+    active: Boolean(row.active),
+    createdAt: row.created_at,
+  };
+}
+
+function mapInteractionFromDb(row: DbInteractionRow): ProductInteraction {
+  return {
+    id: row.id,
+    watchId: row.watch_id,
+    watchTitle: row.watch_title,
+    visitorId: row.visitor_id,
+    eventType: row.event_type === 'revisit' ? 'revisit' : 'touch',
+    createdAt: row.created_at || new Date().toISOString(),
   };
 }
 
@@ -456,18 +545,27 @@ export const AuraSupabase = {
   },
 
   async fetchSiteSettings(): Promise<Partial<SiteStoreSettings> | null> {
+    const fullCols =
+      'store_title, seo_title, seo_description, seo_keywords, announcement_text, hero_headline, hero_subheadline, hotline_phone, whatsapp_number, contact_email, inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent, active_theme';
     const extendedColsWithTheme =
       'seo_title, seo_description, seo_keywords, announcement_text, hotline_phone, contact_email, inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent, active_theme';
     const extendedColsNoTheme =
       'seo_title, seo_description, seo_keywords, announcement_text, hotline_phone, contact_email, inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent';
 
     const mapRow = (data: Record<string, unknown>): Partial<SiteStoreSettings> => ({
+      storeTitle: typeof data.store_title === 'string' ? data.store_title : undefined,
       title: String(data.seo_title || ''),
       description: String(data.seo_description || ''),
       keywords: String(data.seo_keywords || ''),
       announcementText:
         typeof data.announcement_text === 'string' ? data.announcement_text : undefined,
+      heroHeadline:
+        typeof data.hero_headline === 'string' ? data.hero_headline : undefined,
+      heroSubheadline:
+        typeof data.hero_subheadline === 'string' ? data.hero_subheadline : undefined,
       hotlinePhone: typeof data.hotline_phone === 'string' ? data.hotline_phone : undefined,
+      whatsappNumber:
+        typeof data.whatsapp_number === 'string' ? data.whatsapp_number : undefined,
       contactEmail: typeof data.contact_email === 'string' ? data.contact_email : undefined,
       insideCityFee:
         data.inside_city_fee !== undefined && data.inside_city_fee !== null
@@ -488,13 +586,23 @@ export const AuraSupabase = {
 
     const { data, error } = await supabase
       .from('site_settings')
-      .select(extendedColsWithTheme)
+      .select(fullCols)
       .eq('id', 'default')
       .maybeSingle();
 
     if (error) {
-      // Fallback if DB hasn't run active_theme or extended column migration yet
+      // Fallback if DB hasn't run newer column migrations yet
       if (error.code === '42703' || String(error.message || '').includes('column')) {
+        const prevWithTheme = await supabase
+          .from('site_settings')
+          .select(extendedColsWithTheme)
+          .eq('id', 'default')
+          .maybeSingle();
+        if (!prevWithTheme.error) {
+          return prevWithTheme.data
+            ? mapRow(prevWithTheme.data as Record<string, unknown>)
+            : null;
+        }
         const mid = await supabase
           .from('site_settings')
           .select(extendedColsNoTheme)
@@ -533,10 +641,18 @@ export const AuraSupabase = {
       updated_at: new Date().toISOString(),
     };
 
+    if (settings.storeTitle !== undefined)
+      payload.store_title = String(settings.storeTitle).trim();
     if (settings.announcementText !== undefined)
       payload.announcement_text = String(settings.announcementText).trim();
+    if (settings.heroHeadline !== undefined)
+      payload.hero_headline = String(settings.heroHeadline).trim();
+    if (settings.heroSubheadline !== undefined)
+      payload.hero_subheadline = String(settings.heroSubheadline).trim();
     if (settings.hotlinePhone !== undefined)
       payload.hotline_phone = String(settings.hotlinePhone).trim();
+    if (settings.whatsappNumber !== undefined)
+      payload.whatsapp_number = String(settings.whatsappNumber).trim();
     if (settings.contactEmail !== undefined)
       payload.contact_email = String(settings.contactEmail).trim();
     if (settings.insideCityFee !== undefined)
@@ -565,11 +681,15 @@ export const AuraSupabase = {
     }
 
     return {
+      storeTitle: data.store_title ?? settings.storeTitle,
       title: data.seo_title,
       description: data.seo_description,
       keywords: data.seo_keywords,
       announcementText: data.announcement_text ?? settings.announcementText,
+      heroHeadline: data.hero_headline ?? settings.heroHeadline,
+      heroSubheadline: data.hero_subheadline ?? settings.heroSubheadline,
       hotlinePhone: data.hotline_phone ?? settings.hotlinePhone,
+      whatsappNumber: data.whatsapp_number ?? settings.whatsappNumber,
       contactEmail: data.contact_email ?? settings.contactEmail,
       insideCityFee:
         data.inside_city_fee !== undefined ? Number(data.inside_city_fee) : settings.insideCityFee,
@@ -638,6 +758,7 @@ export const AuraSupabase = {
     grandTotal: number;
     paymentMethod: string;
     warrantySerial: string;
+    stockDeducted?: boolean;
     notes?: string;
   }): Promise<{ orderNumber: string }> {
     const isInside = order.location === 'inside';
@@ -668,7 +789,7 @@ export const AuraSupabase = {
       }
     }
 
-    const basePayload = {
+    const basePayload: Record<string, unknown> = {
       id: String(order.id || `ord-${Date.now()}`).trim(),
       order_code: String(order.orderNumber || '').trim(),
       customer_name: String(order.customerName || '').trim(),
@@ -687,12 +808,22 @@ export const AuraSupabase = {
       payment_method: String(order.paymentMethod || '').trim() || 'ক্যাশ অন ডেলিভারি (COD)',
       warranty_serial: String(order.warrantySerial || '').trim(),
       status: 'Order Placed',
+      stock_deducted: Boolean(order.stockDeducted),
       notes: String(order.notes || '').trim(),
     };
 
     // Intentionally omit .select() because public SELECT on orders is blocked by RLS.
-    let currentPayload = { ...basePayload };
+    let currentPayload: Record<string, unknown> = { ...basePayload };
     let { error } = await supabase.from('orders').insert([currentPayload]);
+
+    // Retry safely if stock_deducted column hasn't been migrated yet (42703)
+    if (error && error.code === '42703') {
+      const noFlag = { ...currentPayload };
+      delete noFlag.stock_deducted;
+      currentPayload = noFlag;
+      const retryCol = await supabase.from('orders').insert([currentPayload]);
+      error = retryCol.error;
+    }
 
     // Retry safely if watch_id foreign key fails (23503) or order_code/id collides (23505)
     if (error && (error.code === '23503' || error.code === '23505')) {
@@ -723,7 +854,7 @@ export const AuraSupabase = {
       throw error;
     }
 
-    return { orderNumber: currentPayload.order_code };
+    return { orderNumber: String(currentPayload.order_code) };
   },
 
   async trackOrder(lookupValue: string): Promise<PublicTrackingResult | null> {
@@ -803,11 +934,22 @@ export const AuraSupabase = {
     return ((data || []) as DbOrderRow[]).map(mapOrderFromDb);
   },
 
-  async updateOrderStatus(orderId: string, status: string): Promise<void> {
+  async updateOrderStatus(
+    orderId: string,
+    status: string,
+    stockDeducted?: boolean
+  ): Promise<void> {
+    const patch: Record<string, unknown> = { status };
+    if (stockDeducted !== undefined) patch.stock_deducted = Boolean(stockDeducted);
     const { error } = await supabase
       .from('orders')
-      .update({ status })
+      .update(patch)
       .eq('id', orderId);
+    if (error && error.code === '42703' && stockDeducted !== undefined) {
+      const retry = await supabase.from('orders').update({ status }).eq('id', orderId);
+      if (retry.error) throw retry.error;
+      return;
+    }
     if (error) throw error;
   },
 
@@ -821,6 +963,7 @@ export const AuraSupabase = {
       grandTotal: number;
       notes: string;
       status: string;
+      stockDeducted: boolean;
     }>
   ): Promise<StoreOrder> {
     const dbPatch: Record<string, unknown> = {};
@@ -834,6 +977,8 @@ export const AuraSupabase = {
       dbPatch.grand_total = Math.max(0, Number(patch.grandTotal) || 0);
     if (patch.notes !== undefined) dbPatch.notes = String(patch.notes).trim();
     if (patch.status !== undefined) dbPatch.status = patch.status;
+    if (patch.stockDeducted !== undefined)
+      dbPatch.stock_deducted = Boolean(patch.stockDeducted);
 
     const { data, error } = await supabase
       .from('orders')
@@ -854,6 +999,323 @@ export const AuraSupabase = {
       console.error('Supabase deleteOrder error:', error);
       throw error;
     }
+  },
+
+  // --- Atomic Stock Deduction RPC ---
+  async decrementProductStock(
+    watchId: string,
+    qty = 1
+  ): Promise<{ id: string; stockCount: number; stockStatus: string } | null> {
+    if (!watchId) return null;
+    const { data, error } = await supabase.rpc('decrement_product_stock', {
+      p_watch_id: String(watchId).trim(),
+      p_qty: Math.max(1, Math.round(Number(qty) || 1)),
+    });
+    if (error) {
+      console.warn('Supabase decrement_product_stock RPC warning:', error.message);
+      return null;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) return null;
+    return {
+      id: String(row.id),
+      stockCount: Math.max(0, Number(row.stock_count) || 0),
+      stockStatus: String(row.stock_status || 'In Stock'),
+    };
+  },
+
+  // --- Multiple Promo Codes Manager & Checkout Validation ---
+  async fetchPromoCodes(): Promise<PromoCode[]> {
+    const { data, error } = await supabase
+      .from('promo_codes')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      if (error.code === '42P01') return [];
+      throw error;
+    }
+    return ((data || []) as DbPromoRow[]).map(mapPromoFromDb);
+  },
+
+  async upsertPromoCode(promo: {
+    id?: string;
+    code: string;
+    discountType: 'percent' | 'fixed';
+    discountValue: number;
+    minOrderAmount: number;
+    usageLimit: number | null;
+    usedCount?: number;
+    active: boolean;
+  }): Promise<PromoCode> {
+    const cleanCode = String(promo.code || '').trim().toUpperCase();
+    const id = String(promo.id || `promo-${cleanCode.toLowerCase()}-${Date.now()}`).trim();
+    const payload = {
+      id,
+      code: cleanCode,
+      discount_type: promo.discountType === 'fixed' ? 'fixed' : 'percent',
+      discount_value: Math.max(0, Number(promo.discountValue) || 0),
+      min_order_amount: Math.max(0, Number(promo.minOrderAmount) || 0),
+      usage_limit:
+        promo.usageLimit !== null && promo.usageLimit !== undefined && Number(promo.usageLimit) > 0
+          ? Math.round(Number(promo.usageLimit))
+          : null,
+      used_count: Math.max(0, Math.round(Number(promo.usedCount) || 0)),
+      active: Boolean(promo.active),
+      updated_at: new Date().toISOString(),
+    };
+    const { data, error } = await supabase
+      .from('promo_codes')
+      .upsert(payload, { onConflict: 'id' })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return mapPromoFromDb(data as DbPromoRow);
+  },
+
+  async togglePromoCode(promoId: string, active: boolean): Promise<PromoCode> {
+    const { data, error } = await supabase
+      .from('promo_codes')
+      .update({ active: Boolean(active), updated_at: new Date().toISOString() })
+      .eq('id', promoId)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return mapPromoFromDb(data as DbPromoRow);
+  },
+
+  async deletePromoCode(promoId: string): Promise<void> {
+    const { error } = await supabase.from('promo_codes').delete().eq('id', promoId);
+    if (error) throw error;
+  },
+
+  async validatePromoCode(code: string, subtotal = 0): Promise<PromoValidationResult> {
+    const clean = String(code || '').trim().toUpperCase();
+    const sub = Math.max(0, Number(subtotal) || 0);
+    if (!clean) {
+      return {
+        isValid: false,
+        reason: 'empty',
+        code: '',
+        discountType: 'percent',
+        discountValue: 0,
+        minOrderAmount: 0,
+        usageLimit: null,
+        usedCount: 0,
+        discountAmount: 0,
+      };
+    }
+
+    const { data, error } = await supabase.rpc('validate_promo_code', {
+      p_code: clean,
+      p_subtotal: sub,
+    });
+
+    if (!error && data) {
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row) {
+        return {
+          isValid: Boolean(row.is_valid),
+          reason: (row.reason || 'not_found') as PromoValidationResult['reason'],
+          code: String(row.code || clean).toUpperCase(),
+          discountType: row.discount_type === 'fixed' ? 'fixed' : 'percent',
+          discountValue: Number(row.discount_value) || 0,
+          minOrderAmount: Number(row.min_order_amount) || 0,
+          usageLimit:
+            row.usage_limit !== null && row.usage_limit !== undefined
+              ? Number(row.usage_limit)
+              : null,
+          usedCount: Number(row.used_count) || 0,
+          discountAmount: Number(row.discount_amount) || 0,
+        };
+      }
+    }
+
+    // Fallback: direct query against active promo_codes rows
+    const { data: promoRows, error: qErr } = await supabase
+      .from('promo_codes')
+      .select('*')
+      .ilike('code', clean)
+      .limit(1);
+
+    if (!qErr && Array.isArray(promoRows) && promoRows[0]) {
+      const promo = mapPromoFromDb(promoRows[0] as DbPromoRow);
+      if (!promo.active) {
+        return {
+          isValid: false,
+          reason: 'inactive',
+          ...promo,
+          discountAmount: 0,
+        };
+      }
+      if (promo.usageLimit !== null && promo.usedCount >= promo.usageLimit) {
+        return {
+          isValid: false,
+          reason: 'limit_reached',
+          ...promo,
+          discountAmount: 0,
+        };
+      }
+      if (sub > 0 && sub < promo.minOrderAmount) {
+        return {
+          isValid: false,
+          reason: 'min_order',
+          ...promo,
+          discountAmount: 0,
+        };
+      }
+      const discountAmount =
+        promo.discountType === 'fixed'
+          ? Math.min(sub, Math.round(promo.discountValue))
+          : Math.round(sub * (Math.min(90, promo.discountValue) / 100));
+      return {
+        isValid: true,
+        reason: 'ok',
+        ...promo,
+        discountAmount,
+      };
+    }
+
+    return {
+      isValid: false,
+      reason: 'not_found',
+      code: clean,
+      discountType: 'percent',
+      discountValue: 0,
+      minOrderAmount: 0,
+      usageLimit: null,
+      usedCount: 0,
+      discountAmount: 0,
+    };
+  },
+
+  async incrementPromoUsage(code: string): Promise<number> {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!clean) return 0;
+    const { data, error } = await supabase.rpc('increment_promo_usage', {
+      p_code: clean,
+    });
+    if (error) return 0;
+    return Number(data) || 0;
+  },
+
+  // --- Customer Product Touch & Repeat-Visit Analytics ---
+  async recordProductInteraction(input: {
+    watchId: string;
+    watchTitle: string;
+    visitorId: string;
+    eventType: 'touch' | 'revisit';
+  }): Promise<void> {
+    const watchId = String(input.watchId || '').trim();
+    const watchTitle = String(input.watchTitle || '').trim();
+    const visitorId = String(input.visitorId || '').trim();
+    if (!watchId || !watchTitle || !visitorId) return;
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `pi-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const { error } = await supabase.from('product_interactions').insert([
+      {
+        id,
+        watch_id: watchId,
+        watch_title: watchTitle,
+        visitor_id: visitorId,
+        event_type: input.eventType === 'revisit' ? 'revisit' : 'touch',
+      },
+    ]);
+    if (error && error.code !== '42P01') {
+      console.warn('Product interaction log skipped:', error.message);
+    }
+  },
+
+  async fetchProductInteractions(): Promise<ProductInteraction[]> {
+    const { data, error } = await supabase
+      .from('product_interactions')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(5000);
+    if (error) {
+      if (error.code === '42P01') return [];
+      throw error;
+    }
+    return ((data || []) as DbInteractionRow[]).map(mapInteractionFromDb);
+  },
+
+  async clearProductInteractions(): Promise<void> {
+    const { error } = await supabase
+      .from('product_interactions')
+      .delete()
+      .neq('id', '');
+    if (error) throw error;
+  },
+
+  // --- Live Admin & Storefront Realtime Subscription ---
+  subscribeAdminRealtime(handlers: {
+    onNewOrder?: (order: StoreOrder) => void;
+    onOrderUpdate?: (order: StoreOrder) => void;
+    onNewReview?: (review: CustomerReview) => void;
+    onReviewUpdate?: (review: CustomerReview) => void;
+    onProductsChange?: () => void;
+    onSiteSettingsChange?: () => void;
+    onInteractionsChange?: () => void;
+  }): () => void {
+    const channel = supabase
+      .channel(`aura-admin-live-${Date.now()}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'orders' },
+        (payload) => {
+          if (payload.new && handlers.onNewOrder) {
+            handlers.onNewOrder(mapOrderFromDb(payload.new as DbOrderRow));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'orders' },
+        (payload) => {
+          if (payload.new && handlers.onOrderUpdate) {
+            handlers.onOrderUpdate(mapOrderFromDb(payload.new as DbOrderRow));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'reviews' },
+        (payload) => {
+          if (payload.new && handlers.onNewReview) {
+            handlers.onNewReview(mapReviewFromDb(payload.new as DbReviewRow));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'reviews' },
+        (payload) => {
+          if (payload.new && handlers.onReviewUpdate) {
+            handlers.onReviewUpdate(mapReviewFromDb(payload.new as DbReviewRow));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'products' },
+        () => handlers.onProductsChange?.()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'site_settings' },
+        () => handlers.onSiteSettingsChange?.()
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'product_interactions' },
+        () => handlers.onInteractionsChange?.()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel).catch(() => {});
+    };
   },
 
   async getSession(): Promise<Session | null> {

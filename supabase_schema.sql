@@ -52,9 +52,13 @@ CREATE TABLE IF NOT EXISTS public.orders (
   status TEXT NOT NULL DEFAULT 'Order Placed' CHECK (
     status IN ('Order Placed', 'Verified', 'Packed', 'Out for Delivery', 'Delivered')
   ),
+  stock_deducted BOOLEAN NOT NULL DEFAULT false,
   notes TEXT DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS stock_deducted BOOLEAN NOT NULL DEFAULT false;
 
 CREATE INDEX IF NOT EXISTS idx_orders_order_code ON public.orders (order_code);
 CREATE INDEX IF NOT EXISTS idx_orders_phone ON public.orders (phone);
@@ -73,11 +77,15 @@ CREATE TABLE IF NOT EXISTS public.reviews (
 
 CREATE TABLE IF NOT EXISTS public.site_settings (
   id TEXT PRIMARY KEY DEFAULT 'default',
+  store_title TEXT NOT NULL DEFAULT 'Aura Timepiece Studio',
   seo_title TEXT NOT NULL,
   seo_description TEXT NOT NULL,
   seo_keywords TEXT NOT NULL,
   announcement_text TEXT NOT NULL DEFAULT 'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+  hero_headline TEXT NOT NULL DEFAULT 'সময়ের অমর আভিজাত্য ও নিখুঁত কারুকার্য — ১০০% অরিজিনাল লাক্সারি টাইমপিস',
+  hero_subheadline TEXT NOT NULL DEFAULT 'খাঁটি স্যাফায়ার ক্রিস্টাল গ্লাস, সার্জিক্যাল-গ্রেড ৩১৬L স্টেইনলেস স্টিল এবং সার্টিফাইড সুইস ও জাপানিজ মেকানিক্যাল মুভমেন্টের রাজকীয় ঘড়ি। আমাদের ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি, এক্সপ্রেস হোম ডেলিভারি এবং সমগ্র বাংলাদেশে প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি সুবিধা।',
   hotline_phone TEXT NOT NULL DEFAULT '+8801861321806',
+  whatsapp_number TEXT NOT NULL DEFAULT '+8801861321806',
   contact_email TEXT NOT NULL DEFAULT 'tanjimislam20267@gmail.com',
   inside_city_fee NUMERIC NOT NULL DEFAULT 60 CHECK (inside_city_fee >= 0),
   outside_city_fee NUMERIC NOT NULL DEFAULT 120 CHECK (outside_city_fee >= 0),
@@ -89,14 +97,47 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
 
 -- Ensure columns exist if site_settings table was already created previously
 ALTER TABLE public.site_settings
+  ADD COLUMN IF NOT EXISTS store_title TEXT NOT NULL DEFAULT 'Aura Timepiece Studio',
   ADD COLUMN IF NOT EXISTS announcement_text TEXT NOT NULL DEFAULT 'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+  ADD COLUMN IF NOT EXISTS hero_headline TEXT NOT NULL DEFAULT 'সময়ের অমর আভিজাত্য ও নিখুঁত কারুকার্য — ১০০% অরিজিনাল লাক্সারি টাইমপিস',
+  ADD COLUMN IF NOT EXISTS hero_subheadline TEXT NOT NULL DEFAULT 'খাঁটি স্যাফায়ার ক্রিস্টাল গ্লাস, সার্জিক্যাল-গ্রেড ৩১৬L স্টেইনলেস স্টিল এবং সার্টিফাইড সুইস ও জাপানিজ মেকানিক্যাল মুভমেন্টের রাজকীয় ঘড়ি। আমাদের ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি, এক্সপ্রেস হোম ডেলিভারি এবং সমগ্র বাংলাদেশে প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি সুবিধা।',
   ADD COLUMN IF NOT EXISTS hotline_phone TEXT NOT NULL DEFAULT '+8801861321806',
+  ADD COLUMN IF NOT EXISTS whatsapp_number TEXT NOT NULL DEFAULT '+8801861321806',
   ADD COLUMN IF NOT EXISTS contact_email TEXT NOT NULL DEFAULT 'tanjimislam20267@gmail.com',
   ADD COLUMN IF NOT EXISTS inside_city_fee NUMERIC NOT NULL DEFAULT 60,
   ADD COLUMN IF NOT EXISTS outside_city_fee NUMERIC NOT NULL DEFAULT 120,
   ADD COLUMN IF NOT EXISTS active_promo_code TEXT NOT NULL DEFAULT 'AURA10',
   ADD COLUMN IF NOT EXISTS promo_discount_percent NUMERIC NOT NULL DEFAULT 10,
   ADD COLUMN IF NOT EXISTS active_theme TEXT NOT NULL DEFAULT '#1';
+
+-- Multiple Promo Codes table
+CREATE TABLE IF NOT EXISTS public.promo_codes (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  discount_type TEXT NOT NULL DEFAULT 'percent' CHECK (discount_type IN ('percent', 'fixed')),
+  discount_value NUMERIC NOT NULL DEFAULT 0 CHECK (discount_value >= 0),
+  min_order_amount NUMERIC NOT NULL DEFAULT 0 CHECK (min_order_amount >= 0),
+  usage_limit INTEGER CHECK (usage_limit IS NULL OR usage_limit >= 1),
+  used_count INTEGER NOT NULL DEFAULT 0 CHECK (used_count >= 0),
+  active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_promo_codes_code ON public.promo_codes (UPPER(code));
+
+-- Customer Product Touch & Repeat-Visit Analytics table
+CREATE TABLE IF NOT EXISTS public.product_interactions (
+  id TEXT PRIMARY KEY,
+  watch_id TEXT NOT NULL,
+  watch_title TEXT NOT NULL,
+  visitor_id TEXT NOT NULL,
+  event_type TEXT NOT NULL CHECK (event_type IN ('touch', 'revisit')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_interactions_watch ON public.product_interactions (watch_id, visitor_id);
+CREATE INDEX IF NOT EXISTS idx_product_interactions_created ON public.product_interactions (created_at DESC);
 
 -- 2. GRANT PRIVILEGES & ENABLE ROW LEVEL SECURITY (RLS)
 -- ------------------------------------------------------------
@@ -121,10 +162,22 @@ REVOKE ALL ON TABLE public.orders FROM anon, authenticated;
 GRANT INSERT ON TABLE public.orders TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.orders TO authenticated;
 
+-- Promo codes: public read on active codes (validation RPC also available); Admin full CRUD
+REVOKE ALL ON TABLE public.promo_codes FROM anon, authenticated;
+GRANT SELECT ON TABLE public.promo_codes TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.promo_codes TO authenticated;
+
+-- Product interactions: public visitors can INSERT touch/revisit telemetry; Admin reads & resets logs
+REVOKE ALL ON TABLE public.product_interactions FROM anon, authenticated;
+GRANT INSERT ON TABLE public.product_interactions TO anon;
+GRANT SELECT, INSERT, DELETE ON TABLE public.product_interactions TO authenticated;
+
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.promo_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_interactions ENABLE ROW LEVEL SECURITY;
 
 -- Drop existing policies if re-running script
 DROP POLICY IF EXISTS "Public read products" ON public.products;
@@ -146,6 +199,16 @@ DROP POLICY IF EXISTS "Public read site settings" ON public.site_settings;
 DROP POLICY IF EXISTS "Admin insert site settings" ON public.site_settings;
 DROP POLICY IF EXISTS "Admin update site settings" ON public.site_settings;
 DROP POLICY IF EXISTS "Admin delete site settings" ON public.site_settings;
+
+DROP POLICY IF EXISTS "Public read active promo codes" ON public.promo_codes;
+DROP POLICY IF EXISTS "Admin manage promo codes" ON public.promo_codes;
+DROP POLICY IF EXISTS "Admin insert promo codes" ON public.promo_codes;
+DROP POLICY IF EXISTS "Admin update promo codes" ON public.promo_codes;
+DROP POLICY IF EXISTS "Admin delete promo codes" ON public.promo_codes;
+
+DROP POLICY IF EXISTS "Public insert product interactions" ON public.product_interactions;
+DROP POLICY IF EXISTS "Admin read product interactions" ON public.product_interactions;
+DROP POLICY IF EXISTS "Admin delete product interactions" ON public.product_interactions;
 
 -- Note: Create your Admin account in Supabase Dashboard -> Authentication -> Users
 -- and disable public Signups under Authentication -> Providers -> Email so only
@@ -276,6 +339,57 @@ CREATE POLICY "Admin delete orders"
   TO authenticated
   USING (auth.role() = 'authenticated');
 
+-- PROMO_CODES POLICIES: Public reads active promos; Admin full CRUD
+CREATE POLICY "Public read active promo codes"
+  ON public.promo_codes
+  FOR SELECT
+  TO anon, authenticated
+  USING (active = true OR auth.role() = 'authenticated');
+
+CREATE POLICY "Admin insert promo codes"
+  ON public.promo_codes
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Admin update promo codes"
+  ON public.promo_codes
+  FOR UPDATE
+  TO authenticated
+  USING (auth.role() = 'authenticated')
+  WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Admin delete promo codes"
+  ON public.promo_codes
+  FOR DELETE
+  TO authenticated
+  USING (auth.role() = 'authenticated');
+
+-- PRODUCT_INTERACTIONS POLICIES: Public INSERT touch/revisit; Admin SELECT & DELETE
+CREATE POLICY "Public insert product interactions"
+  ON public.product_interactions
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (
+    char_length(trim(id)) > 0
+    AND char_length(trim(watch_id)) > 0
+    AND char_length(trim(watch_title)) > 0
+    AND char_length(trim(visitor_id)) > 0
+    AND event_type IN ('touch', 'revisit')
+  );
+
+CREATE POLICY "Admin read product interactions"
+  ON public.product_interactions
+  FOR SELECT
+  TO authenticated
+  USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Admin delete product interactions"
+  ON public.product_interactions
+  FOR DELETE
+  TO authenticated
+  USING (auth.role() = 'authenticated');
+
 -- 3. SECURE ORDER TRACKING RPC FUNCTION
 -- ------------------------------------------------------------
 -- Returns ONLY non-sensitive delivery tracking fields matching an exact order_code or phone.
@@ -320,6 +434,141 @@ $$;
 
 REVOKE ALL ON FUNCTION public.track_order(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.track_order(TEXT) TO anon, authenticated;
+
+-- 3b. ATOMIC STOCK DEDUCTION & OUT-OF-STOCK RPC FUNCTION
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.decrement_product_stock(
+  p_watch_id TEXT,
+  p_qty INTEGER DEFAULT 1
+)
+RETURNS TABLE (
+  id TEXT,
+  stock_count INTEGER,
+  stock_status TEXT
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_qty INTEGER := GREATEST(1, COALESCE(p_qty, 1));
+BEGIN
+  RETURN QUERY
+  UPDATE public.products p
+  SET
+    stock_count = GREATEST(0, p.stock_count - v_qty),
+    stock_status = CASE
+      WHEN GREATEST(0, p.stock_count - v_qty) <= 0 THEN 'Out of Stock'
+      ELSE p.stock_status
+    END,
+    updated_at = NOW()
+  WHERE p.id = p_watch_id
+  RETURNING p.id, p.stock_count, p.stock_status;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.decrement_product_stock(TEXT, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.decrement_product_stock(TEXT, INTEGER) TO anon, authenticated;
+
+-- 3c. PROMO CODE VALIDATION & USAGE INCREMENT RPC FUNCTIONS
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.validate_promo_code(
+  p_code TEXT,
+  p_subtotal NUMERIC DEFAULT 0
+)
+RETURNS TABLE (
+  is_valid BOOLEAN,
+  reason TEXT,
+  code TEXT,
+  discount_type TEXT,
+  discount_value NUMERIC,
+  min_order_amount NUMERIC,
+  usage_limit INTEGER,
+  used_count INTEGER,
+  discount_amount NUMERIC
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_clean TEXT := UPPER(TRIM(COALESCE(p_code, '')));
+  v_sub NUMERIC := GREATEST(0, COALESCE(p_subtotal, 0));
+  v_row public.promo_codes%ROWTYPE;
+  v_disc NUMERIC := 0;
+BEGIN
+  IF v_clean = '' THEN
+    RETURN QUERY SELECT false, 'empty', '', 'percent', 0::NUMERIC, 0::NUMERIC, NULL::INTEGER, 0, 0::NUMERIC;
+    RETURN;
+  END IF;
+
+  SELECT * INTO v_row
+  FROM public.promo_codes pc
+  WHERE UPPER(TRIM(pc.code)) = v_clean
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT false, 'not_found', v_clean, 'percent', 0::NUMERIC, 0::NUMERIC, NULL::INTEGER, 0, 0::NUMERIC;
+    RETURN;
+  END IF;
+
+  IF NOT v_row.active THEN
+    RETURN QUERY SELECT false, 'inactive', v_row.code, v_row.discount_type, v_row.discount_value, v_row.min_order_amount, v_row.usage_limit, v_row.used_count, 0::NUMERIC;
+    RETURN;
+  END IF;
+
+  IF v_row.usage_limit IS NOT NULL AND v_row.used_count >= v_row.usage_limit THEN
+    RETURN QUERY SELECT false, 'limit_reached', v_row.code, v_row.discount_type, v_row.discount_value, v_row.min_order_amount, v_row.usage_limit, v_row.used_count, 0::NUMERIC;
+    RETURN;
+  END IF;
+
+  IF v_sub > 0 AND v_sub < COALESCE(v_row.min_order_amount, 0) THEN
+    RETURN QUERY SELECT false, 'min_order', v_row.code, v_row.discount_type, v_row.discount_value, v_row.min_order_amount, v_row.usage_limit, v_row.used_count, 0::NUMERIC;
+    RETURN;
+  END IF;
+
+  IF v_row.discount_type = 'fixed' THEN
+    v_disc := LEAST(v_sub, GREATEST(0, ROUND(v_row.discount_value)));
+  ELSE
+    v_disc := ROUND(v_sub * (LEAST(90, GREATEST(0, v_row.discount_value)) / 100.0));
+  END IF;
+
+  RETURN QUERY SELECT true, 'ok', v_row.code, v_row.discount_type, v_row.discount_value, v_row.min_order_amount, v_row.usage_limit, v_row.used_count, v_disc;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.validate_promo_code(TEXT, NUMERIC) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.validate_promo_code(TEXT, NUMERIC) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.increment_promo_usage(p_code TEXT)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_clean TEXT := UPPER(TRIM(COALESCE(p_code, '')));
+  v_next INTEGER := 0;
+BEGIN
+  IF v_clean = '' THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE public.promo_codes pc
+  SET
+    used_count = pc.used_count + 1,
+    updated_at = NOW()
+  WHERE UPPER(TRIM(pc.code)) = v_clean
+    AND pc.active = true
+    AND (pc.usage_limit IS NULL OR pc.used_count < pc.usage_limit)
+  RETURNING pc.used_count INTO v_next;
+
+  RETURN COALESCE(v_next, 0);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.increment_promo_usage(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.increment_promo_usage(TEXT) TO anon, authenticated;
 
 -- 4. INITIAL STOREFRONT SEED DATA (Idempotent)
 -- ------------------------------------------------------------
@@ -497,16 +746,21 @@ INSERT INTO public.reviews (id, name, city, watch_model, rating, comment, review
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.site_settings (
-  id, seo_title, seo_description, seo_keywords,
-  announcement_text, hotline_phone, contact_email,
+  id, store_title, seo_title, seo_description, seo_keywords,
+  announcement_text, hero_headline, hero_subheadline,
+  hotline_phone, whatsapp_number, contact_email,
   inside_city_fee, outside_city_fee, active_promo_code, promo_discount_percent, active_theme
 ) VALUES
 (
   'default',
+  'Aura Timepiece Studio',
   'Aura Timepiece Studio | প্রিমিয়াম লাক্সারি ঘড়ির কালেকশন',
   'বাংলাদেশে ১০০% অরিজিনাল অটোমেটিক, ক্রোনোগ্রাফ ও মিনিমালিস্ট লাক্সারি ঘড়ির বিশ্বস্ত স্টুডিও — ২ বছরের আন্তর্জাতিক ওয়ারেন্টি ও ক্যাশ অন ডেলিভারি।',
   'Aura Timepiece Studio, luxury watch Bangladesh, automatic watch Dhaka, chronograph watch BD, sapphire crystal watch, প্রিমিয়াম ঘড়ি, লাক্সারি ঘড়ি',
   'সারা দেশে ক্যাশ অন ডেলিভারি ও প্যাকেট খুলে চেক করার সুবিধা · ২ বছরের অফিসিয়াল ওয়ারেন্টি · হটলাইন: 01861321806',
+  'সময়ের অমর আভিজাত্য ও নিখুঁত কারুকার্য — ১০০% অরিজিনাল লাক্সারি টাইমপিস',
+  'খাঁটি স্যাফায়ার ক্রিস্টাল গ্লাস, সার্জিক্যাল-গ্রেড ৩১৬L স্টেইনলেস স্টিল এবং সার্টিফাইড সুইস ও জাপানিজ মেকানিক্যাল মুভমেন্টের রাজকীয় ঘড়ি। আমাদের ২ বছরের আন্তর্জাতিক ডিজিটাল ওয়ারেন্টি, এক্সপ্রেস হোম ডেলিভারি এবং সমগ্র বাংলাদেশে প্যাকেট খুলে চেক করে ক্যাশ অন ডেলিভারি সুবিধা।',
+  '+8801861321806',
   '+8801861321806',
   'tanjimislam20267@gmail.com',
   60,
@@ -515,6 +769,14 @@ INSERT INTO public.site_settings (
   10,
   '#1'
 )
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.promo_codes (
+  id, code, discount_type, discount_value, min_order_amount, usage_limit, used_count, active
+) VALUES
+  ('promo-aura10', 'AURA10', 'percent', 10, 0, NULL, 0, true),
+  ('promo-eid20', 'EID20', 'percent', 20, 12000, 100, 0, true),
+  ('promo-vip500', 'VIP500', 'fixed', 500, 10000, NULL, 0, true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Sample seed orders so track_order('ATS-8821') works immediately after SQL setup
@@ -566,3 +828,25 @@ INSERT INTO public.orders (
   ''
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- 5. ENABLE SUPABASE REALTIME PUBLICATION (Idempotent)
+-- ------------------------------------------------------------
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOREACH tbl IN ARRAY ARRAY['products', 'orders', 'reviews', 'site_settings', 'promo_codes', 'product_interactions']
+  LOOP
+    IF NOT EXISTS (
+      SELECT 1
+      FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime'
+        AND schemaname = 'public'
+        AND tablename = tbl
+    ) THEN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+    END IF;
+  END LOOP;
+EXCEPTION WHEN OTHERS THEN
+  NULL;
+END $$;

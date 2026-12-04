@@ -1,35 +1,9 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Default Theme #1: Obsidian Royal Gold */
-  --theme-bg: #070709;
-  --theme-surface: #121216;
-  --theme-surface-elevated: #1A1A21;
-  --theme-border: #232329;
-  --theme-accent: #D4AF37;
-  --theme-btn-text: #070709;
-  --theme-secondary: #F3E5AB;
-  --theme-text: #F8FAFC;
-  --theme-text-muted: #9CA3AF;
-
-  --theme-accent-10: rgba(212, 175, 55, 0.1);
-  --theme-accent-15: rgba(212, 175, 55, 0.15);
-  --theme-accent-20: rgba(212, 175, 55, 0.2);
-  --theme-accent-35: rgba(212, 175, 55, 0.35);
-  --theme-header-bg: rgba(7, 7, 9, 0.92);
-  --theme-card-shadow: 0 18px 42px -15px rgba(0, 0, 0, 0.85);
-}
-
 @layer base {
   * {
-    border-color: var(--theme-border);
-  }
-
-  html,
-  body {
-    background-color: var(--theme-bg);
-    color: var(--theme-text);
+    border-color: #242933;
   }
 
   /* Custom scrollbar */
@@ -38,82 +12,44 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--theme-bg);
+    background: #0A0B0E;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--theme-surface-elevated);
-    border: 1px solid var(--theme-border);
+    background: #13161C;
+    border: 1px solid #242933;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--theme-accent);
+    background: #D4AF37;
   }
 }
 
-.aura-card {
-  background-color: var(--theme-surface);
-  border: 1px solid var(--theme-border);
-  box-shadow: var(--theme-card-shadow);
+/* Luxury Obsidian & Champagne Gold Glassmorphism utility */
+.glass-panel {
+  background: rgba(19, 22, 28, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #242933;
 }
 
-.aura-card-hover {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+.glass-panel-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.aura-card-hover:hover {
-  border-color: var(--theme-accent-35);
-  box-shadow: var(--theme-card-shadow), 0 0 28px -10px var(--theme-accent-20);
-}
-
-.aura-btn-primary {
-  background-color: var(--theme-accent);
-  color: var(--theme-btn-text);
-  transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-}
-.aura-btn-primary:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 8px 24px -6px var(--theme-accent-35);
+.glass-panel-hover:hover {
+  background: #181C24;
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.95), 0 0 26px -8px rgba(212, 175, 55, 0.18);
 }
 
-.aura-discount-badge {
-  background: linear-gradient(to right, #E11D48, #F97316);
-  color: #FFFFFF;
-}
-
-.aura-status-verified {
-  background-color: rgba(16, 185, 129, 0.14);
-  color: #10B981;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.22s ease-out forwards;
-}
-
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+.glow-gold-subtle {
+  box-shadow: 0 0 24px -6px rgba(212, 175, 55, 0.25);
 }
 
 @media print {
   body * {
     visibility: hidden;
   }
-  #printable-memo,
-  #printable-memo * {
+  #printable-memo, #printable-memo * {
     visibility: visible;
   }
   #printable-memo {

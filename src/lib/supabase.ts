@@ -818,9 +818,6 @@ export const AuraSupabase = {
       phone: string;
       address: string;
       courierName: string;
-      warrantySerial: string;
-      deliveryArea: string;
-      quantity: number;
       grandTotal: number;
       notes: string;
       status: string;
@@ -833,12 +830,6 @@ export const AuraSupabase = {
     if (patch.address !== undefined) dbPatch.address = String(patch.address).trim();
     if (patch.courierName !== undefined)
       dbPatch.courier_name = String(patch.courierName).trim();
-    if (patch.warrantySerial !== undefined)
-      dbPatch.warranty_serial = String(patch.warrantySerial).trim();
-    if (patch.deliveryArea !== undefined)
-      dbPatch.delivery_area = String(patch.deliveryArea).trim();
-    if (patch.quantity !== undefined)
-      dbPatch.quantity = Math.max(1, Math.round(Number(patch.quantity) || 1));
     if (patch.grandTotal !== undefined)
       dbPatch.grand_total = Math.max(0, Number(patch.grandTotal) || 0);
     if (patch.notes !== undefined) dbPatch.notes = String(patch.notes).trim();
@@ -863,35 +854,6 @@ export const AuraSupabase = {
       console.error('Supabase deleteOrder error:', error);
       throw error;
     }
-  },
-
-  subscribeToStorefrontChanges(handlers: {
-    onReviewsChange?: () => void;
-    onProductsChange?: () => void;
-    onSettingsChange?: () => void;
-  }): () => void {
-    const channel = supabase
-      .channel('aura-storefront-live')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'reviews' },
-        () => handlers.onReviewsChange?.()
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'products' },
-        () => handlers.onProductsChange?.()
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'site_settings' },
-        () => handlers.onSettingsChange?.()
-      )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
   },
 
   async getSession(): Promise<Session | null> {

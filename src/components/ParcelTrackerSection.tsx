@@ -1,85 +1,43 @@
 import React, { useState } from 'react';
-import {
-  Search,
-  Package,
-  Clock,
-  CheckCircle2,
-  Truck,
-  ShieldCheck,
-  AlertCircle,
-  Loader2,
-} from 'lucide-react';
+import { Search, Package, Clock, CheckCircle2, Truck, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Order } from '../types/watch.ts';
-import { AuraSupabase } from '../lib/supabase.ts';
 
 interface ParcelTrackerSectionProps {
+  orders: Order[];
   onViewMemo: (order: Order) => void;
 }
 
 export const ParcelTrackerSection: React.FC<ParcelTrackerSectionProps> = ({
+  orders,
   onViewMemo,
 }) => {
   const [searchInput, setSearchInput] = useState('');
-  const [foundOrder, setFoundOrder] = useState<Order | null>(null);
+  const [foundOrder, setFoundOrder] = useState<Order | null>(orders[0] || null);
   const [hasSearched, setHasSearched] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-
-  const runTrackingLookup = async (lookup: string) => {
-    const clean = lookup.trim();
-    if (!clean) return;
-    setIsLoading(true);
-    setHasSearched(true);
-    setErrorMessage('');
-
-    try {
-      const result = await AuraSupabase.trackOrder(clean);
-      if (result) {
-        setFoundOrder({
-          id: `track-${result.orderNumber}`,
-          orderNumber: result.orderNumber,
-          customerName: '',
-          phone: '',
-          address: '',
-          watchTitle: result.watchTitle,
-          watchId: '',
-          quantity: 1,
-          location: result.location,
-          deliveryArea: result.deliveryArea,
-          courierName: result.courierName,
-          shippingFee: result.location === 'inside' ? 60 : 120,
-          subtotal: 0,
-          discount: 0,
-          grandTotal: 0,
-          paymentMethod: 'ক্যাশ অন ডেলিভারি (COD)',
-          orderDate: result.orderDate,
-          warrantySerial: result.warrantySerial,
-          status: (result.status as Order['status']) || 'Order Placed',
-          isFullReceipt: false,
-        });
-      } else {
-        setFoundOrder(null);
-      }
-    } catch (err) {
-      console.error('Track order lookup failed:', err);
-      setFoundOrder(null);
-      setErrorMessage('সার্ভারের সাথে সংযোগে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    void runTrackingLookup(searchInput);
+    setHasSearched(true);
+    const query = searchInput.trim().toUpperCase();
+    if (!query) return;
+
+    const match = orders.find(
+      (o) =>
+        o.orderNumber.toUpperCase() === query ||
+        o.orderNumber.replace('ATS-', '') === query ||
+        o.phone.includes(query) ||
+        o.warrantySerial.toUpperCase().includes(query)
+    );
+
+    setFoundOrder(match || null);
   };
 
   const steps = [
-    { title: 'অর্ডার গৃহীত', titleEn: 'Order Placed', icon: Clock },
-    { title: 'ভেরিফাইড', titleEn: 'Verified', icon: CheckCircle2 },
-    { title: 'প্যাকেজিং সম্পন্ন', titleEn: 'Packed', icon: Package },
-    { title: 'ডেলিভারিতে বের হয়েছে', titleEn: 'Out for Delivery', icon: Truck },
-    { title: 'ডেলিভারি সম্পন্ন', titleEn: 'Delivered', icon: ShieldCheck },
+    { title: 'অর্ডার গৃহীত', titleEn: 'Order Placed', desc: 'Atelier সিস্টেমে যুক্ত হয়েছে', icon: Clock },
+    { title: 'ভেরিফাইড', titleEn: 'Verified', desc: 'কনসিয়ার্জ টিম ভেরিফিকেশন', icon: CheckCircle2 },
+    { title: 'প্যাকেজিং সম্পন্ন', titleEn: 'Packed', desc: 'কোয়ালিটি চেক ও সিল্ড বক্স', icon: Package },
+    { title: 'ডেলিভারিতে বের হয়েছে', titleEn: 'Out for Delivery', desc: 'কুরিয়ার রাইডার পথে রয়েছে', icon: Truck },
+    { title: 'সফলভাবে ডেলিভার্ড', titleEn: 'Delivered', desc: 'চেক করে ক্যাশ সংগ্রহ সম্পন্ন', icon: ShieldCheck },
   ];
 
   const currentStepIndex = foundOrder
@@ -89,184 +47,97 @@ export const ParcelTrackerSection: React.FC<ParcelTrackerSectionProps> = ({
 
   return (
     <section id="parcel-tracker-section" className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="aura-card rounded-3xl p-6 sm:p-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+      <div className="rounded-3xl bg-[#091126] border border-cyan-500/20 p-6 sm:p-10 shadow-xl">
+        
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <div
-              className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest mb-1.5"
-              style={{ color: 'var(--theme-accent)' }}
-            >
+            <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-widest mb-1">
               <Truck className="w-3.5 h-3.5" />
               <span>রিয়েল-টাইম কুরিয়ার ও ওয়ারেন্টি ট্র্যাকিং</span>
             </div>
-            <h2
-              className="text-2xl sm:text-3xl font-extrabold font-['Outfit',sans-serif]"
-              style={{ color: 'var(--theme-text)' }}
-            >
-              আপনার পার্সেল ও ওয়ারেন্টি ট্র্যাক করুন
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-['Outfit',sans-serif]">
+              আপনার ঘড়ির ডেলিভারি ট্র্যাকিং (Track Order)
             </h2>
-            <p
-              className="text-xs sm:text-sm mt-1"
-              style={{ color: 'var(--theme-text-muted)' }}
-            >
-              অর্ডার কোড (যেমন:{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput('ATS-8821');
-                  void runTrackingLookup('ATS-8821');
-                }}
-                className="font-mono font-bold underline"
-                style={{ color: 'var(--theme-accent)' }}
-              >
-                ATS-8821
-              </button>
-              ) অথবা অর্ডারকৃত ১১ ডিজিটের মোবাইল নম্বর লিখে স্ট্যাটাস দেখুন।
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              অর্ডার কোড (যেমন: <strong className="text-cyan-300">ATS-8821</strong>) অথবা আপনার ১১ ডিজিটের মোবাইল নম্বর লিখুন।
             </p>
           </div>
 
           {/* Search Form */}
-          <form onSubmit={handleSearch} className="flex gap-2 w-full lg:w-auto">
-            <div className="relative flex-1 lg:w-72">
+          <form onSubmit={handleSearch} className="flex gap-2 w-full md:w-auto">
+            <div className="relative flex-1 md:w-72">
               <input
                 type="text"
-                placeholder="ATS-8821 বা মোবাইল নম্বর..."
+                placeholder="ATS-8821 বা ফোন নম্বর লিখুন..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full pl-9 pr-3 py-3 rounded-xl text-xs border focus:outline-none font-mono"
-                style={{
-                  backgroundColor: 'var(--theme-bg)',
-                  borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-text)',
-                }}
+                className="w-full pl-9 pr-3 py-2.5 bg-[#0c1633] border border-cyan-500/25 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 uppercase font-mono"
               />
-              <Search
-                className="w-4 h-4 absolute left-3 top-3.5"
-                style={{ color: 'var(--theme-text-muted)' }}
-              />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             </div>
             <button
               type="submit"
-              disabled={isLoading || !searchInput.trim()}
-              className="aura-btn-primary px-5 py-3 text-xs font-bold rounded-xl shrink-0 flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold rounded-xl uppercase tracking-wider transition-colors shrink-0"
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>খোঁজা হচ্ছে</span>
-                </>
-              ) : (
-                <span>ট্র্যাক করুন</span>
-              )}
+              ট্র্যাক করুন
             </button>
           </form>
         </div>
 
-        {/* Tracking Result */}
+        {/* Found Order Card */}
         {foundOrder ? (
-          <div
-            className="p-6 rounded-2xl border space-y-6 animate-fade-in"
-            style={{
-              backgroundColor: 'var(--theme-bg)',
-              borderColor: 'var(--theme-accent-35)',
-            }}
-          >
-            <div
-              className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b"
-              style={{ borderColor: 'var(--theme-border)' }}
-            >
+          <div className="p-6 rounded-2xl bg-[#0c1532] border border-cyan-500/25 space-y-6">
+            
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-cyan-500/15">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-extrabold" style={{ color: 'var(--theme-text)' }}>
-                    অর্ডার #{foundOrder.orderNumber}
-                  </span>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                      foundOrder.status === 'Delivered'
-                        ? 'aura-status-verified'
-                        : 'border'
-                    }`}
-                    style={
-                      foundOrder.status !== 'Delivered'
-                        ? {
-                            backgroundColor: 'var(--theme-accent-15)',
-                            borderColor: 'var(--theme-accent-35)',
-                            color: 'var(--theme-accent)',
-                          }
-                        : undefined
-                    }
-                  >
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-bold text-white">অর্ডার {foundOrder.orderNumber}</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                     {foundOrder.status}
                   </span>
                 </div>
-                <p className="text-xs mt-1" style={{ color: 'var(--theme-text-muted)' }}>
-                  মডেল:{' '}
-                  <strong style={{ color: 'var(--theme-text)' }}>{foundOrder.watchTitle}</strong>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  মডেল: <strong className="text-slate-200">{foundOrder.watchTitle}</strong> ({foundOrder.quantity} টি)
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>
-                  ওয়ারেন্টি সিরিয়াল:{' '}
-                  <strong className="font-mono" style={{ color: 'var(--theme-accent)' }}>
-                    {foundOrder.warrantySerial}
-                  </strong>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-400">
+                  ওয়ারেন্টি সিরিয়াল: <strong className="font-mono text-cyan-300">{foundOrder.warrantySerial}</strong>
                 </span>
                 <button
-                  type="button"
                   onClick={() => onViewMemo(foundOrder)}
-                  className="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors"
-                  style={{
-                    backgroundColor: 'var(--theme-surface)',
-                    borderColor: 'var(--theme-accent-35)',
-                    color: 'var(--theme-accent)',
-                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#0e1b42] hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 text-xs font-bold border border-cyan-500/30 transition-colors uppercase tracking-wider"
                 >
-                  ওয়ারেন্টি ও মেমো কার্ড দেখুন
+                  মেমো দেখুন (Cash Memo)
                 </button>
               </div>
             </div>
 
-            {/* 5-Step Progress Tracker */}
+            {/* Stepper */}
             <div className="grid grid-cols-5 gap-2 pt-2">
               {steps.map((step, idx) => {
                 const IconComponent = step.icon;
                 const isPassed = idx <= activeIndex;
                 const isCurrent = idx === activeIndex;
+
                 return (
                   <div key={step.title} className="flex flex-col items-center text-center">
                     <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 border transition-all ${
-                        isCurrent ? 'scale-110' : ''
+                      className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-all ${
+                        isCurrent
+                          ? 'bg-cyan-500 text-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.8)] scale-110'
+                          : isPassed
+                          ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/40'
+                          : 'bg-slate-800 text-slate-500 border border-slate-700'
                       }`}
-                      style={{
-                        backgroundColor: isCurrent
-                          ? 'var(--theme-accent)'
-                          : isPassed
-                          ? 'var(--theme-accent-15)'
-                          : 'var(--theme-surface)',
-                        borderColor: isPassed ? 'var(--theme-accent)' : 'var(--theme-border)',
-                        color: isCurrent
-                          ? 'var(--theme-btn-text)'
-                          : isPassed
-                          ? 'var(--theme-accent)'
-                          : 'var(--theme-text-muted)',
-                      }}
                     >
                       <IconComponent className="w-5 h-5" />
                     </div>
-                    <span
-                      className="text-[11px] sm:text-xs font-bold line-clamp-1"
-                      style={{
-                        color: isPassed ? 'var(--theme-text)' : 'var(--theme-text-muted)',
-                      }}
-                    >
+                    <span className={`text-xs font-bold line-clamp-1 ${isPassed ? 'text-white' : 'text-slate-500'}`}>
                       {step.title}
                     </span>
-                    <span
-                      className="hidden sm:block text-[10px] mt-0.5"
-                      style={{ color: 'var(--theme-text-muted)' }}
-                    >
+                    <span className="hidden sm:block text-[10px] text-slate-400 mt-0.5">
                       {step.titleEn}
                     </span>
                   </div>
@@ -274,39 +145,25 @@ export const ParcelTrackerSection: React.FC<ParcelTrackerSectionProps> = ({
               })}
             </div>
 
-            {/* Delivery & Courier Info */}
-            <div
-              className="flex flex-wrap items-center justify-between text-xs pt-3 border-t gap-2"
-              style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-muted)' }}
-            >
-              <span>
-                ডেলিভারি এলাকা:{' '}
-                <strong style={{ color: 'var(--theme-text)' }}>
-                  {foundOrder.location === 'inside'
-                    ? 'ঢাকা সিটির ভেতরে (Inside City)'
-                    : 'ঢাকার বাইরে (Outside City)'}
-                </strong>
-              </span>
+            {/* Details banner */}
+            <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-800 gap-2">
+              <span>ডেলিভারি ঠিকানা: <strong className="text-slate-300">{foundOrder.address}</strong></span>
               <span>
                 কুরিয়ার পার্টনার:{' '}
-                <strong style={{ color: 'var(--theme-accent)' }}>
-                  {foundOrder.courierName ||
-                    (foundOrder.location === 'inside'
-                      ? 'অরা এক্সপ্রেস সিটি রাইডার'
-                      : 'স্টেডফাস্ট কুরিয়ার এক্সপ্রেস')}
+                <strong className="text-cyan-300">
+                  {foundOrder.location === 'inside' ? 'অরা এক্সপ্রেস সিটি রাইডার (Aura Express Dhaka)' : 'স্টেডফাস্ট কুরিয়ার এক্সপ্রেস (Steadfast Courier)'}
                 </strong>
               </span>
             </div>
+
           </div>
-        ) : hasSearched && !isLoading ? (
-          <div className="p-6 text-center rounded-2xl border border-rose-500/35 bg-rose-500/10 flex items-center justify-center gap-2 text-xs text-rose-400">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>
-              {errorMessage ||
-                `"${searchInput}" দিয়ে কোনো অর্ডার খুঁজে পাওয়া যায়নি। অনুগ্রহ করে সঠিক অর্ডার কোড বা ১১ ডিজিটের মোবাইল নম্বর দিন।`}
-            </span>
+        ) : hasSearched ? (
+          <div className="p-6 text-center text-slate-400 bg-[#0c1532] rounded-2xl border border-rose-500/30 flex items-center justify-center gap-2 text-xs">
+            <AlertCircle className="w-4 h-4 text-rose-400" />
+            <span>"{searchInput}" দিয়ে কোনো অর্ডার পাওয়া যায়নি। অনুগ্রহ করে সঠিক অর্ডার কোড বা ফোন নম্বর দিন।</span>
           </div>
         ) : null}
+
       </div>
     </section>
   );

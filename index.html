@@ -41,92 +41,11 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Noto Sans Bengali', 'Plus Jakarta Sans', 'sans-serif'],
-              display: ['Outfit', 'Noto Sans Bengali', 'sans-serif'],
-            },
-            colors: {
-              obsidian: {
-                950: '#0A0B0E',
-                900: '#13161C',
-                850: '#171B23',
-                800: '#1E232D',
-              },
-              champagne: {
-                400: '#C5A059',
-                500: '#D4AF37',
-              },
-            },
-          },
-        },
-      };
-    </script>
-    <!-- Lucide Icons UMD CDN -->
-    <script src="https://unpkg.com/lucide@0.546.0/dist/umd/lucide.min.js"></script>
   </head>
   <body
     class="bg-[var(--theme-bg)] text-[var(--theme-text)] font-['Noto_Sans_Bengali','Plus_Jakarta_Sans',sans-serif] antialiased overflow-x-hidden transition-colors duration-300"
   >
-    <div id="app" class="min-h-screen w-full overflow-x-clip text-[var(--theme-text)] flex flex-col">
-      <!-- Toast Container -->
-      <div id="toast-container" aria-live="polite"></div>
-
-      <!-- 1. Header & Top Navigation Bar -->
-      <div id="header-root"></div>
-
-      <main class="flex-1">
-        <!-- 2. Hero Section & Banner -->
-        <div id="hero-root"></div>
-
-        <!-- 3. Interactive Product Catalog & Filtering System -->
-        <div id="catalog-root"></div>
-
-        <!-- 5. Direct WhatsApp Order & Cash on Delivery (COD) Form -->
-        <div id="direct-order-root"></div>
-
-        <!-- 6. Real-Time Parcel Tracking Section -->
-        <div id="tracker-root"></div>
-
-        <!-- 7. Customer Reviews & Ratings Section -->
-        <div id="reviews-root"></div>
-
-        <!-- 8. Searchable FAQ Accordion -->
-        <div id="faq-root"></div>
-      </main>
-
-      <!-- Footer -->
-      <div id="footer-root"></div>
-
-      <!-- 4. Sliding Cart Drawer -->
-      <div id="cart-drawer-root"></div>
-
-      <!-- Wishlist Drawer -->
-      <div id="wishlist-drawer-root"></div>
-
-      <!-- Quick View Modal -->
-      <div id="quick-view-root"></div>
-
-      <!-- 6. Digital Cash Memo & 2-Year Warranty Modal -->
-      <div id="cash-memo-root"></div>
-
-      <!-- 9. Bottom-Left Floating AI Customer Support Chatbot -->
-      <aside
-        id="chatbot-root"
-        aria-label="Aura Assistant Customer Support"
-        class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 flex flex-col items-start"
-      ></aside>
-
-      <!-- 10. Admin Management Panel Modal -->
-      <div id="admin-modal-root"></div>
-    </div>
-
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
